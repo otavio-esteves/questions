@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "id": "c0938050-0170-5416-9dd3-d0b17699f1f5",
+  "revision": 1,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Qual é a complexidade de tempo no pior caso da busca binária em um vetor ordenado de n elementos, com acesso por índice em tempo constante?",
+  "objective": "Identificar a complexidade temporal da busca binária e justificar a redução do espaço de busca.",
+  "taxonomy": {
+    "area": "computacao",
+    "discipline": "algoritmos",
+    "topic": "busca-binaria"
+  },
+  "difficulty": "easy",
+  "options": [
+    {
+      "id": "cfeccf65-5044-50b3-8e3a-8c9ab9016239",
+      "text_md": "$O(n)$",
+      "is_correct": false,
+      "explanation_md": "Corresponde, por exemplo, à busca linear; a busca binária elimina aproximadamente metade dos candidatos por passo."
+    },
+    {
+      "id": "6ebab85f-c70d-5621-abd8-1b05c01797f9",
+      "text_md": "$O(\\log n)$",
+      "is_correct": true,
+      "explanation_md": "A quantidade de divisões pela metade necessárias é logarítmica."
+    },
+    {
+      "id": "961ea4c3-f110-51f5-8314-f274ce29ec6a",
+      "text_md": "$O(n^2)$",
+      "is_correct": false,
+      "explanation_md": "Não há dois percursos aninhados sobre todos os elementos."
+    },
+    {
+      "id": "6ac8ad65-ae97-575d-821e-8ade2c5d2980",
+      "text_md": "$O(1)$",
+      "is_correct": false,
+      "explanation_md": "Pode ocorrer no melhor caso se o elemento central for o alvo; não caracteriza o pior caso."
+    }
+  ],
+  "explanation_md": "A cada comparação, resta no máximo cerca de metade dos elementos. Após k passos, restam no máximo aproximadamente n/2^k elementos. Assim, o número de passos no pior caso é da ordem de log₂(n), e a complexidade é $O(\\log n)$.",
+  "source": {
+    "kind": "original"
+  },
+  "rights": {
+    "license": "pending",
+    "evidence": "Exemplo demonstrativo original gerado para desenvolvimento; titular e licença definitiva pendentes de aprovação. Não publicar.",
+    "attribution": "Questions — exemplo de desenvolvimento"
+  },
+  "references": [
+    {
+      "title": "Derivação autocontida da complexidade",
+      "locator": "Explicação geral: redução sucessiva pela metade.",
+      "kind": "self_contained_derivation"
+    }
+  ],
+  "media_ids": [],
+  "provenance": {
+    "method": "ai_assisted",
+    "notes": "Exemplo para validar contrato; requer revisão humana e confirmação de direitos antes de publicação.",
+    "created_on": "2026-12-12"
+  }
+}

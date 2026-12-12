@@ -1,0 +1,30 @@
+{
+  "valid_contract_and_local_rules": false,
+  "publication_authorized": false,
+  "not_checked": [
+    "database_state",
+    "rights",
+    "human_review",
+    "markdown_sanitization",
+    "reference_accuracy",
+    "application_security"
+  ],
+  "errors": [
+    {
+      "code": "schema",
+      "path": "$.schema_version",
+      "message": "Constraint const não satisfeita."
+    },
+    {
+      "code": "schema",
+      "path": "$",
+      "message": "Constraint required não satisfeita."
+    },
+    {
+      "code": "schema",
+      "path": "$",
+      "message": "Constraint required não satisfeita."
+    }
+  ],
+  "hashes": []
+}

@@ -1,0 +1,64 @@
+name: questions
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php.Dockerfile
+    user: "${QUESTIONS_UID:-1000}:${QUESTIONS_GID:-1000}"
+    environment:
+      COMPOSER_HOME: /tmp/composer
+    volumes:
+      - .:/app
+    ports:
+      - "127.0.0.1:18080:8000"
+    command: php artisan serve --host=0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+
+  node:
+    image: node:24-alpine
+    profiles: [tools]
+    user: "${QUESTIONS_UID:-1000}:${QUESTIONS_GID:-1000}"
+    environment:
+      npm_config_cache: /tmp/npm
+    working_dir: /app
+    volumes:
+      - .:/app
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: questions_dev
+      POSTGRES_USER: questions_dev
+      POSTGRES_PASSWORD: questions_dev_local
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - dev-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U questions_dev -d questions_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  db-test:
+    image: postgres:18-alpine
+    profiles: [test]
+    environment:
+      POSTGRES_DB: questions_test
+      POSTGRES_USER: questions_test
+      POSTGRES_PASSWORD: questions_test_local
+    ports:
+      - "127.0.0.1:55433:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U questions_test -d questions_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  dev-db:

@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Protótipo navegável do Questions. Escolha o que estudar e responda uma questão por vez.">
+    <title>Questions</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            color: #f5f5f6;
+            background: #0b0b0c;
+            font-family: system-ui, -apple-system, sans-serif;
+            --bg: #0b0b0c;
+            --surface: #141415;
+            --hover: #202022;
+            --text: #f5f5f6;
+            --muted: #ababaf;
+            --line: #303033;
+            --input: #66666b;
+            --action: #f4f4f5;
+            --on-action: #18181b;
+            --focus: #d4d4d8;
+            --error: #fda4af;
+            --success: #a9dfbc;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { min-height: 100vh; min-height: 100svh; margin: 0; display: grid; grid-template-rows: auto 1fr auto; line-height: 1.55; }
+        h1, h2, h3, p, ol, ul, dl { margin: 0; }
+        a { color: inherit; text-underline-offset: .22em; }
+        button, input, select, textarea { font: inherit; }
+        :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+
+        .wrap { width: min(calc(100% - 2rem), 67rem); margin-inline: auto; }
+        .skip { position: fixed; left: 1rem; top: 1rem; z-index: 2; transform: translateY(-160%); }
+        .skip:focus { transform: none; }
+        .site-header { border-block-end: 1px solid var(--line); }
+        .bar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 4rem; }
+        .brand { appearance: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; font-size: 1.125rem; font-weight: 690; letter-spacing: -.04em; }
+        .session { color: var(--muted); font-size: .88rem; }
+        .site-footer { border-block-start: 1px solid var(--line); font-size: .83rem; color: var(--muted); }
+        .site-footer .bar { min-height: 3.5rem; flex-wrap: wrap; }
+        body.focus-mode { grid-template-rows: 1fr; }
+
+        main { padding-block: clamp(1.75rem, 7vw, 5rem); }
+        .screen { display: grid; gap: 1.35rem; width: min(100%, 46rem); margin-inline: auto; }
+        .screen.wide { width: min(100%, 54rem); }
+        .screen.account { width: min(100%, 30rem); }
+        .screen > .stack { gap: .7rem; }
+        .stack { display: grid; gap: .9rem; min-width: 0; }
+        .lead { display: grid; gap: .6rem; min-width: 0; }
+        h1, h2, h3 { font-weight: 640; line-height: 1.15; letter-spacing: -.04em; overflow-wrap: anywhere; }
+        h1 { font-size: clamp(1.8rem, 5.7vw, 2.9rem); }
+        h2 { font-size: 1.2rem; }
+        h3 { font-size: 1.04rem; }
+        .home h1 { font-size: clamp(2.2rem, 6.5vw, 4.6rem); letter-spacing: -.066em; }
+        .home .lead p { font-size: 1.03rem; }
+        .muted, .hint, .kicker { color: var(--muted); }
+        .hint, .kicker { font-size: .88rem; }
+        .kicker { display: flex; flex-wrap: wrap; gap: .35rem .6rem; }
+        .error { color: var(--error); }
+        .success { color: var(--success); }
+
+        .card {
+            min-width: 0; padding: clamp(.95rem, 4vw, 1.5rem);
+            border: 1px solid var(--line); border-radius: .75rem; background: var(--surface);
+        }
+        .empty { border-style: dashed; }
+        .choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+        .home .choice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .choice {
+            display: grid; align-content: start; gap: .35rem; min-width: 0; min-height: 5rem; width: 100%;
+            padding: .9rem 1rem; border: 1px solid var(--input); border-radius: .65rem;
+            background: var(--surface); color: var(--text); text-align: start; cursor: pointer;
+        }
+        .choice:hover:not(:disabled) { background: var(--hover); border-color: var(--focus); }
+        .choice:disabled { border-style: dashed; color: var(--muted); cursor: not-allowed; }
+        .choice strong, .choice span { overflow-wrap: anywhere; }
+        .choice strong { line-height: 1.3; }
+        .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+        .button {
+            display: inline-flex; justify-content: center; align-items: center; min-height: 44px; max-width: 100%;
+            padding: .55rem .9rem; border: 1px solid transparent; border-radius: .5rem;
+            color: var(--on-action); background: var(--action); cursor: pointer; text-align: center;
+            line-height: 1.25; font-weight: 620; font-size: .9rem; text-decoration: none;
+        }
+        .button:hover:not(:disabled) { background: #dcdce0; }
+        .button.secondary { border-color: var(--input); color: var(--text); background: var(--surface); }
+        .button.ghost { color: var(--text); background: transparent; }
+        .button.secondary:hover:not(:disabled), .button.ghost:hover:not(:disabled) { background: var(--hover); }
+        .button:disabled { opacity: .55; cursor: not-allowed; }
+        .button.inline-link { padding-inline: .25rem; color: var(--muted); font-size: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: .22em; }
+        .back { justify-self: start; margin-inline-start: -.65rem; }
+        .countdown { justify-items: center; text-align: center; padding-block: clamp(1.25rem, 6vw, 3.5rem); }
+        .countdown .kicker { justify-content: center; }
+        .countdown-ring {
+            display: grid; place-items: center; aspect-ratio: 1; width: clamp(5.5rem, 23vw, 7.5rem);
+            padding: .2rem; border-radius: 50%;
+            background: conic-gradient(var(--action) var(--remaining, 100%), var(--line) 0);
+        }
+        .countdown-digit {
+            display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
+            background: var(--bg); font-size: 2.2rem; font-variant-numeric: tabular-nums; font-weight: 620;
+        }
+
+        .field { display: grid; gap: .33rem; min-width: 0; }
+        .field label { font-size: .9rem; font-weight: 610; }
+        .field input, .field select, .field textarea {
+            width: 100%; min-width: 0; min-height: 44px; padding: .52rem .65rem;
+            border: 1px solid var(--input); border-radius: .5rem; background: var(--bg); color: var(--text);
+        }
+        .field textarea { resize: vertical; }
+        .field [aria-invalid="true"] { border-color: var(--error); }
+
+        .progress { display: grid; gap: .45rem; }
+        .progress progress { appearance: none; width: 100%; height: .25rem; border: 0; border-radius: 999px; color: var(--action); background: var(--line); overflow: hidden; }
+        .progress progress::-webkit-progress-bar { background: var(--line); }
+        .progress progress::-webkit-progress-value { background: var(--action); }
+        .progress progress::-moz-progress-bar { background: var(--action); }
+        .question-title { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+        .question-top { display: flex; justify-content: space-between; align-items: center; gap: .7rem; }
+        .question-meta { min-width: 0; overflow-wrap: anywhere; }
+        .question-nav { display: flex; flex: none; gap: .5rem; }
+        .question-nav .arrow { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 1.2rem; }
+        fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
+        .option-list { display: grid; gap: .6rem; }
+        .option {
+            display: flex; align-items: start; gap: .65rem; min-width: 0; min-height: 46px;
+            padding: .65rem .78rem; border: 1px solid var(--input); border-radius: .5rem; cursor: pointer;
+        }
+        .option:hover, .option:has(input:checked) { background: var(--hover); }
+        .option:has(input:checked) { border-color: var(--action); }
+        .option:has(input:disabled) { cursor: default; }
+        .option input, .check input { flex: none; width: 1rem; height: 1rem; margin: .24rem 0 0; accent-color: var(--action); }
+        .option span { overflow-wrap: anywhere; }
+        .check { display: flex; align-items: center; gap: .65rem; min-height: 44px; }
+        .check input { margin: 0; }
+        .question-actions { display: flex; justify-content: flex-end; margin-block-start: .35rem; }
+        .question-actions .submit { min-width: 10rem; }
+        .answers { margin-inline-start: 1.25rem; padding: 0; }
+        .answers li + li { margin-block-start: .45rem; }
+        .question-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: .5rem; }
+        .result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+        .result-grid > div { padding: .6rem .75rem; background: var(--bg); border-radius: .45rem; overflow-wrap: anywhere; }
+        .result-grid dt { color: var(--muted); font-size: .8rem; }
+        .result-grid dd { margin: 0; font-weight: 650; font-size: 1.35rem; }
+
+        .validation-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7.5rem, .45fr); gap: .75rem; align-items: start; }
+        .validation-row .notes-field { grid-column: 1 / -1; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+        @media (max-width: 640px) {
+            .home .choice-grid { grid-template-columns: 1fr; }
+            main { padding-block-start: 2rem; }
+        }
+        @media (max-width: 460px) {
+            .wrap { width: calc(100% - 1.5rem); }
+            .choice-grid, .validation-row { grid-template-columns: 1fr; }
+            .choice { min-height: 4.55rem; }
+            .question-actions .submit { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <a class="button skip" id="skip-nav" href="#entrada">Pular para o conteúdo</a>
+    <header class="site-header" id="site-header">
+        <div class="wrap bar">
+            <button class="brand" id="brand" type="button">Questions</button>
+            <span class="session" id="access-state" hidden></span>
+        </div>
+    </header>
+
+    <main class="wrap" id="entrada" tabindex="-1">
+        <section class="screen home wide" id="screen" aria-labelledby="screen-title">
+            <h1 id="screen-title">Como você quer começar?</h1>
+            <noscript><p class="muted">Ative o JavaScript para escolher e responder questões neste protótipo.</p></noscript>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="site-footer">
+        <div class="wrap bar">
+            <span>Esteves Foundation · Demonstração local</span>
+            <button class="button ghost inline-link" id="open-validation" type="button">Validação</button>
+        </div>
+    </footer>
+    <script>
+        'use strict';
+
+        const byId = id => document.getElementById(id);
+
+        function el(tag, text, className) {
+            const node = document.createElement(tag);
+            if (text !== undefined) node.textContent = text;
+            if (className) node.className = className;
+            return node;
+        }
+
+        function button(label, action, appearance = 'secondary') {
+            const control = el('button', label, ('button ' + appearance).trim());
+            control.type = 'button';
+            control.addEventListener('click', action);
+            return control;
+        }
+
+        function group(className, ...children) {
+            const node = el('div', undefined, className);
+            node.append(...children);
+            return node;
+        }
+
+        function field(id, label, control) {
+            control.id = id;
+            const caption = el('label', label);
+            caption.htmlFor = id;
+            return group('field', caption, control);
+        }
+
+        function lead(title, subtitle = '', context = '') {
+            const heading = el('h1', title, activeRoute().view === 'study' && !validationOpen ? 'question-title' : '');
+            heading.id = 'screen-title';
+            heading.tabIndex = -1;
+            const content = el('header', undefined, 'lead');
+            if (context) content.append(el('p', context, 'kicker'));
+            content.append(heading);
+            if (subtitle) content.append(el('p', subtitle, 'muted'));
+            return content;
+        }
+
+        function choices(items) {
+            const list = el('div', undefined, 'choice-grid');
+
+            for (const item of items) {
+                const control = button('', item.action);
+                control.className = 'choice';
+                control.disabled = Boolean(item.disabled);
+                control.append(el('strong', item.title));
+                if (item.description) control.append(el('span', item.description, 'hint'));
+                if (item.status) control.append(el('span', item.status, 'hint'));
+                list.append(control);
+            }
+
+            return list;
+        }
+
+        const questions = [
+            {
+                subject: 'Matemática',
+                topic: 'Divisibilidade',
+                level: 'Fácil',
+                prompt: 'Qual número é múltiplo de quatro?',
+                options: ['10', '12', '14'],
+                correct: 1,
+                explanation: 'Um número é múltiplo de quatro quando pode ser escrito como quatro vezes um inteiro. Doze é quatro vezes três.',
+                breakdown: ['10 deixa resto 2 na divisão por 4.', '12 é divisível por 4 com resto zero.', '14 deixa resto 2 na divisão por 4.']
+            },
+            {
+                subject: 'Programação',
+                topic: 'Busca binária',
+                level: 'Média',
+                prompt: 'Em um vetor ordenado, qual método descarta cerca de metade do intervalo quando a comparação não encontra o valor?',
+                options: ['Busca binária', 'Busca linear', 'Busca por força bruta'],
+                correct: 0,
+                explanation: 'A busca binária compara com o elemento central e usa a ordenação para escolher apenas uma das metades.',
+                breakdown: ['A divisão do intervalo é o princípio da busca binária.', 'A busca linear verifica os elementos em sequência.', 'A força bruta examina candidatos sem aproveitar a divisão do intervalo.']
+            },
+            {
+                subject: 'Matemática',
+                topic: 'Proporcionalidade',
+                level: 'Fácil',
+                prompt: 'Três cadernos de mesmo preço custam R$ 18,00 ao todo. Qual é o preço de um caderno?',
+                options: ['R$ 5,00', 'R$ 6,00', 'R$ 9,00'],
+                correct: 1,
+                explanation: 'Divida o preço total pelo número de cadernos. Dezoito dividido por três é seis.',
+                breakdown: ['Três cadernos a R$ 5,00 custariam R$ 15,00.', 'Três cadernos a R$ 6,00 custam R$ 18,00.', 'Três cadernos a R$ 9,00 custariam R$ 27,00.']
+            }
+        ];
+
+        function exampleQuestion(subject, topic, prompt, options, correct, explanation, breakdown = []) {
+            return { subject, topic, level: 'Exemplo', prompt, options, correct, explanation, breakdown };
+        }
+
+        const studyGoals = [
+            {
+                title: 'ENEM',
+                description: 'Simulados por área do conhecimento.',
+                options: [
+                    { title: 'Matemática', queue: [questions[0], questions[2]], saved: true },
+                    {
+                        title: 'Ciências da natureza',
+                        queue: [exampleQuestion('Ciências da natureza', 'Mudanças de estado',
+                            'Como se chama a vaporização que ocorre com formação de bolhas em todo o líquido?',
+                            ['Fusão', 'Condensação', 'Ebulição'], 2, 'A ebulição é a vaporização que acontece em todo o líquido.')],
+                        saved: false
+                    }
+                ]
+            },
+            {
+                title: 'Concurso X',
+                description: 'Raciocínio lógico e língua portuguesa.',
+                options: [
+                    { title: 'Raciocínio lógico', queue: [questions[0]], saved: true },
+                    {
+                        title: 'Língua portuguesa',
+                        queue: [exampleQuestion('Língua portuguesa', 'Concordância', 'Qual frase tem sujeito e verbo no plural?',
+                            ['O relatório chegou.', 'Os relatórios chegaram.', 'A equipe chegou.'], 1,
+                            'Em “Os relatórios chegaram”, o sujeito está no plural e o verbo concorda com ele.')],
+                        saved: false
+                    }
+                ]
+            },
+            {
+                title: 'Concurso Y',
+                description: 'Informática e resolução de problemas.',
+                options: [
+                    {
+                        title: 'Informática',
+                        queue: [exampleQuestion('Informática', 'Arquivos', 'Que ação conserva o arquivo original e cria outro igual?',
+                            ['Mover', 'Renomear', 'Copiar'], 2, 'Copiar cria um segundo arquivo e preserva o original.')],
+                        saved: false
+                    },
+                    { title: 'Resolução de problemas', queue: [questions[2]], saved: false }
+                ]
+            },
+            {
+                title: 'Entrevista',
+                description: 'Escolha uma profissão e um tema para praticar.',
+                requiresProfession: true,
+                options: [
+                    {
+                        title: 'Desenvolvimento de software',
+                        options: [
+                            { title: 'Algoritmos', queue: [questions[1]], saved: true },
+                            {
+                                title: 'Entrevista comportamental',
+                                queue: [exampleQuestion('Desenvolvimento de software', 'Entrevista comportamental',
+                                    'Qual resposta dá mais evidências ao contar como você resolveu um problema em equipe?',
+                                    ['Listar qualidades pessoais.', 'Descrever a situação, a ação e o resultado.', 'Citar apenas o cargo que ocupava.'],
+                                    1, 'O contexto, sua contribuição e o resultado ajudam a entender o que você fez.',
+                                    ['Qualidades isoladas não mostram a contribuição.', 'A situação, a ação e o resultado compõem um exemplo verificável.', 'O cargo não explica a ação.'])],
+                                saved: false
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Design de produto',
+                        options: [
+                            {
+                                title: 'Pesquisa com usuários',
+                                queue: [exampleQuestion('Design de produto', 'Pesquisa com usuários',
+                                    'Qual pergunta ajuda a entender como alguém realiza uma tarefa hoje?',
+                                    ['Você gostou da nossa ideia?', 'Por que você não usa nosso produto?', 'Como foi a última vez que você fez essa tarefa?'],
+                                    2, 'Pedir um exemplo recente ajuda a obter evidências sobre o comportamento atual.',
+                                    ['Esta pergunta pede opinião sobre uma solução.', 'A pergunta pressupõe que a pessoa deixou de usar um produto.', 'O relato de uma situação real ajuda a investigar a tarefa.'])],
+                                saved: true
+                            },
+                            {
+                                title: 'Acessibilidade',
+                                queue: [exampleQuestion('Design de produto', 'Acessibilidade',
+                                    'Como comunicar um erro de formulário de forma mais clara?',
+                                    ['Usar apenas uma borda vermelha.', 'Mostrar uma mensagem de erro junto ao campo.', 'Remover o rótulo do campo.'],
+                                    1, 'A mensagem identifica o problema e pode indicar como corrigi-lo.',
+                                    ['A borda isolada exige identificar o estado pela cor.', 'O texto comunica o erro junto ao campo associado.', 'O rótulo ajuda a identificar o campo e deve permanecer.'])],
+                                saved: false
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        const accessLabels = { account: 'Conta de teste', offline: 'Modo offline' };
+        let routeStack = [{ view: 'welcome' }];
+        let accessMode = null;
+        let hasOfflineContent = true;
+        let failNextSubmit = false;
+        let session;
+        let validationOpen = location.hash === '#validacao';
+
+        function activeRoute() {
+            return routeStack.at(-1);
+        }
+
+        function navigate(view, data = {}) {
+            routeStack.push({ ...activeRoute(), view, ...data });
+            render(true);
+        }
+
+        function back() {
+            if (routeStack.length > 1) routeStack.pop();
+            if (activeRoute().view === 'welcome') accessMode = null;
+            render(true);
+        }
+
+        function chooseAccess(mode) {
+            accessMode = mode;
+            session = undefined;
+            routeStack = [{ view: 'welcome' }, { view: 'goals' }];
+            render(true);
+        }
+
+        function welcome() {
+            return [
+                lead('Como você quer começar?', 'Pratique questões no seu ritmo.'),
+                choices([
+                    {
+                        title: 'Criar conta',
+                        description: 'Configure seu acesso para guardar seus estudos.',
+                        action: () => navigate('auth', { register: true })
+                    },
+                    {
+                        title: 'Fazer login',
+                        description: 'Acesse com sua conta.',
+                        action: () => navigate('auth', { register: false })
+                    },
+                    {
+                        title: 'Uso offline',
+                        description: 'Pratique com o acervo salvo neste dispositivo.',
+                        action: () => chooseAccess('offline')
+                    }
+                ])
+            ];
+        }
+
+        function auth(register) {
+            const form = el('form', undefined, 'card stack');
+            form.autocomplete = 'off';
+
+            const email = el('input');
+            email.type = 'email';
+            email.required = true;
+            email.value = 'estudante@example.test';
+
+            const password = el('input');
+            password.type = 'password';
+            password.required = true;
+            password.minLength = 12;
+            password.maxLength = 128;
+            password.value = 'dados-ficticios-do-guia';
+
+            const confirmation = el('input');
+            const error = el('p', 'As senhas precisam coincidir.', 'hint error');
+            error.id = 'password-error';
+            error.hidden = true;
+
+            if (register) {
+                const name = el('input');
+                name.required = true;
+                name.value = 'Estudante';
+                form.append(field('auth-name', 'Nome', name));
+            }
+            form.append(field('auth-email', 'E-mail', email), field('auth-password', 'Senha', password));
+
+            if (register) {
+                confirmation.type = 'password';
+                confirmation.required = true;
+                confirmation.value = password.value;
+                confirmation.setAttribute('aria-describedby', error.id);
+                form.append(field('auth-confirmation', 'Confirmar senha', confirmation), error);
+                function clearError() {
+                    error.hidden = true;
+                    confirmation.removeAttribute('aria-invalid');
+                }
+                password.addEventListener('input', clearError);
+                confirmation.addEventListener('input', clearError);
+            }
+
+            const submit = el('button', register ? 'Criar conta' : 'Entrar', 'button');
+            submit.type = 'submit';
+            form.append(submit, el('p', 'Demonstração com dados fictícios preenchidos.', 'hint'));
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+
+                if (register && password.value !== confirmation.value) {
+                    error.hidden = false;
+                    confirmation.setAttribute('aria-invalid', 'true');
+                    confirmation.focus();
+                    return;
+                }
+
+                if (register) navigate('verify');
+                else chooseAccess('account');
+            });
+
+            return [lead(register ? 'Criar conta' : 'Fazer login'), form];
+        }
+
+        function verify() {
+            return [
+                lead('Confirme seu e-mail', 'Use o link de confirmação para concluir o cadastro.'),
+                group('actions', button('Simular confirmação do e-mail', () => chooseAccess('account'), ''))
+            ];
+        }
+
+        function availableOffline(item) {
+            return item.options ? item.options.some(availableOffline) : item.saved;
+        }
+
+        function studyChoices(items, onChoose) {
+            return choices(items.map(item => ({
+                title: item.title,
+                description: item.description || (item.queue ? questionCount(item.queue.length) : ''),
+                status: accessMode === 'offline' ? (availableOffline(item) ? 'Disponível offline' : 'Indisponível offline') : '',
+                disabled: accessMode === 'offline' && !availableOffline(item),
+                action: () => onChoose(item)
+            })));
+        }
+
+        function questionCount(count) {
+            return count + (count === 1 ? ' questão' : ' questões');
+        }
+
+        function goals() {
+            const offline = accessMode === 'offline';
+            const heading = lead('O que você quer estudar?', offline ? 'Escolha entre as atividades salvas no dispositivo.' : 'Escolha uma prova ou prepare-se para uma entrevista.');
+
+            if (offline && !hasOfflineContent) {
+                return [heading, group('card empty stack',
+                    el('h2', 'Nenhum conteúdo salvo'),
+                    el('p', 'Quando estiver online, salve uma atividade para estudar neste dispositivo.', 'muted'),
+                    group('actions', button('Voltar à entrada', back))
+                )];
+            }
+
+            return [heading, studyChoices(studyGoals, goal => navigate(goal.requiresProfession ? 'profession' : 'exams', { goal }))];
+        }
+
+        function selectActivity(route) {
+            const { goal, profession, view } = route;
+            if (view === 'profession') {
+                return [lead('Escolha a profissão', goal.title),
+                    studyChoices(goal.options, selection => navigate('themes', { profession: selection }))];
+            }
+
+            const isInterview = Boolean(profession);
+            const context = isInterview ? goal.title + ' · ' + profession.title : goal.title;
+            const options = isInterview ? profession.options : goal.options;
+            return [lead(isInterview ? 'Escolha o tema' : 'Escolha o simulado', context),
+                studyChoices(options, beginCountdown)];
+        }
+
+        function beginCountdown(activity) {
+            navigate('countdown', { activity, deadline: performance.now() + 3000 });
+            tickCountdown(activeRoute());
+        }
+
+        function countdownSeconds(route) {
+            return Math.max(1, Math.ceil((route.deadline - performance.now()) / 1000));
+        }
+
+        function updateCountdown(ring, seconds) {
+            ring.querySelector('.countdown-digit').textContent = String(seconds);
+            ring.style.setProperty('--remaining', seconds / 3 * 100 + '%');
+            ring.setAttribute('aria-label', 'Início em ' + seconds + (seconds === 1 ? ' segundo' : ' segundos'));
+        }
+
+        function countdownScreen(route) {
+            const context = (route.profession || route.goal).title;
+            const ring = group('countdown-ring', el('span', '', 'countdown-digit'));
+            ring.id = 'countdown-ring';
+            ring.setAttribute('role', 'timer');
+            ring.firstElementChild.setAttribute('aria-hidden', 'true');
+            updateCountdown(ring, countdownSeconds(route));
+
+            return [group('stack countdown',
+                lead(route.activity.title, '', context),
+                ring,
+                button('Pular', () => enterStudy(route), 'ghost')
+            )];
+        }
+
+        function tickCountdown(route) {
+            if (activeRoute() !== route) return;
+            const remaining = route.deadline - performance.now();
+            if (remaining <= 0) {
+                enterStudy(route);
+                return;
+            }
+
+            const seconds = countdownSeconds(route);
+            const ring = byId('countdown-ring');
+            if (ring) updateCountdown(ring, seconds);
+            window.setTimeout(() => tickCountdown(route), Math.max(1, remaining - (seconds - 1) * 1000));
+        }
+
+        function enterStudy(route) {
+            if (activeRoute() !== route) return;
+            const { goal, profession, activity } = route;
+            const title = (profession || goal).title + ' · ' + activity.title;
+            const canResume = session?.activity === activity && session.stage !== 'result';
+            if (!canResume) startSession(activity, title, Boolean(profession));
+            routeStack[routeStack.length - 1] = { ...route, view: 'study' };
+            render(true);
+        }
+
+        function render(focus = false) {
+            const route = activeRoute();
+            const screen = byId('screen');
+            const classes = {
+                welcome: 'wide home', auth: 'account', verify: 'account', goals: 'wide', validation: 'wide'
+            };
+            const view = validationOpen ? 'validation' : route.view;
+            const layouts = {
+                welcome, auth: () => auth(route.register), verify, goals,
+                exams: () => selectActivity(route), profession: () => selectActivity(route),
+                themes: () => selectActivity(route), countdown: () => countdownScreen(route),
+                study: studyScreen, validation: validationScreen
+            };
+            const state = byId('access-state');
+            state.textContent = accessLabels[accessMode] || '';
+            state.hidden = !accessMode;
+            screen.className = ('screen ' + (classes[view] || '')).trim();
+
+            const parts = layouts[view]();
+            const showBack = !['welcome', 'validation', 'study'].includes(view)
+                && !(view === 'goals' && accessMode === 'offline' && !hasOfflineContent);
+            if (showBack) parts.unshift(button('Voltar', back, 'ghost back'));
+            screen.replaceChildren(...parts);
+
+            const focusMode = view === 'study' && session.stage === 'question';
+            document.body.classList.toggle('focus-mode', focusMode);
+            byId('site-header').hidden = focusMode;
+            byId('site-footer').hidden = focusMode || view === 'countdown';
+            byId('skip-nav').hidden = focusMode;
+            byId('open-validation').hidden = validationOpen;
+
+            if (focus) byId('screen-title').focus();
+        }
+
+        function startSession(activity, title, practice) {
+            session = {
+                activity, title, practice, index: 0, stage: 'question',
+                answers: activity.queue.map(() => null),
+                drafts: activity.queue.map(() => null),
+                submitted: new Set(),
+                pending: false, failed: false, intent: null, confirming: false
+            };
+        }
+
+        function studyScreen() {
+            switch (session.stage) {
+                case 'practice-feedback': return feedback(false);
+                case 'exam-feedback': return feedback(true);
+                case 'exam-review': return examReview();
+                case 'result': return results();
+                default: return questionScreen();
+            }
+        }
+
+        function questionPosition() {
+            return 'Questão ' + (session.index + 1) + ' de ' + session.activity.queue.length;
+        }
+
+        function progress(showPosition = true) {
+            const total = session.activity.queue.length;
+            const bar = el('progress');
+            bar.value = session.index + 1;
+            bar.max = total;
+            bar.setAttribute('aria-label', 'Progresso das questões');
+            return showPosition ? group('progress', el('p', questionPosition(), 'hint'), bar) : group('progress', bar);
+        }
+
+        function questionTop(blocked) {
+            const previous = button('←', () => showQuestion(session.index - 1), 'secondary arrow');
+            previous.setAttribute('aria-label', 'Questão anterior');
+            previous.disabled = blocked || session.index === 0;
+
+            const next = button('→', () => showQuestion(session.index + 1), 'secondary arrow');
+            next.setAttribute('aria-label', 'Próxima questão');
+            next.disabled = blocked || session.index === session.activity.queue.length - 1;
+
+            const navigation = el('nav', undefined, 'question-nav');
+            navigation.setAttribute('aria-label', 'Navegação das questões');
+            navigation.append(previous, next);
+
+            return group('question-top', el('p', session.title + ' / ' + questionPosition(), 'hint question-meta'), navigation);
+        }
+
+        function questionScreen() {
+            const index = session.index;
+            const question = session.activity.queue[index];
+            const blocked = session.pending || session.failed;
+            const reviewed = session.practice && session.submitted.has(index);
+            const form = el('form', undefined, 'stack');
+            form.id = 'answer-form';
+
+            const options = el('fieldset', undefined, 'option-list');
+            options.disabled = blocked || reviewed;
+            options.append(el('legend', 'Alternativas', 'sr-only'));
+
+            const label = session.pending ? 'Enviando…' : reviewed ? 'Ver correção' : 'Enviar resposta';
+            const submit = el('button', label, 'button submit');
+            submit.type = 'submit';
+            submit.disabled = blocked;
+
+            question.options.forEach((option, value) => {
+                const label = el('label', undefined, 'option');
+                const radio = el('input');
+                radio.type = 'radio';
+                radio.name = 'resposta';
+                radio.value = String(value);
+                radio.checked = session.drafts[index] === value;
+                radio.addEventListener('click', () => {
+                    if (session.drafts[index] === value) {
+                        radio.checked = false;
+                        session.drafts[index] = null;
+                    }
+                });
+                radio.addEventListener('change', () => {
+                    session.drafts[index] = radio.checked ? value : null;
+                });
+                radio.addEventListener('keydown', event => {
+                    if (event.key === ' ') {
+                        event.preventDefault();
+                        if (!event.repeat) radio.click();
+                    }
+                });
+                label.append(radio, el('span', option));
+                options.append(label);
+            });
+
+            form.append(options);
+            if (session.pending) {
+                const status = el('p', 'Enviando resposta…', 'hint');
+                status.setAttribute('role', 'status');
+                form.append(status);
+            }
+
+            if (session.failed) {
+                const title = el('h2', 'Não foi possível enviar');
+                title.id = 'submission-error';
+                title.tabIndex = -1;
+                form.append(group('stack error', title, el('p', 'Sua escolha foi mantida. Reenvie para continuar.')));
+            }
+
+            const primary = session.failed ? button('Reenviar resposta', () => sendAnswer(session.intent), 'submit') : submit;
+            form.append(group('question-actions', primary));
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                if (blocked) return;
+                if (reviewed) {
+                    session.stage = 'practice-feedback';
+                    render(true);
+                } else {
+                    sendAnswer(session.drafts[index]);
+                }
+            });
+
+            return [
+                questionTop(blocked),
+                progress(false),
+                lead(question.prompt),
+                form
+            ];
+        }
+
+        function studyNavigation() {
+            return group('actions', button('Voltar à seleção', back, 'ghost back'));
+        }
+
+        function sendAnswer(answer) {
+            if (session.pending) return;
+            const current = session;
+            const index = current.index;
+            current.intent = answer;
+            current.pending = true;
+            current.failed = false;
+            const failing = failNextSubmit;
+            failNextSubmit = false;
+            render();
+
+            window.setTimeout(() => {
+                if (session !== current) return;
+                current.pending = false;
+                const visible = activeRoute().view === 'study' && !validationOpen;
+
+                if (failing) {
+                    current.failed = true;
+                    if (visible) {
+                        render();
+                        byId('submission-error').focus();
+                    }
+                    return;
+                }
+
+                current.answers[index] = current.intent;
+                current.submitted.add(index);
+                current.intent = null;
+
+                if (current.practice) {
+                    current.stage = 'practice-feedback';
+                    if (visible) render(true);
+                } else {
+                    nextQuestion(visible);
+                }
+            }, 260);
+        }
+
+        function showQuestion(index, focus = true) {
+            session.index = index;
+            session.stage = 'question';
+            session.confirming = false;
+            if (focus) render(true);
+        }
+
+        function nextQuestion(focus = true) {
+            const next = session.index + 1;
+            if (next === session.activity.queue.length) {
+                session.stage = session.practice ? 'result' : 'exam-review';
+                session.confirming = false;
+                if (focus) render(true);
+            } else {
+                showQuestion(next, focus);
+            }
+        }
+
+        function grade(question, answer) {
+            if (answer === null) return 'Em branco';
+            return answer === question.correct ? 'Correta' : 'Incorreta';
+        }
+
+        function feedback(correction) {
+            const index = session.index;
+            const question = session.activity.queue[index];
+            const answer = session.answers[index];
+            const verdict = grade(question, answer);
+            const last = index === session.activity.queue.length - 1;
+            const explanation = group('card stack', el('h2', question.prompt));
+            if (answer !== null) explanation.append(el('p', 'Sua resposta · ' + question.options[answer], 'muted'));
+            explanation.append(el('p', 'Gabarito · ' + question.options[question.correct], 'success'), el('p', question.explanation));
+
+            if (question.breakdown.length) {
+                const details = el('ul', undefined, 'answers hint');
+                details.replaceChildren(...question.breakdown.map((text, option) =>
+                    el('li', question.options[option] + ' · ' + text)
+                ));
+                explanation.append(details);
+            }
+
+            const next = correction ? () => {
+                if (last) {
+                    session.stage = 'result';
+                } else {
+                    session.index += 1;
+                }
+                render(true);
+            } : () => nextQuestion();
+
+            const actions = group('actions', button(last ? 'Ver resultado' : correction ? 'Próxima correção' : 'Próxima questão', next, ''));
+            if (correction && index > 0) {
+                actions.prepend(button('Correção anterior', () => {
+                    session.index -= 1;
+                    render(true);
+                }, 'ghost'));
+            }
+
+            return [studyNavigation(), progress(), lead(verdict, '', session.title), explanation, actions];
+        }
+
+        function examReview() {
+            const blanks = session.answers.filter(answer => answer === null).length;
+            const total = session.activity.queue.length;
+            const reviewList = el('div', undefined, 'question-links');
+            reviewList.append(...session.answers.map((answer, index) =>
+                button('Questão ' + (index + 1) + ' · ' + (answer === null ? 'Em branco' : 'Respondida'), () => showQuestion(index))
+            ));
+
+            const cards = [studyNavigation(),
+                lead('Revisar simulado', (total - blanks) + ' de ' + total + ' respondidas.', session.title),
+                group('card stack', el('h2', 'Suas respostas'), reviewList)];
+
+            if (session.confirming) {
+                cards.push(group('card stack',
+                    el('h2', 'Há questões em branco'),
+                    el('p', 'As questões em branco entram no total do simulado.', 'muted'),
+                    group('actions',
+                        button('Finalizar mesmo assim', finishExam, ''),
+                        button('Revisar respostas', () => {
+                            session.confirming = false;
+                            render(true);
+                        }, 'ghost')
+                    )
+                ));
+            } else {
+                cards.push(group('actions', button('Finalizar simulado', () => {
+                    if (blanks === 0) {
+                        finishExam();
+                    } else {
+                        session.confirming = true;
+                        render();
+                        byId('finish-confirm').focus();
+                    }
+                }, '')));
+            }
+
+            if (session.confirming) {
+                const confirmation = cards.at(-1).querySelector('h2');
+                confirmation.id = 'finish-confirm';
+                confirmation.tabIndex = -1;
+            }
+            return cards;
+        }
+
+        function finishExam() {
+            session.stage = 'result';
+            session.confirming = false;
+            render(true);
+        }
+
+        function results() {
+            const total = session.activity.queue.length;
+            const correct = session.activity.queue.filter((question, index) => session.answers[index] === question.correct).length;
+            const answered = session.answers.filter(answer => answer !== null).length;
+            const summary = session.practice
+                ? [['Corretas', correct], ['Respondidas', answered], ['Em branco', total - answered]]
+                : [['Corretas', correct], ['Incorretas', answered - correct], ['Em branco', total - answered]];
+            const counts = el('dl', undefined, 'result-grid');
+            counts.append(...summary.map(([label, value]) => group('', el('dt', label), el('dd', String(value)))));
+
+            const actions = group('actions',
+                button('Escolher outra atividade', goToGoals, session.practice ? '' : 'secondary'));
+            if (!session.practice) {
+                actions.prepend(button('Ver correção', () => {
+                    session.index = 0;
+                    session.stage = 'exam-feedback';
+                    render(true);
+                }, ''));
+            }
+
+            return [
+                lead(session.practice ? 'Treino concluído' : 'Resultado do simulado', correct + (correct === 1 ? ' acerto em ' : ' acertos em ') + questionCount(total) + '.', session.title),
+                group('card stack', counts),
+                actions
+            ];
+        }
+
+        function goToGoals() {
+            validationOpen = false;
+            if (location.hash === '#validacao') history.replaceState(null, '', '#entrada');
+            routeStack = accessMode ? [{ view: 'welcome' }, { view: 'goals' }] : [{ view: 'welcome' }];
+            render(true);
+        }
+
+        const checks = [
+            ['entry', 'Entrada e seleção de estudo', 'A última escolha inicia o exercício após a contagem, com a opção de pular.'],
+            ['offline', 'Uso offline e acervo salvo', 'Confira as atividades salvas e o estado vazio do dispositivo.'],
+            ['design', 'Tema e legibilidade', 'Confira títulos, contraste e ações principais.'],
+            ['keyboard', 'Teclado e foco', 'Use Tab, Enter e as setas das alternativas.'],
+            ['mobile', 'Tela estreita', 'Confira a disposição em 320 px.'],
+            ['account', 'Conta e sessão', 'Passe pelo login e pela confirmação simulada do cadastro.'],
+            ['editorial', 'Fluxo editorial', 'Use o laboratório local para validar papéis e publicação.'],
+            ['catalog', 'Filtros e estado vazio', 'Confira a seleção de provas, profissões e temas, inclusive sem acervo offline.'],
+            ['practice', 'Treino e retomada', 'Envie uma questão por vez e confira o retorno após uma falha simulada.'],
+            ['exam', 'Navegação e resultado', 'Confira as setas superiores, o envio em branco e a correção após finalizar.']
+        ];
+        const marks = { pending: 'Pendente', approved: 'Aprovado', revise: 'Ajustar' };
+        const reportKey = 'questions-interface-review-v1';
+        let review = {};
+        let canStore = true;
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(reportKey) || '{}');
+            if (saved && typeof saved === 'object' && !Array.isArray(saved)) review = saved;
+        } catch {
+            canStore = false;
+        }
+
+        function savedCheck(id) {
+            const value = review[id];
+            return {
+                state: typeof value?.state === 'string' && Object.hasOwn(marks, value.state) ? value.state : 'pending',
+                notes: typeof value?.notes === 'string' ? value.notes.slice(0, 1200) : ''
+            };
+        }
+
+        function updateCheck(id, value, status) {
+            review[id] = value;
+
+            if (canStore) {
+                try {
+                    localStorage.setItem(reportKey, JSON.stringify(review));
+                } catch {
+                    canStore = false;
+                }
+            }
+
+            validationStatus(status);
+        }
+
+        function validationStatus(status, message = '') {
+            const reviewed = checks.filter(([id]) => savedCheck(id).state !== 'pending').length;
+            const text = message || reviewed + ' de ' + checks.length + ' itens avaliados. ' +
+                (canStore ? 'Salvo neste navegador.' : 'Disponível nesta sessão.');
+            if (status.textContent !== text) status.textContent = text;
+        }
+
+        function exportReview(status) {
+            const lines = ['# Validação de interface · Questions', '', new Date().toLocaleString('pt-BR'), ''];
+
+            for (const [id, title] of checks) {
+                const { state, notes } = savedCheck(id);
+                lines.push('## ' + title, '', marks[state], '');
+                if (notes.trim()) {
+                    const safeText = notes.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    lines.push(...safeText.split(/\r?\n/).map(line => '> ' + line), '');
+                }
+            }
+
+            const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }));
+            const link = el('a');
+            link.href = url;
+            link.download = 'questions-validacao-interface.md';
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            validationStatus(status, 'Checklist exportado.');
+        }
+
+        function validationScreen() {
+            const status = el('p', '', 'hint');
+            status.setAttribute('role', 'status');
+            validationStatus(status);
+
+            const offline = el('select');
+            const available = el('option', 'Com acervo salvo');
+            available.value = 'saved';
+            const empty = el('option', 'Sem acervo salvo');
+            empty.value = 'empty';
+            offline.append(available, empty);
+            offline.value = hasOfflineContent ? 'saved' : 'empty';
+            offline.addEventListener('change', () => {
+                hasOfflineContent = offline.value === 'saved';
+            });
+
+            const fail = el('input');
+            fail.type = 'checkbox';
+            fail.checked = failNextSubmit;
+            fail.addEventListener('change', () => {
+                failNextSubmit = fail.checked;
+            });
+            const failLabel = el('label', undefined, 'check');
+            failLabel.append(fail, el('span', 'Simular falha no próximo envio'));
+
+            const checklist = el('div', undefined, 'stack');
+            for (const [id, title, description] of checks) {
+                const state = el('select');
+                for (const [value, label] of Object.entries(marks)) {
+                    const option = el('option', label);
+                    option.value = value;
+                    state.append(option);
+                }
+                const notes = el('textarea');
+                notes.rows = 2;
+                notes.maxLength = 1200;
+                const current = savedCheck(id);
+                state.value = current.state;
+                notes.value = current.notes;
+                const save = () => updateCheck(id, { state: state.value, notes: notes.value }, status);
+                state.addEventListener('change', save);
+                notes.addEventListener('input', save);
+                const notesField = field('notes-' + id, 'Observações de ' + title, notes);
+                notesField.classList.add('notes-field');
+
+                checklist.append(group('card validation-row',
+                    group('stack', el('h3', title), el('p', description, 'hint')),
+                    field('status-' + id, 'Estado de ' + title, state), notesField
+                ));
+            }
+
+            const environments = [
+                ['Aplicação local', 'http://localhost:18080/'],
+                ['Laboratório editorial', 'http://localhost:18081/editorial']
+            ].map(([label, url]) => {
+                const link = el('a', label, 'button secondary');
+                link.href = url;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                return link;
+            });
+
+            return [
+                group('actions', button('Voltar ao Questions', () => toggleValidation(false), 'ghost back')),
+                lead('Validação', 'Registre observações e exporte o checklist em Markdown.'),
+                group('card stack', el('h2', 'Cenários de teste'), field('offline-setting', 'Cenário offline', offline), failLabel),
+                checklist,
+                group('actions', button('Exportar validação (.md)', () => exportReview(status), ''), status),
+                group('card stack', el('h2', 'Ambientes locais'), group('actions', ...environments))
+            ];
+        }
+
+        function toggleValidation(show) {
+            validationOpen = show;
+            history.replaceState(null, '', show ? '#validacao' : '#entrada');
+            render(true);
+        }
+
+        byId('brand').addEventListener('click', goToGoals);
+        byId('open-validation').addEventListener('click', () => toggleValidation(true));
+        render();
+    </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<x-auth-layout :title="__('Criar conta')">
+    <form method="POST" action="{{ route('register.store') }}">
+        @csrf
+        <x-field name="name" :label="__('Nome')" :value="old('name')" autocomplete="name" maxlength="255" required />
+        <x-field name="email" :label="__('E-mail')" type="email" :value="old('email')" autocomplete="username" maxlength="255" required />
+        <x-field name="password" :label="__('Senha')" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
+        <x-field name="password_confirmation" :label="__('Confirmar senha')" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
+        <p class="hint">{{ __('Use de 12 a 128 caracteres na senha.') }}</p>
+        <button class="button" type="submit">{{ __('Criar conta') }}</button>
+    </form>
+</x-auth-layout>

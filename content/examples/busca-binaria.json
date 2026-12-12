@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.1",
+  "id": "abd448a6-9944-5a42-9449-e8471d91ff11",
+  "revision": 1,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Considere a busca binária padrão em um vetor ordenado de n elementos, com n ≥ 2, acesso por índice e comparação entre chaves em tempo constante. Qual é o limite assintótico justo (notação Θ) de seu tempo de execução no pior caso, em função de n?",
+  "objective": "Identificar e justificar o limite assintótico justo do tempo da busca binária no pior caso.",
+  "taxonomy": {
+    "area": "computacao",
+    "discipline": "algoritmos",
+    "topic": "busca-binaria"
+  },
+  "difficulty": "easy",
+  "options": [
+    {
+      "id": "d4036f33-2c40-5766-9995-7beb77c12747",
+      "text_md": "$\\Theta(n)$",
+      "is_correct": false,
+      "explanation_md": "A busca linear tem pior caso linear, mas a busca binária não precisa examinar todos os elementos: reduz o intervalo restante aproximadamente pela metade. Portanto, um limite linear não é justo para este algoritmo."
+    },
+    {
+      "id": "9933cddd-465c-5613-838b-4d7ff6241c97",
+      "text_md": "$\\Theta(\\log n)$",
+      "is_correct": true,
+      "explanation_md": "Após cada comparação, o intervalo restante tem no máximo aproximadamente metade do tamanho. Existem entradas de pior caso que percorrem um caminho de profundidade logarítmica; assim, os limites superior e inferior têm ordem logarítmica."
+    },
+    {
+      "id": "85a23539-6251-5022-a2ab-c22c80229572",
+      "text_md": "$\\Theta(n^2)$",
+      "is_correct": false,
+      "explanation_md": "O número de etapas no pior caso cresce de forma logarítmica, não quadrática, e cada etapa tem custo constante pelas premissas. A quantidade de laços escritos no código, isoladamente, não prova a complexidade."
+    },
+    {
+      "id": "233dafd0-82ad-5548-ba9a-e469b180ee32",
+      "text_md": "$\\Theta(1)$",
+      "is_correct": false,
+      "explanation_md": "Encontrar o alvo na primeira comparação é um caso constante, mas não o pior caso: o número máximo de etapas cresce sem limite quando n aumenta."
+    }
+  ],
+  "explanation_md": "No pior caso, a busca percorre sucessivos intervalos aproximadamente reduzidos à metade. Para n ≥ 2, a recorrência de pior caso tem a forma $T(n)=T(\\lfloor n/2\\rfloor)+\\Theta(1)$, com caso-base constante. São necessárias e suficientes uma quantidade proporcional a $\\log n$ de etapas em caminhos de pior caso; logo, $T(n)=\\Theta(\\log n)$. A base do logaritmo muda apenas um fator constante. Big-O sozinho é um limite superior: esse mesmo tempo também pertence a $O(n)$ e a $O(n^2)$; por isso a pergunta solicita um limite justo em Θ.",
+  "source": {
+    "kind": "original"
+  },
+  "rights": {
+    "license": "pending",
+    "evidence": "Exemplo demonstrativo original gerado para desenvolvimento; titular e licença definitiva pendentes de aprovação. Não publicar.",
+    "attribution": "Questions — exemplo de desenvolvimento"
+  },
+  "references": [
+    {
+      "title": "Derivação autocontida da complexidade",
+      "locator": "Explicação geral: redução pela metade e recorrência de pior caso com custo constante por etapa.",
+      "kind": "self_contained_derivation"
+    }
+  ],
+  "media_ids": [],
+  "provenance": {
+    "method": "ai_assisted",
+    "notes": "Exemplo corrigido do pacote v0.2, com nova identidade de desenvolvimento para não sobrescrever o exemplo 1.0. Rascunho assistido por IA; requer revisão humana independente e confirmação de direitos.",
+    "created_on": "2026-12-12"
+  },
+  "change_kind": "initial",
+  "objective_key": "busca-binaria-complexidade"
+}

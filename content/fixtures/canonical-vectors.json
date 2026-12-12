@@ -1,0 +1,46 @@
+[
+  {
+    "name": "ascii_order",
+    "value": {
+      "z": 1,
+      "a": 2
+    },
+    "canonical": "{\"a\":2,\"z\":1}"
+  },
+  {
+    "name": "unicode_slashes",
+    "value": {
+      "z": "ação/Θ/🚀",
+      "a": true
+    },
+    "canonical": "{\"a\":true,\"z\":\"ação/Θ/🚀\"}"
+  },
+  {
+    "name": "controls",
+    "value": {
+      "a": "\b\t\n\f\r\u0001\"\\"
+    },
+    "canonical": "{\"a\":\"\\b\\t\\n\\f\\r\\u0001\\\"\\\\\"}"
+  },
+  {
+    "name": "line_separators",
+    "value": {
+      "a": "a b c"
+    },
+    "canonical": "{\"a\":\"a b c\"}"
+  },
+  {
+    "name": "containers",
+    "value": {
+      "z": {},
+      "a": [
+        {},
+        [],
+        true,
+        null,
+        0
+      ]
+    },
+    "canonical": "{\"a\":[{},[],true,null,0],\"z\":{}}"
+  }
+]

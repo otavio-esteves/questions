@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.1",
+  "subjects": [
+    {
+      "key": "computacao",
+      "kind": "area",
+      "label": "Computação"
+    },
+    {
+      "key": "algoritmos",
+      "kind": "discipline",
+      "label": "Algoritmos",
+      "parent_key": "computacao"
+    },
+    {
+      "key": "busca-binaria",
+      "kind": "topic",
+      "label": "Busca binária",
+      "parent_key": "algoritmos"
+    },
+    {
+      "key": "matematica",
+      "kind": "area",
+      "label": "Matemática"
+    },
+    {
+      "key": "aritmetica",
+      "kind": "discipline",
+      "label": "Aritmética",
+      "parent_key": "matematica"
+    },
+    {
+      "key": "divisibilidade",
+      "kind": "topic",
+      "label": "Divisibilidade",
+      "parent_key": "aritmetica"
+    }
+  ],
+  "objectives": [
+    {
+      "key": "busca-binaria-complexidade",
+      "topic_key": "busca-binaria",
+      "label": "Justificar a complexidade da busca binária."
+    },
+    {
+      "key": "multiplo-quatro-paridade",
+      "topic_key": "divisibilidade",
+      "label": "Relacionar múltiplos de quatro e números pares."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "valid_contract_and_local_rules": true,
+  "publication_authorized": false,
+  "not_checked": [
+    "database_state",
+    "rights",
+    "human_review",
+    "markdown_sanitization",
+    "reference_accuracy",
+    "application_security"
+  ],
+  "errors": [],
+  "hashes": [
+    {
+      "id": "e7c9aa8a-39ad-53cd-8e87-474014db5dd9",
+      "revision": 1,
+      "algorithm": "questions-json-v1",
+      "sha256": "1fd65225a3f4942e7775b4b6e49daa6d667d2ad70fb450c5f8c7a646baa61ac5"
+    }
+  ]
+}

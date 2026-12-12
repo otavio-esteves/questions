@@ -1,0 +1,122 @@
+[
+  {
+    "schema_version": "1.1",
+    "id": "abd448a6-9944-5a42-9449-e8471d91ff11",
+    "revision": 1,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Considere a busca binária padrão em um vetor ordenado de n elementos, com n ≥ 2, acesso por índice e comparação entre chaves em tempo constante. Qual é o limite assintótico justo (notação Θ) de seu tempo de execução no pior caso, em função de n?",
+    "objective": "Identificar e justificar o limite assintótico justo do tempo da busca binária no pior caso.",
+    "taxonomy": {
+      "area": "computacao",
+      "discipline": "algoritmos",
+      "topic": "busca-binaria"
+    },
+    "difficulty": "easy",
+    "options": [
+      {
+        "id": "d4036f33-2c40-5766-9995-7beb77c12747",
+        "text_md": "$\\Theta(n)$",
+        "is_correct": false,
+        "explanation_md": "A busca linear tem pior caso linear, mas a busca binária não precisa examinar todos os elementos: reduz o intervalo restante aproximadamente pela metade. Portanto, um limite linear não é justo para este algoritmo."
+      },
+      {
+        "id": "9933cddd-465c-5613-838b-4d7ff6241c97",
+        "text_md": "$\\Theta(\\log n)$",
+        "is_correct": true,
+        "explanation_md": "Após cada comparação, o intervalo restante tem no máximo aproximadamente metade do tamanho. Existem entradas de pior caso que percorrem um caminho de profundidade logarítmica; assim, os limites superior e inferior têm ordem logarítmica."
+      },
+      {
+        "id": "85a23539-6251-5022-a2ab-c22c80229572",
+        "text_md": "$\\Theta(n^2)$",
+        "is_correct": false,
+        "explanation_md": "O número de etapas no pior caso cresce de forma logarítmica, não quadrática, e cada etapa tem custo constante pelas premissas. A quantidade de laços escritos no código, isoladamente, não prova a complexidade."
+      },
+      {
+        "id": "233dafd0-82ad-5548-ba9a-e469b180ee32",
+        "text_md": "$\\Theta(1)$",
+        "is_correct": false,
+        "explanation_md": "Encontrar o alvo na primeira comparação é um caso constante, mas não o pior caso: o número máximo de etapas cresce sem limite quando n aumenta."
+      }
+    ],
+    "explanation_md": "No pior caso, a busca percorre sucessivos intervalos aproximadamente reduzidos à metade. Para n ≥ 2, a recorrência de pior caso tem a forma $T(n)=T(\\lfloor n/2\\rfloor)+\\Theta(1)$, com caso-base constante. São necessárias e suficientes uma quantidade proporcional a $\\log n$ de etapas em caminhos de pior caso; logo, $T(n)=\\Theta(\\log n)$. A base do logaritmo muda apenas um fator constante. Big-O sozinho é um limite superior: esse mesmo tempo também pertence a $O(n)$ e a $O(n^2)$; por isso a pergunta solicita um limite justo em Θ.",
+    "source": {
+      "kind": "original"
+    },
+    "rights": {
+      "license": "pending",
+      "evidence": "Exemplo demonstrativo original gerado para desenvolvimento; titular e licença definitiva pendentes de aprovação. Não publicar.",
+      "attribution": "Questions — exemplo de desenvolvimento"
+    },
+    "references": [
+      {
+        "title": "Derivação autocontida da complexidade",
+        "locator": "Explicação geral: redução pela metade e recorrência de pior caso com custo constante por etapa.",
+        "kind": "self_contained_derivation"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "ai_assisted",
+      "notes": "Exemplo corrigido do pacote v0.2, com nova identidade de desenvolvimento para não sobrescrever o exemplo 1.0. Rascunho assistido por IA; requer revisão humana independente e confirmação de direitos.",
+      "created_on": "2026-12-12"
+    },
+    "change_kind": "initial",
+    "objective_key": "busca-binaria-complexidade"
+  },
+  {
+    "schema_version": "1.1",
+    "id": "e7c9aa8a-39ad-53cd-8e87-474014db5dd9",
+    "revision": 1,
+    "type": "true_false",
+    "locale": "pt-BR",
+    "stem_md": "Todo número inteiro divisível por 4 é par.",
+    "objective": "Justificar que todo múltiplo inteiro de quatro é um número par.",
+    "taxonomy": {
+      "area": "matematica",
+      "discipline": "aritmetica",
+      "topic": "divisibilidade"
+    },
+    "difficulty": "easy",
+    "options": [
+      {
+        "id": "a67d6e04-8783-5df1-91d9-0d0515cf28f2",
+        "text_md": "Certo",
+        "truth_value": true,
+        "is_correct": true,
+        "explanation_md": "Se $n=4k$ para algum inteiro k, então $n=2(2k)$, portanto n é par."
+      },
+      {
+        "id": "0d5d1995-4e4f-5cdf-8a83-eea57177d272",
+        "text_md": "Errado",
+        "truth_value": false,
+        "is_correct": false,
+        "explanation_md": "Não há contraexemplo inteiro: todo múltiplo de quatro também é múltiplo de dois, incluindo zero e números negativos."
+      }
+    ],
+    "explanation_md": "Por definição, n é divisível por quatro quando existe um inteiro k tal que $n=4k$. Reescrevendo, $n=2(2k)$. Como 2k é inteiro, n é múltiplo de dois e, portanto, par.",
+    "source": {
+      "kind": "original"
+    },
+    "rights": {
+      "license": "pending",
+      "evidence": "Exemplo demonstrativo original gerado para desenvolvimento; titular e licença definitiva pendentes de aprovação. Não publicar.",
+      "attribution": "Questions — exemplo de desenvolvimento"
+    },
+    "references": [
+      {
+        "title": "Derivação a partir das definições de divisibilidade e paridade",
+        "locator": "Explicação geral: n=4k=2(2k).",
+        "kind": "self_contained_derivation"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "ai_assisted",
+      "notes": "Segundo exemplo de desenvolvimento, para true_false; revisão humana e direitos pendentes.",
+      "created_on": "2026-12-12"
+    },
+    "change_kind": "initial",
+    "objective_key": "multiplo-quatro-paridade"
+  }
+]

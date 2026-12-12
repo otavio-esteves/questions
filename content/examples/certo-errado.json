@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.1",
+  "id": "e7c9aa8a-39ad-53cd-8e87-474014db5dd9",
+  "revision": 1,
+  "type": "true_false",
+  "locale": "pt-BR",
+  "stem_md": "Todo número inteiro divisível por 4 é par.",
+  "objective": "Justificar que todo múltiplo inteiro de quatro é um número par.",
+  "taxonomy": {
+    "area": "matematica",
+    "discipline": "aritmetica",
+    "topic": "divisibilidade"
+  },
+  "difficulty": "easy",
+  "options": [
+    {
+      "id": "a67d6e04-8783-5df1-91d9-0d0515cf28f2",
+      "text_md": "Certo",
+      "truth_value": true,
+      "is_correct": true,
+      "explanation_md": "Se $n=4k$ para algum inteiro k, então $n=2(2k)$, portanto n é par."
+    },
+    {
+      "id": "0d5d1995-4e4f-5cdf-8a83-eea57177d272",
+      "text_md": "Errado",
+      "truth_value": false,
+      "is_correct": false,
+      "explanation_md": "Não há contraexemplo inteiro: todo múltiplo de quatro também é múltiplo de dois, incluindo zero e números negativos."
+    }
+  ],
+  "explanation_md": "Por definição, n é divisível por quatro quando existe um inteiro k tal que $n=4k$. Reescrevendo, $n=2(2k)$. Como 2k é inteiro, n é múltiplo de dois e, portanto, par.",
+  "source": {
+    "kind": "original"
+  },
+  "rights": {
+    "license": "pending",
+    "evidence": "Exemplo demonstrativo original gerado para desenvolvimento; titular e licença definitiva pendentes de aprovação. Não publicar.",
+    "attribution": "Questions — exemplo de desenvolvimento"
+  },
+  "references": [
+    {
+      "title": "Derivação a partir das definições de divisibilidade e paridade",
+      "locator": "Explicação geral: n=4k=2(2k).",
+      "kind": "self_contained_derivation"
+    }
+  ],
+  "media_ids": [],
+  "provenance": {
+    "method": "ai_assisted",
+    "notes": "Segundo exemplo de desenvolvimento, para true_false; revisão humana e direitos pendentes.",
+    "created_on": "2026-12-12"
+  },
+  "change_kind": "initial",
+  "objective_key": "multiplo-quatro-paridade"
+}
