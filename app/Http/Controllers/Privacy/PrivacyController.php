@@ -40,7 +40,7 @@ final class PrivacyController
     {
         $request->validate(['confirmed' => ['accepted']]);
         $privacy->requestErasure($this->user($request));
-        Auth::logout();
+        Auth::logoutCurrentDevice();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

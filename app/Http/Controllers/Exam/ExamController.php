@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Exam;
 
 use App\Actions\Catalog\ListEligibleQuestions;
 use App\Actions\Practice\StartStudySession;
+use App\Http\StudyActorFromRequest;
 use App\Models\StudySession;
-use App\Study\StudyActor;
 use App\Study\StudyPaths;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +15,7 @@ final class ExamController
 {
     public function index(Request $request, ListEligibleQuestions $catalog): View
     {
-        $actor = StudyActor::fromRequest($request);
+        $actor = StudyActorFromRequest::resolve($request);
         $input = $request->query();
         $path = StudyPaths::activity($input);
         [$questions, $filters] = $catalog->filtered(($path['activity']['filter'] ?? []) + $input);
@@ -32,7 +32,7 @@ final class ExamController
     {
         $input = $request->except('_token');
         $path = StudyPaths::activity($input);
-        $session = $action->handle(StudyActor::fromRequest($request), ($path['activity']['filter'] ?? []) + $input, 'exam');
+        $session = $action->handle(StudyActorFromRequest::resolve($request), ($path['activity']['filter'] ?? []) + $input, 'exam');
 
         return to_route('exam.show', ['session' => $session->public_id] + ($path['context'] ?? []))
             ->with('study_entrance', $session->public_id);

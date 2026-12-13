@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use App\Actions\Practice\PracticeItem;
 use App\Editorial\EditorialMarkdown;
-use App\Study\StudyActor;
+use App\Http\StudyActorFromRequest;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
@@ -37,7 +37,7 @@ final class PracticeSession extends Component
     {
         $this->publicId = $publicId;
         $this->activityTitle = $activityTitle;
-        $this->initial = $action->view(StudyActor::fromRequest(request()), $publicId);
+        $this->initial = $action->view(StudyActorFromRequest::resolve(request()), $publicId);
         $this->position = $this->initial['position'];
         $this->intentId = (string) Str::uuid();
     }
@@ -64,14 +64,14 @@ final class PracticeSession extends Component
 
     public function read(int $position, PracticeItem $action): void
     {
-        $this->initial = $action->view(StudyActor::fromRequest(request()), $this->publicId, $position);
+        $this->initial = $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $position);
         $this->readingPosition = $position === $this->initial['cursor'] ? null : $position;
         $this->dispatch('practice-updated');
     }
 
     public function render(PracticeItem $action, EditorialMarkdown $markdown): View
     {
-        $current = $this->initial ?? $action->view(StudyActor::fromRequest(request()), $this->publicId, $this->readingPosition);
+        $current = $this->initial ?? $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $this->readingPosition);
 
         return view('livewire.practice-session', ['current' => $current, 'markdown' => $markdown]);
     }
@@ -79,14 +79,14 @@ final class PracticeSession extends Component
     private function answer(PracticeItem $action, string $kind, ?string $selection): void
     {
         abort_if($this->readingPosition !== null, 409);
-        $this->position = $action->submit(StudyActor::fromRequest(request()), $this->publicId, $this->position, $this->intentId, $kind, $selection);
+        $this->position = $action->submit(StudyActorFromRequest::resolve(request()), $this->publicId, $this->position, $this->intentId, $kind, $selection);
         $this->afterMutation();
     }
 
     private function advance(PracticeItem $action, bool $skip): void
     {
         abort_if($this->readingPosition !== null, 409);
-        $this->position = $action->advance(StudyActor::fromRequest(request()), $this->publicId, $this->position, $this->intentId, $skip);
+        $this->position = $action->advance(StudyActorFromRequest::resolve(request()), $this->publicId, $this->position, $this->intentId, $skip);
         $this->afterMutation();
     }
 

@@ -17,6 +17,7 @@ final class RecoveryLedger
         'erasure' => ['erasure-ledger', 'privacy_key', 'requested_at'],
         'question' => ['withdrawal-ledger', 'question_id', 'withdrawn_at'],
         'media' => ['media-withdrawal-ledger', 'asset_id', 'withdrawn_at'],
+        'report' => ['report-redaction-ledger', 'report_id', 'redacted_at'],
     ];
 
     /** @param key-of<self::RECORDS> $kind */

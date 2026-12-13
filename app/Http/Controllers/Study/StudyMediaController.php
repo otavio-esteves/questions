@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Study;
 
 use App\Actions\Exam\ExamSession;
 use App\Actions\Practice\PracticeItem;
-use App\Study\StudyActor;
+use App\Http\StudyActorFromRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +14,7 @@ final class StudyMediaController
 {
     public function __invoke(string $mode, string $session, int $position, string $scope, string $asset, Request $request, PracticeItem $practice, ExamSession $exam): Response
     {
-        $actor = StudyActor::fromRequest($request);
+        $actor = StudyActorFromRequest::resolve($request);
         $image = DB::transaction(function () use ($mode, $session, $position, $scope, $asset, $actor, $practice, $exam): ?Response {
             $page = $mode === 'treino'
                 ? $practice->view($actor, $session, $position)

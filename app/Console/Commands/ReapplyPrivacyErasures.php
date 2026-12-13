@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Actions\Privacy\AccountPrivacy;
 use App\Actions\Privacy\RecoveryLedger;
+use App\Actions\Privacy\ReportPrivacy;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +14,7 @@ final class ReapplyPrivacyErasures extends Command
 
     protected $description = 'Reaplica o registro privado de eliminações após restaurar um backup';
 
-    public function handle(AccountPrivacy $privacy, RecoveryLedger $ledger): int
+    public function handle(AccountPrivacy $privacy, RecoveryLedger $ledger, ReportPrivacy $reports): int
     {
         if ($this->option('force') !== true) {
             return self::FAILURE;
@@ -23,6 +24,7 @@ final class ReapplyPrivacyErasures extends Command
             DB::table('privacy_erasures')->insertOrIgnore(['privacy_key' => $key, 'requested_at' => $requestedAt]);
             $privacy->erase($key);
         }
+        $reports->reapplyRedactions();
 
         return self::SUCCESS;
     }

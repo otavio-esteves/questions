@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http;
+
+use App\Actions\Practice\StartStudySession;
+use App\Models\GuestActor;
+use App\Models\StudySession;
+use App\Models\User;
+use App\Study\StudyActor;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+final class StudyActorFromRequest
+{
+    private const SESSION_KEY = 'study_guest_token';
+
+    public static function resolve(Request $request): StudyActor
+    {
+        return self::existingActor($request) ?? abort(404);
+    }
+
+    /** @param array<string, mixed> $input */
+    public static function startPractice(Request $request, StartStudySession $start, array $input): StudySession
+    {
+        $actor = self::existingActor($request);
+        if ($actor !== null) {
+            return $start->handle($actor, $input);
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $session = DB::transaction(function () use ($start, $input, $token): StudySession {
+            $guest = new GuestActor;
+            $guest->forceFill(['secret_hash' => hash('sha256', $token), 'expires_at' => now()->addDays(7)])->save();
+
+            return $start->handle(StudyActor::forGuest($guest), $input);
+        }, 3);
+        $request->session()->put(self::SESSION_KEY, $token);
+
+        return $session;
+    }
+
+    private static function existingActor(Request $request): ?StudyActor
+    {
+        $user = $request->user();
+        if ($user instanceof User && $user->hasVerifiedEmail()) {
+            return StudyActor::forUser($user);
+        }
+
+        $token = $request->session()->get(self::SESSION_KEY);
+        $guest = is_string($token) ? GuestActor::query()->where('secret_hash', hash('sha256', $token))->first() : null;
+
+        return $guest !== null && $guest->expires_at->isFuture() ? StudyActor::forGuest($guest) : null;
+    }
+}

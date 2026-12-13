@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Actions\Account\UpdateTimezone;
 use App\Models\User;
 use DateTimeZone;
 use Illuminate\Contracts\View\View;
@@ -21,14 +22,12 @@ class AccountTimezone extends Component
         $this->timezone = $this->verifiedUser()->timezone;
     }
 
-    public function save(): void
+    public function save(UpdateTimezone $update): void
     {
         $user = $this->verifiedUser();
         $this->saved = false;
 
-        $data = $this->validate(['timezone' => ['required', 'string', 'timezone']]);
-
-        $user->forceFill(['timezone' => $data['timezone']])->save();
+        $update->handle($user, $this->timezone);
         $this->saved = true;
     }
 
@@ -41,7 +40,7 @@ class AccountTimezone extends Component
     {
         $user = Auth::user();
 
-        abort_unless($user instanceof User && $user->hasVerifiedEmail(), 403);
+        abort_unless($user instanceof User && $user->isActive() && $user->hasVerifiedEmail(), 403);
 
         return $user;
     }

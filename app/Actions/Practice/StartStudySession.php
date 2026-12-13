@@ -6,6 +6,7 @@ use App\Actions\Catalog\ListEligibleQuestions;
 use App\Models\Question;
 use App\Models\QuestionRevision;
 use App\Models\StudySession;
+use App\Study\InsufficientPracticeQuestions;
 use App\Study\StudyActor;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +69,10 @@ final class StartStudySession
 
             if ($selected->isEmpty()) {
                 throw ValidationException::withMessages(['practice' => __('Nenhuma questão disponível para iniciar o treino.')]);
+            }
+
+            if ($mode === 'practice' && $selected->count() < $count) {
+                throw new InsufficientPracticeQuestions($count, $selected->count(), $filters);
             }
 
             $time = CarbonImmutable::parse((string) DB::scalar('select clock_timestamp()'));

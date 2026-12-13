@@ -22,7 +22,7 @@ Route::get('/questoes/{question:public_id}/denunciar', [QuestionReportController
     ->whereUuid('question')->name('catalog.report');
 Route::post('/questoes/{question:public_id}/denunciar', [QuestionReportController::class, 'store'])
     ->whereUuid('question')->middleware('throttle:question-reports')->name('catalog.report.store');
-Route::post('/treino', [PracticeController::class, 'start'])->name('practice.start');
+Route::post('/treino', [PracticeController::class, 'start'])->middleware('throttle:practice-starts')->name('practice.start');
 Route::get('/treinos', [PracticeController::class, 'index'])->middleware('cache.headers:private;no_store')->name('practice.index');
 Route::get('/treino/{session}', [PracticeController::class, 'show'])->whereUuid('session')
     ->middleware('cache.headers:private;no_store')->name('practice.show');
@@ -88,8 +88,9 @@ Route::middleware(['auth', 'verified', EditorialLaboratory::class])
             ->whereUuid('asset')->middleware('cache.headers:private;no_store')->name('media.show');
         Route::post('/{revision}/imagens/{asset}/retirar', [EditorialMediaController::class, 'withdraw'])
             ->whereUuid('asset')->name('media.withdraw');
-        Route::get('/denuncias', [QuestionReportController::class, 'index'])->name('reports');
+        Route::get('/denuncias', [QuestionReportController::class, 'index'])->middleware('cache.headers:private;no_store')->name('reports');
         Route::post('/denuncias/{report}/resolver', [QuestionReportController::class, 'resolve'])->name('reports.resolve');
+        Route::delete('/denuncias/{report}/texto', [QuestionReportController::class, 'redact'])->name('reports.redact');
         Route::post('/', [QuestionController::class, 'store'])->name('store');
         Route::get('/{revision}', [QuestionController::class, 'show'])->name('show');
         Route::get('/{revision}/editar', [QuestionController::class, 'edit'])->name('edit');

@@ -5,6 +5,7 @@ namespace App\Actions\Review;
 use App\Models\Attempt;
 use App\Models\Question;
 use App\Models\User;
+use App\Study\ReviewSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -13,7 +14,7 @@ use stdClass;
 
 final class ReviewAgenda
 {
-    private const DAYS = [1, 3, 7, 14, 30, 60];
+    public function __construct(private readonly ReviewSchedule $schedule) {}
 
     public function record(int $userId, Attempt $attempt, Question $question): void
     {
@@ -38,7 +39,7 @@ final class ReviewAgenda
         }
 
         $due = $card->due_at === null ? null : CarbonImmutable::parse($card->due_at);
-        [$stage, $next] = $this->apply($card->stage, $due, $attempt->outcome, $attempt->effective_at);
+        [$stage, $next] = $this->schedule->apply($card->stage, $due, $attempt->outcome, $attempt->effective_at);
         DB::table('review_cards')->where('user_id', $userId)->where('question_id', $question->id)
             ->update(['stage' => $stage, 'due_at' => $this->date($next)]);
     }
@@ -139,57 +140,22 @@ final class ReviewAgenda
         $generation = 0;
 
         foreach (DB::query()->fromSub($events->unionAll($manual), 'ledger')->orderBy('sequence')->cursor() as $event) {
-            [$stage, $due] = $this->normalize($stage, $due, $generation, (int) $event->generation, $publications->all());
+            [$stage, $due] = $this->schedule->normalize($stage, $due, $generation, (int) $event->generation, $publications->all());
             $generation = (int) $event->generation;
             $when = CarbonImmutable::parse($event->effective_at)->utc();
             if ($event->kind === 'suspend' || $event->kind === 'reactivate') {
                 $suspended = $event->kind === 'suspend' ? $when : null;
             } elseif ($question->visibility === 'active' && $suspended === null && in_array($event->kind, ['correct', 'incorrect'], true)) {
-                [$stage, $due] = $this->apply($stage, $due, $event->kind, $when);
+                [$stage, $due] = $this->schedule->apply($stage, $due, $event->kind, $when);
             }
         }
 
-        [$stage, $due] = $this->normalize($stage, $due, $generation, $question->learning_generation, $publications->all());
+        [$stage, $due] = $this->schedule->normalize($stage, $due, $generation, $question->learning_generation, $publications->all());
         DB::table('review_cards')->updateOrInsert(['user_id' => $userId, 'question_id' => $question->id], [
             'learning_generation' => $question->learning_generation, 'reconciled_state_version' => $question->content_state_version,
             'stage' => $stage, 'due_at' => $due === null ? null : $this->date($due),
             'suspended_at' => $suspended === null ? null : $this->date($suspended),
         ]);
-    }
-
-    /** @param array<int, string> $publicationDates
-     * @return array{?int, ?CarbonImmutable}
-     */
-    private function normalize(?int $stage, ?CarbonImmutable $due, int $from, int $through, array $publicationDates): array
-    {
-        if ($due !== null && $through > $from) {
-            $stage = 0;
-            foreach ($publicationDates as $generation => $date) {
-                if ($generation > $from && $generation <= $through) {
-                    $reset = CarbonImmutable::parse($date)->utc()->addHours(24);
-                    $due = $due->min($reset);
-                }
-            }
-        }
-
-        return [$stage, $due];
-    }
-
-    /** @return array{int, CarbonImmutable} */
-    private function apply(?int $stage, ?CarbonImmutable $due, string $outcome, CarbonImmutable $time): array
-    {
-        $time = $time->utc();
-        if ($stage === null || $due === null || $outcome === 'incorrect') {
-            return [0, $time->addHours(24)];
-        }
-
-        if ($time->lt($due)) {
-            return [$stage, $due];
-        }
-
-        $next = min($stage + 1, 5);
-
-        return [$next, $time->addHours(self::DAYS[$next] * 24)];
     }
 
     private function nextSequence(int $userId): int

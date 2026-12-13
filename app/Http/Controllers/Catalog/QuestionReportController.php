@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Catalog;
 use App\Actions\Catalog\ListEligibleQuestions;
 use App\Actions\Catalog\ReportQuestion;
 use App\Actions\Catalog\ResolveQuestionReport;
+use App\Actions\Privacy\ReportPrivacy;
 use App\Models\Question;
 use App\Models\QuestionReport;
 use App\Models\QuestionRevision;
@@ -50,5 +51,14 @@ final class QuestionReportController
         $action->handle($actor, $report, $request->input('resolution'));
 
         return to_route('editorial.reports')->with('status', __('Triagem registrada.'));
+    }
+
+    public function redact(QuestionReport $report, Request $request, ReportPrivacy $privacy): RedirectResponse
+    {
+        $actor = $request->user();
+        abort_unless($actor instanceof User, 403);
+        $privacy->redact($actor, $report);
+
+        return to_route('editorial.reports')->with('status', __('Texto da denúncia removido.'));
     }
 }

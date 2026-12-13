@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import AxeBuilder from '@axe-core/playwright';
 import { chromium, firefox } from 'playwright';
 
 const engine = process.env.QUESTIONS_BROWSER === 'firefox' ? firefox : chromium;
@@ -43,6 +44,14 @@ async function assertReflow(page) {
     assert.ok(layout.documentWidth <= layout.viewport, `A página ultrapassou a largura do viewport. ${JSON.stringify(layout)}`);
 }
 
+async function assertAccessible(page, checkpoint) {
+    await assertReflow(page);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'pt-BR');
+    const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    const violations = report.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }));
+    assert.deepEqual(violations, [], checkpoint);
+}
+
 (async () => {
     const browser = await engine.launch({ executablePath: process.env.QUESTIONS_BROWSER_BINARY });
     try {
@@ -56,6 +65,19 @@ async function assertReflow(page) {
                 if (request.method() === 'POST' && request.url().includes('/livewire-')) mutations++;
             });
             await page.addInitScript(() => document.addEventListener('securitypolicyviolation', event => { window.lastCspViolation = event.violatedDirective; }));
+            await page.goto(origin.href);
+            const csrf = await context.request.post(new URL('/treino', origin).href, {
+                data: { count: 1 }, headers: { accept: 'application/json' }, maxRedirects: 0,
+            });
+            assert.equal(csrf.status(), 419, 'um formulário sem token CSRF deve ser recusado pelo servidor');
+            await page.goto(new URL('/questoes', origin).href);
+            await assertAccessible(page, 'catálogo');
+            await page.goto(new URL('/questoes?area=ciencias-da-natureza', origin).href);
+            await page.getByRole('button', { name: 'Começar treino' }).click();
+            await page.getByRole('heading', { name: 'Ajustar quantidade de questões' }).waitFor();
+            await assertAccessible(page, 'confirmação de treino menor');
+            await page.getByRole('button', { name: 'Começar com 1 questão' }).press('Enter');
+            await page.waitForURL('**/treino/*');
             await page.goto(origin.href);
             await page.getByRole('link', { name: 'Começar a estudar' }).click();
             await page.waitForLoadState('domcontentloaded');
@@ -95,13 +117,17 @@ async function assertReflow(page) {
             await prompt.waitFor();
             assert.equal(await page.locator('[data-question-position="1"]').count(), 1);
             assert.equal(await page.locator('[data-study-math]').count(), 0);
+            await assertAccessible(page, 'questão em treino');
             const priorPractice = mutations;
-            await page.getByRole('radio').first().check();
+            await page.getByRole('radio').first().press('Space');
+            assert.equal(await page.getByRole('radio').first().isChecked(), true);
             assert.equal(mutations, priorPractice);
             const lostPractice = width === 320 ? await loseSubmissionResponse(page, true) : null;
             await page.getByRole('button', { name: 'Enviar resposta' }).click();
             if (lostPractice) await retrySubmission(page, lostPractice);
             await page.locator('main math').first().waitFor();
+            await page.waitForFunction(() => document.activeElement.id === 'practice-heading');
+            await assertAccessible(page, 'feedback de treino');
             assert.equal(mutations, priorPractice + (lostPractice ? 2 : 1));
             const next = page.getByRole('button', { name: 'Próxima questão' });
             assert.equal(await next.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(255, 255, 255)');
@@ -115,6 +141,7 @@ async function assertReflow(page) {
             await page.locator('[data-question-position="2"]').waitFor();
             assert.equal(await radio.isChecked(), true, 'practice draft survives both arrows');
             await page.goto(new URL('/entrar', origin).href);
+            await assertAccessible(page, 'login');
             await page.getByLabel('E-mail').fill('estudante@estudo.example.test');
             await page.getByLabel('Senha', { exact: true }).fill('senha-ficticia-do-laboratorio');
             await page.getByRole('button', { name: 'Entrar', exact: true }).click();
@@ -128,12 +155,15 @@ async function assertReflow(page) {
             await page.getByRole('button', { name: 'Pular', exact: true }).click();
             const timer = page.getByRole('timer');
             await timer.waitFor();
+            assert.equal(await timer.getAttribute('aria-label'), 'Tempo restante');
+            assert.equal(await timer.getAttribute('aria-live'), 'off');
             assert.match(await timer.innerText(), /^0[45]:[0-5][0-9]$/);
             const beforeTime = await timer.innerText();
             const beforeNetwork = mutations;
             await page.waitForFunction(time => document.querySelector('[data-exam-remaining]')?.textContent !== time, beforeTime);
             assert.equal(mutations, beforeNetwork);
             assert.equal(await page.getByText(/^Alternativa correta/).count(), 0);
+            await assertAccessible(page, 'simulado com cronômetro');
             const answers = page.getByRole('radio');
             await answers.nth(1).check();
             await page.getByText('Marcar para revisar', { exact: true }).click();
@@ -150,11 +180,13 @@ async function assertReflow(page) {
             await page.getByText('Há questões em branco.', { exact: false }).waitFor();
             await page.getByRole('button', { name: 'Finalizar mesmo assim' }).click();
             await page.getByRole('heading', { name: 'Resultado do simulado' }).waitFor();
+            await page.waitForFunction(() => document.activeElement.id === 'exam-heading');
+            await assertAccessible(page, 'resultado do simulado');
             await page.getByRole('button', { name: 'Ver correção' }).click();
             await page.getByText(/^Alternativa correta/).waitFor();
             await page.getByText(/Revisão 1/).waitFor();
             await page.locator('main math').first().waitFor();
-            await assertReflow(page);
+            await assertAccessible(page, 'correção do simulado');
             assert.equal(await page.evaluate(() => window.lastCspViolation ?? null), null);
             await page.locator('.profile summary').click();
             await page.getByRole('link', { name: 'Configurações' }).click();
@@ -170,6 +202,7 @@ async function assertReflow(page) {
             await page.getByLabel('Senha', { exact: true }).fill('senha-ficticia-do-laboratorio');
             await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
             await page.getByRole('heading', { name: 'Meus dados' }).waitFor();
+            await assertAccessible(page, 'privacidade');
             await page.getByRole('button', { name: 'Solicitar arquivo JSON' }).click();
             const downloadPromise = page.waitForEvent('download');
             await page.getByRole('link', { name: 'Baixar meus dados' }).click();

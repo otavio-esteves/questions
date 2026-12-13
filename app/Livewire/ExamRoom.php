@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Actions\Exam\ExamSession;
 use App\Editorial\EditorialMarkdown;
+use App\Http\StudyActorFromRequest;
 use App\Study\StudyActor;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -155,6 +156,6 @@ final class ExamRoom extends Component
 
     private function actor(): StudyActor
     {
-        return StudyActor::fromRequest(request());
+        return StudyActorFromRequest::resolve(request());
     }
 }

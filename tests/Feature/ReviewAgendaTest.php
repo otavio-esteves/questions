@@ -32,7 +32,7 @@ it('separa brancos e respostas não sei sem mudar o denominador da taxa geral', 
     $actor = StudyActor::forUser($this->student);
     app(ExamSession::class)->finalize($actor, $exam->public_id, true);
 
-    $this->post(route('practice.start'))->assertRedirect();
+    $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
     $practice = StudySession::query()->where('mode', 'practice')->sole();
     app(PracticeItem::class)->submit($actor, $practice->public_id, 1, (string) Str::uuid(), 'unknown', null);
     $performance = app(StudyPerformance::class)->handle($this->student, null, null);
@@ -69,7 +69,7 @@ function reviewEvent(User $user, CarbonImmutable $time, bool $correct): Attempt
 it('agenda simple-v1, preserva acerto antecipado e respeita suspensão', function (): void {
     $first = CarbonImmutable::parse('2026-12-01T12:00:00Z');
     $answer = function (string $at, bool $right): void {
-        $this->post(route('practice.start'))->assertRedirect();
+        $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
         reviewEvent($this->student, CarbonImmutable::parse($at), $right);
     };
 
@@ -94,9 +94,9 @@ it('agenda simple-v1, preserva acerto antecipado e respeita suspensão', functio
 });
 
 it('reconstrói depois de anular e seleciona a primeira resposta global antes do período', function (): void {
-    $this->post(route('practice.start'))->assertRedirect();
+    $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
     reviewEvent($this->student, CarbonImmutable::parse('2026-12-01T12:00:00Z'), false);
-    $this->post(route('practice.start'))->assertRedirect();
+    $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
     reviewEvent($this->student, CarbonImmutable::parse('2026-12-12T12:00:00Z'), true);
 
     $performance = app(StudyPerformance::class)->handle($this->student, '2026-12-10', '2026-12-12');

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\LockFortifyAccount;
 use App\Http\Middleware\NormalizeAccountEmail;
 use Laravel\Fortify\Features;
 
@@ -10,7 +11,7 @@ return [
     'email' => 'email',
     'lowercase_usernames' => false,
     'home' => '/conta',
-    'middleware' => ['web', 'cache.headers:private;no_store', NormalizeAccountEmail::class, 'throttle:account-forms'],
+    'middleware' => ['web', 'cache.headers:private;no_store', NormalizeAccountEmail::class, 'throttle:account-forms', LockFortifyAccount::class],
     'limiters' => ['login' => 'login', 'two-factor' => 'two-factor'],
     'views' => true,
     'paths' => [

@@ -10,6 +10,7 @@ use App\Models\Question;
 use App\Models\QuestionRevision;
 use App\Models\SessionItem;
 use App\Models\StudySession;
+use App\Models\User;
 use App\Study\StudyActor;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -180,11 +181,19 @@ final class ExamSession
         }, 3);
     }
 
-    public function expireDue(StudyActor $actor, string $id): void
+    public function expireDue(int $ownerId, int $sessionId): void
     {
-        DB::transaction(function () use ($actor, $id): void {
-            $actor->lock();
-            $this->expire($this->context($this->session($actor, $id)));
+        DB::transaction(function () use ($ownerId, $sessionId): void {
+            $owner = User::query()->whereKey($ownerId)->lockForUpdate()->first();
+            if (! $owner?->isActive() || ! $owner->hasVerifiedEmail()) {
+                return;
+            }
+
+            $session = StudySession::query()->whereKey($sessionId)->where('user_id', $ownerId)
+                ->where('mode', 'exam')->where('status', 'active')->first();
+            if ($session !== null) {
+                $this->expire($this->context($session));
+            }
         }, 3);
     }
 

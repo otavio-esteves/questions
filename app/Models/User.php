@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
@@ -47,6 +48,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isActive(): bool
     {
         return $this->account_status === 'active';
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        DB::afterCommit(fn () => parent::sendPasswordResetNotification($token));
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        DB::afterCommit(fn () => parent::sendEmailVerificationNotification());
     }
 
     public function twoFactorProof(): ?string

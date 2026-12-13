@@ -21,7 +21,7 @@ beforeEach(function (): void {
 
 it('mostra histórico e favoritos do dono e oculta conteúdo retirado', function (): void {
     $action = app(PracticeItem::class);
-    $this->actingAs($this->student)->post(route('practice.start'))->assertRedirect();
+    $this->actingAs($this->student)->post(route('practice.start'), ['count' => 1])->assertRedirect();
     $session = StudySession::query()->latest('id')->firstOrFail();
     $action->submit($this->actor, $session->public_id, 1, (string) Str::uuid(), 'unknown', null);
 
@@ -53,7 +53,7 @@ it('conta erros da geração corrente, registra resolução manual e reabre apó
     $action = app(PracticeItem::class);
     $correct = $this->revision->options()->where('is_correct', true)->sole()->public_id;
     $answer = function (bool $withCorrect) use ($action, $correct): void {
-        $this->actingAs($this->student)->post(route('practice.start'))->assertRedirect();
+        $this->actingAs($this->student)->post(route('practice.start'), ['count' => 1])->assertRedirect();
         $session = StudySession::query()->latest('id')->firstOrFail();
         $action->submit($this->actor, $session->public_id, 1, (string) Str::uuid(), $withCorrect ? 'selected' : 'unknown', $withCorrect ? $correct : null);
         $action->advance($this->actor, $session->public_id, 1, (string) Str::uuid());

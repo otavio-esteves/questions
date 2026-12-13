@@ -96,3 +96,52 @@ it('fecha pelo comando agendado e apresenta nota indisponível quando todas fora
     $this->get(route('exam.show', $session->public_id))->assertOk()->assertSeeText('Resultado original')
         ->assertSeeText('Resultado corrigido')->assertSeeText('Nota indisponível')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
 });
+
+it('seleciona cem simulados elegíveis por lote e não deixa contas inelegíveis bloquearem os próximos', function (): void {
+    $this->actingAs($this->student)->post(route('exam.start'), ['count' => 1, 'duration' => 5])->assertRedirect();
+    $item = StudySession::query()->sole()->items()->sole();
+    $inactive = User::factory()->create(['account_status' => 'deletion_pending']);
+    $unverified = User::factory()->unverified()->create();
+    DB::insert(<<<'SQL'
+        insert into study_sessions (public_id, user_id, mode, status, cursor, item_count, filters, started_at, expires_at)
+        select gen_random_uuid(), case when n % 2 = 0 then ?::bigint else ?::bigint end,
+            'exam', 'active', 1, 1, '{}', now() - interval '2 days', now() - interval '1 day'
+        from generate_series(1, 101) as n
+        SQL, [$inactive->id, $unverified->id]);
+
+    $sessions = DB::select(<<<'SQL'
+        insert into study_sessions (public_id, user_id, mode, status, cursor, item_count, filters, started_at, expires_at)
+        select gen_random_uuid(), ?, 'exam', 'active', 1, 1, '{}', now() - interval '1 hour', now() - interval '30 minutes'
+        from generate_series(1, 101) returning id
+        SQL, [$this->student->id]);
+    DB::table('session_items')->insert(array_map(fn (object $session): array => [
+        'session_id' => $session->id, 'position' => 1, 'question_id' => $item->question_id, 'revision_id' => $item->revision_id,
+    ], $sessions));
+
+    $this->artisan('questions:expire-exams')->assertSuccessful();
+    $this->assertDatabaseCount('exam_results', 100);
+    $this->artisan('questions:expire-exams')->assertSuccessful();
+    $this->assertDatabaseCount('exam_results', 101);
+    expect(StudySession::query()->whereIn('user_id', [$inactive->id, $unverified->id])->where('status', 'active')->count())->toBe(101);
+});
+
+it('continua o lote após uma falha e recupera o simulado sem duplicar o resultado seguinte', function (): void {
+    $this->actingAs($this->student);
+    foreach ([1, 2] as $count) {
+        $this->post(route('exam.start'), ['count' => $count, 'duration' => 5])->assertRedirect();
+    }
+    $sessions = StudySession::query()->orderBy('id')->get();
+    DB::table('study_sessions')->update(['expires_at' => DB::raw('clock_timestamp()')]);
+    DB::statement('alter table exam_results add constraint simulated_expiration_failure check (total > 1)');
+
+    $this->artisan('questions:expire-exams')->assertFailed();
+    $this->assertDatabaseHas('study_sessions', ['id' => $sessions[0]->id, 'status' => 'active']);
+    $this->assertDatabaseMissing('attempts', ['session_item_id' => $sessions[0]->items()->sole()->id]);
+    $this->assertDatabaseHas('exam_results', ['session_id' => $sessions[1]->id, 'blank' => 2]);
+
+    DB::statement('alter table exam_results drop constraint simulated_expiration_failure');
+    $this->artisan('questions:expire-exams')->assertSuccessful();
+    $this->assertDatabaseHas('exam_results', ['session_id' => $sessions[0]->id, 'blank' => 1]);
+    $this->assertDatabaseCount('attempts', 3);
+    $this->assertDatabaseCount('exam_results', 2);
+});

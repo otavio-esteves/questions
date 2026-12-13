@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Privacy\ReportPrivacy;
 use App\Jobs\ExportStudyData;
 use App\Jobs\PurgeStudyAccount;
 use App\Models\DataExport;
@@ -18,8 +19,9 @@ final class ResumePrivacyRequests extends Command
 
     protected $description = 'Retoma exclusões e limpa exportações e visitantes expirados';
 
-    public function handle(): int
+    public function handle(ReportPrivacy $reports): int
     {
+        $reports->purgeExpired();
         DB::table('privacy_erasures')->whereNull('finished_at')->orderBy('requested_at')->limit(100)->pluck('privacy_key')
             ->each(fn (string $key) => PurgeStudyAccount::dispatch($key));
 

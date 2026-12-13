@@ -15,7 +15,7 @@ final class EnsureActiveAccount
     {
         $user = $request->user();
         if ($user instanceof User && ! $user->isActive()) {
-            Auth::logout();
+            Auth::logoutCurrentDevice();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
             abort(403);

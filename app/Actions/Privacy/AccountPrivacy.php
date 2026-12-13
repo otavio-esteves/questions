@@ -6,6 +6,7 @@ use App\Jobs\ExportStudyData;
 use App\Jobs\PurgeStudyAccount;
 use App\Models\DataExport;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -14,7 +15,7 @@ use RuntimeException;
 
 final class AccountPrivacy
 {
-    public function __construct(private readonly RecoveryLedger $ledger) {}
+    public function __construct(private readonly RecoveryLedger $ledger, private readonly ReportPrivacy $reports) {}
 
     public function requestExport(User $actor): void
     {
@@ -43,9 +44,14 @@ final class AccountPrivacy
             abort_unless($user->isActive() && $user->hasVerifiedEmail(), 403);
             $time = now();
             DB::table('privacy_erasures')->insertOrIgnore(['privacy_key' => $user->privacy_key, 'requested_at' => $time]);
-            $user->forceFill(['account_status' => 'deletion_pending', 'remember_token' => null])->save();
+            $user->forceFill([
+                'account_status' => 'deletion_pending', 'remember_token' => null,
+                'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
+            ])->save();
             DB::table('sessions')->where('user_id', $user->id)->delete();
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             DataExport::query()->where('user_id', $user->id)->update(['status' => 'revoked']);
+            $this->reports->detach($user, $time);
             $this->ledger->record('erasure', $user->privacy_key, $time);
             PurgeStudyAccount::dispatch($user->privacy_key)->afterCommit();
         }, 3);
@@ -60,6 +66,11 @@ final class AccountPrivacy
 
         DB::transaction(function () use ($key): void {
             $user = User::query()->where('privacy_key', $key)->lockForUpdate()->first();
+            $entry = DB::table('privacy_erasures')->where('privacy_key', $key)->lockForUpdate()->first();
+            if ($entry === null || $entry->finished_at !== null) {
+                return;
+            }
+
             if ($user !== null) {
                 foreach (DataExport::query()->where('user_id', $user->id)->cursor() as $export) {
                     if (! Storage::disk('privacy')->delete($export->file())) {
@@ -73,7 +84,7 @@ final class AccountPrivacy
                 DB::table('review_cards')->where('user_id', $user->id)->delete();
                 DB::table('review_actions')->where('user_id', $user->id)->delete();
                 DB::table('bookmarks')->where('user_id', $user->id)->delete();
-                DB::table('question_reports')->where('reporter_id', $user->id)->update(['reporter_id' => null]);
+                $this->reports->detach($user, CarbonImmutable::parse($entry->requested_at));
 
                 if ($this->retainsEditorialIdentity($user)) {
                     $user->forceFill([
@@ -81,7 +92,7 @@ final class AccountPrivacy
                         'email' => $key.'@deleted.invalid', 'email_verified_at' => null,
                         'password' => Hash::make(Str::random(64)), 'remember_token' => null,
                         'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
-                        'review_sequence' => 0,
+                        'locale' => 'pt_BR', 'timezone' => 'America/Sao_Paulo', 'review_sequence' => 0,
                     ])->save();
                 } else {
                     $user->delete();

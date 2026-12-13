@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Practice\PracticeItem;
+use App\Http\StudyActorFromRequest;
 use App\Livewire\PracticeSession;
 use App\Models\StudySession;
 use App\Models\User;
@@ -21,7 +22,7 @@ function practiceActor(User $user): StudyActor
     $request = Request::create('/treino');
     $request->setUserResolver(fn () => $user);
 
-    return StudyActor::fromRequest($request);
+    return StudyActorFromRequest::resolve($request);
 }
 
 beforeEach(function (): void {
@@ -31,23 +32,102 @@ beforeEach(function (): void {
     $this->visibleRevision = $revision->fresh();
 });
 
+it('limita o início do treino por sessão antes de persistir um visitante', function (): void {
+    $this->withCookie((string) config('session.cookie'), Str::random(40));
+    for ($index = 0; $index < 6; $index++) {
+        $this->post(route('practice.start'), ['count' => 0])->assertSessionHasErrors('count');
+    }
+
+    $this->post(route('practice.start'))->assertTooManyRequests()->assertHeader('Retry-After');
+    $this->assertDatabaseCount('guest_actors', 0);
+    $this->assertDatabaseCount('study_sessions', 0);
+
+    $this->travel(61)->seconds();
+    $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    $this->assertDatabaseCount('study_sessions', 1);
+});
+
+it('limita visitantes pelo IP mesmo com sessões novas e deixa outras origens livres', function (): void {
+    for ($index = 0; $index < 30; $index++) {
+        $this->app['session.store']->flush();
+        $this->app['session.store']->setId(Str::random(40));
+        $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    }
+
+    $this->app['session.store']->flush();
+    $this->app['session.store']->setId(Str::random(40));
+    $this->post(route('practice.start'), [], ['X-Forwarded-For' => '198.51.100.10'])->assertTooManyRequests();
+    $this->assertDatabaseCount('guest_actors', 30);
+    $this->assertDatabaseCount('study_sessions', 30);
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    $this->assertDatabaseCount('guest_actors', 31);
+});
+
+it('limita a conta verificada com uma chave independente de IP e sessão', function (): void {
+    $student = User::factory()->create();
+    $this->actingAs($student);
+    for ($index = 0; $index < 12; $index++) {
+        $this->post(route('practice.start'), ['count' => 0])->assertSessionHasErrors('count');
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.20'])->post(route('practice.start'))->assertTooManyRequests();
+    $this->assertDatabaseCount('study_sessions', 0);
+
+    $this->actingAs(User::factory()->create())->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    $this->assertDatabaseCount('guest_actors', 0);
+    $this->assertDatabaseCount('study_sessions', 1);
+});
+
+it('limita o total por hora de origens visitantes mesmo reiniciando a janela por minuto', function (): void {
+    $this->actingAs(User::factory()->unverified()->create());
+    $this->freezeSecond();
+    for ($minute = 0; $minute < 4; $minute++) {
+        for ($index = 0; $index < 30; $index++) {
+            $this->withCookie((string) config('session.cookie'), Str::random(40))
+                ->post(route('practice.start'), ['count' => 0])->assertSessionHasErrors('count');
+        }
+        $this->travel(61)->seconds();
+    }
+
+    $this->withCookie((string) config('session.cookie'), Str::random(40))
+        ->post(route('practice.start'))->assertTooManyRequests();
+    $this->assertDatabaseCount('guest_actors', 0);
+    $this->assertDatabaseCount('study_sessions', 0);
+});
+
 it('permite escolher entre retomar e encerrar quando o limite de treinos é atingido', function (): void {
     $student = User::factory()->create();
     $this->actingAs($student);
     for ($index = 0; $index < 3; $index++) {
-        $this->post(route('practice.start'))->assertRedirect();
+        $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
     }
     $first = StudySession::query()->oldest('id')->firstOrFail();
     app(PracticeItem::class)->submit(practiceActor($student), $first->public_id, 1, (string) Str::uuid(), 'unknown', null);
-    $this->post(route('practice.start'))->assertRedirect(route('practice.index'));
+    $this->post(route('practice.start'), ['count' => 1])->assertRedirect(route('practice.index'));
     $this->get(route('practice.index'))->assertOk()->assertSeeText('Retomar sessão')->assertSeeText('Encerrar sessão');
 
     $this->actingAs(User::factory()->create())->post(route('practice.abandon', $first->public_id))->assertNotFound();
     $this->actingAs($student)->post(route('practice.abandon', $first->public_id))->assertRedirect(route('practice.index'));
     $this->assertDatabaseHas('study_sessions', ['id' => $first->id, 'status' => 'abandoned']);
     $this->assertDatabaseCount('attempts', 1);
-    $this->post(route('practice.start'))->assertRedirect();
+    $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
     $this->assertDatabaseCount('study_sessions', 4);
+});
+
+it('exige confirmação antes de criar um treino com menos questões que o solicitado', function (): void {
+    $filters = ['area' => 'matematica', 'difficulty' => 'easy'];
+    $this->post(route('practice.start'), $filters)->assertConflict()
+        ->assertSeeText('Você pediu 10 questões.')->assertSeeText('Começar com 1 questão')
+        ->assertSee('name="area" type="hidden" value="matematica"', false)
+        ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+    $this->assertDatabaseCount('guest_actors', 0);
+    $this->assertDatabaseCount('study_sessions', 0);
+
+    $this->post(route('practice.start'), $filters + ['count' => 1])->assertRedirect();
+    $session = StudySession::query()->sole();
+    expect($session->filters)->toMatchArray($filters)->and($session->items()->sole()->revision_id)->toBe($this->visibleRevision->id);
+    $this->assertDatabaseCount('guest_actors', 1);
 });
 
 it('usa o PostgreSQL e o Livewire para liberar a explicação apenas após confirmar', function (): void {
@@ -78,7 +158,7 @@ it('usa o PostgreSQL e o Livewire para liberar a explicação apenas após confi
 });
 
 it('retém a autoria do visitante no servidor e não transfere para a conta ao entrar', function (): void {
-    $this->post(route('practice.start'))->assertRedirect();
+    $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
     $session = StudySession::query()->sole();
     expect($session->user_id)->toBeNull()->and($session->guest_actor_id)->not->toBeNull();
     $this->get(route('practice.show', $session->public_id))->assertOk();
@@ -120,7 +200,7 @@ it('reexecuta a mesma intenção sem duplicar e recusa uma alternativa de outra 
 
 it('reautoriza conteúdo retirado no reenvio e grava a expiração de uma sessão tardia', function (): void {
     $student = User::factory()->create();
-    $this->actingAs($student)->post(route('practice.start'))->assertRedirect();
+    $this->actingAs($student)->post(route('practice.start'), ['count' => 1])->assertRedirect();
     $session = StudySession::query()->sole();
     $actor = practiceActor($student);
     $action = app(PracticeItem::class);

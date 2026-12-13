@@ -10,6 +10,17 @@ use Illuminate\Support\Facades\Notification;
 
 uses(RefreshDatabase::class);
 
+it('usa o esquema encaminhado somente pelo proxy confiável e conserva o host da requisição', function (): void {
+    config(['trustedproxy.proxies' => ['192.0.2.0/24']]);
+    $headers = ['X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'outro.example.test'];
+    $url = 'http://questions.example.test/entrar';
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.11'])->get($url, $headers)->assertOk()
+        ->assertSee('action="https://questions.example.test/entrar"', false)->assertDontSee('outro.example.test');
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.11'])->get($url, $headers)->assertOk()
+        ->assertSee('action="http://questions.example.test/entrar"', false)->assertDontSee('outro.example.test');
+});
+
 it('renderiza o formulário de :page em português', function (string $page, string $heading) {
     $this->get(route($page))->assertOk()->assertSeeText($heading);
 })->with([
