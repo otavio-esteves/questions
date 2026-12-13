@@ -27,6 +27,22 @@ async function retrySubmission(page, readOriginal) {
     assert.deepEqual((await sentAgain).postDataJSON().components[0], readOriginal());
 }
 
+async function assertReflow(page) {
+    const layout = await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        const viewport = window.innerWidth;
+        const documentWidth = document.documentElement.scrollWidth;
+        const outside = documentWidth > viewport ? [...document.querySelectorAll('body *')]
+            .filter(element => element.getBoundingClientRect().right > viewport)
+            .slice(0, 8).map(element => `${element.localName}.${element.getAttribute('class') ?? ''}`) : [];
+
+        return { viewport, documentWidth, outside };
+    });
+    assert.ok(layout.documentWidth <= layout.viewport, `A página ultrapassou a largura do viewport. ${JSON.stringify(layout)}`);
+}
+
 (async () => {
     const browser = await engine.launch({ executablePath: process.env.QUESTIONS_BROWSER_BINARY });
     try {
@@ -138,7 +154,7 @@ async function retrySubmission(page, readOriginal) {
             await page.getByText(/^Alternativa correta/).waitFor();
             await page.getByText(/Revisão 1/).waitFor();
             await page.locator('main math').first().waitFor();
-            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+            await assertReflow(page);
             assert.equal(await page.evaluate(() => window.lastCspViolation ?? null), null);
             await page.locator('.profile summary').click();
             await page.getByRole('link', { name: 'Configurações' }).click();

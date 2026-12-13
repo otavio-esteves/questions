@@ -130,7 +130,9 @@ button, summary { cursor: pointer; }
 .markdown ul { list-style: disc; }
 .markdown ol { list-style: decimal; }
 .markdown pre { overflow-x: auto; padding: .75rem; background: var(--background); border-radius: .375rem; }
-[data-study-math="block"] { display: block; overflow-x: auto; padding-block: .35em; }
+[data-study-math] { max-inline-size: 100%; overflow-x: auto; }
+[data-study-math="inline"] { display: inline-block; vertical-align: middle; }
+[data-study-math="block"] { display: block; padding-block: .35em; }
 
 @media (max-width: 380px) {
     .header-inner { gap: .25rem .5rem; }
@@ -252,7 +254,10 @@ button, summary { cursor: pointer; }
 }
 
 .study-mode .content { padding-block-start: clamp(1rem, 4svh, 2.5rem); }
-.screen.study { width: min(100%, 39rem); gap: clamp(.95rem, 2.6vw, 1.7rem); }
+.screen.study {
+    width: min(100%, 39rem); grid-template-columns: minmax(0, 1fr);
+    gap: clamp(.95rem, 2.6vw, 1.7rem); overflow-wrap: anywhere;
+}
 .question-title { font-size: clamp(1.45rem, 4.6vw, 2.25rem); text-wrap: pretty; }
 .question-title:focus, .screen [tabindex="-1"]:focus { outline: none; }
 .practice-prompt { font-size: clamp(1.15rem, 3vw, 1.5rem); }
@@ -287,8 +292,9 @@ button, summary { cursor: pointer; }
 .question-actions { margin-block-start: .55rem; }
 .answer-controls { justify-content: flex-start; gap: .45rem 1rem; font-size: .88rem; }
 .finish-note { flex-basis: 100%; text-align: center; }
+.explanation { grid-template-columns: minmax(0, 1fr); }
 .explanation-prompt { font-size: 1.2rem; font-weight: 640; }
-.answers { display: grid; gap: .55rem; list-style: disc; padding-inline-start: 1.15rem; }
+.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; list-style: disc; padding-inline-start: 1.15rem; }
 .study-entrance { position: static; width: 100%; max-width: none; margin: 0; background: var(--background); color: var(--text); }
 .countdown { justify-items: center; gap: 1.4rem; text-align: center; padding-block: clamp(1.25rem, 5svh, 3rem); }
 .countdown .button { min-width: 7.5rem; }
