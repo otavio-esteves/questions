@@ -26,7 +26,7 @@ function editorialActor(UserRole $role): User
 function editorialDraft(): array
 {
     return [
-        'objective_id' => LearningObjective::query()->sole()->id,
+        'objective_id' => LearningObjective::query()->where('key', 'multiplos-de-quatro')->sole()->id,
         'difficulty' => 'easy',
         'stem' => 'Qual destas alternativas é um **múltiplo de quatro**?',
         'explanation' => 'Doze é o produto de quatro por três.',

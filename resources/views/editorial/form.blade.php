@@ -1,5 +1,6 @@
 @php
     $title = $revision ? __('Editar questão') : __('Nova questão');
+    $trueFalse = $revision?->type === 'true_false';
     $extraOptionsOpen = $options->count() > 2 || collect(old('options', []))->slice(2)->contains(
         fn ($option) => filled(data_get($option, 'text')) || filled(data_get($option, 'explanation'))
     );
@@ -10,6 +11,7 @@
         <header>
             <a class="text-link" href="{{ $revision ? route('editorial.show', $revision) : route('editorial.index') }}">{{ __('Voltar') }}</a>
             <h1 id="draft-heading">{{ $title }}</h1>
+            <a class="text-link" href="{{ route('editorial.media.create') }}">{{ __('Cadastrar ou consultar imagens') }}</a>
         </header>
 
         <x-editorial-errors />
@@ -48,13 +50,23 @@
                     </div>
                     <x-editorial-field name="stem" :label="__('Enunciado')" :value="$revision?->stem_md" multiline maxlength="20000" required />
                     <x-editorial-field name="explanation" :label="__('Explicação geral')" :value="$revision?->explanation_md" multiline maxlength="30000" required />
+                    @if (($revision?->revision_no ?? 1) > 1)
+                        <div class="field">
+                            <label for="change_kind">{{ __('Tipo de alteração') }}</label>
+                            <select id="change_kind" name="change_kind" required>
+                                <option value="substantive" @selected(old('change_kind', $revision->change_kind) === 'substantive')>{{ __('Substantiva') }}</option>
+                                <option value="editorial" @selected(old('change_kind', $revision->change_kind) === 'editorial')>{{ __('Editorial') }}</option>
+                            </select>
+                            <p class="hint">{{ __('Uma mudança de enunciado, alternativas ou objetivo exige revisão substantiva.') }}</p>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="editor-card">
                     <fieldset class="editor-form">
                         <legend>{{ __('Alternativas') }}</legend>
-                        <p class="hint">{{ __('Preencha de duas a seis alternativas e marque a correta.') }}</p>
-                        @foreach (range(0, 5) as $index)
+                        <p class="hint">{{ $trueFalse ? __('Preencha as duas alternativas e marque a correta.') : __('Preencha de duas a seis alternativas e marque a correta.') }}</p>
+                        @foreach (range(0, $trueFalse ? 1 : 5) as $index)
                             @if ($index === 2)
                                 <details class="extra-options" @if ($extraOptionsOpen) open @endif>
                                     <summary>{{ __('Mais alternativas (opcional)') }}</summary>
@@ -80,7 +92,7 @@
 
                 <div class="editor-card">
                     <h2>{{ __('Referência e direitos') }}</h2>
-                    <x-editorial-field name="reference_title" :label="__('Título da referência')" :value="$revision?->reference_title" maxlength="255" required />
+                    <x-editorial-field name="reference_title" :label="__('Título da referência')" :value="$revision?->reference_title" maxlength="500" required />
                     <x-editorial-field name="reference_locator" :label="__('Referência ou derivação autocontida')" :value="$revision?->reference_locator" multiline maxlength="3000" required />
                     <div class="field">
                         <label for="license_code">{{ __('Licença proposta') }}</label>
@@ -90,7 +102,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <x-editorial-field name="attribution" :label="__('Atribuição pública')" :value="$revision?->attribution" maxlength="255" />
+                    <x-editorial-field name="attribution" :label="__('Atribuição pública')" :value="$revision?->attribution" maxlength="1000" />
                     <x-editorial-field name="rights_evidence" :label="__('Evidência privada dos direitos')" :value="$revision?->rights_evidence" multiline maxlength="3000" />
                 </div>
 

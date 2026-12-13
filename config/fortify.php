@@ -11,7 +11,7 @@ return [
     'lowercase_usernames' => false,
     'home' => '/conta',
     'middleware' => ['web', 'cache.headers:private;no_store', NormalizeAccountEmail::class, 'throttle:account-forms'],
-    'limiters' => ['login' => 'login'],
+    'limiters' => ['login' => 'login', 'two-factor' => 'two-factor'],
     'views' => true,
     'paths' => [
         'login' => '/entrar',
@@ -34,5 +34,6 @@ return [
         Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
+        Features::twoFactorAuthentication(['confirm' => true, 'confirmPassword' => true]),
     ],
 ];

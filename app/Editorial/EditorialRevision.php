@@ -2,6 +2,7 @@
 
 namespace App\Editorial;
 
+use App\Editorial\Import\CanonicalQuestionJson;
 use App\Models\Option;
 use App\Models\Question;
 use App\Models\QuestionRevision;
@@ -37,7 +38,8 @@ class EditorialRevision
             $taxonomy[$level] = [$snapshot[$level]['key'], $snapshot[$level]['label']];
         }
 
-        return hash('sha256', json_encode([
+        $revision->loadMissing('options');
+        $projection = [
             'question' => $revision->question?->public_id,
             'revision' => $revision->revision_no,
             'type' => $revision->type ?? 'single_choice',
@@ -50,7 +52,7 @@ class EditorialRevision
             'difficulty' => $revision->difficulty,
             'reference' => [$revision->reference_title, $revision->reference_locator],
             'rights' => [$revision->license_code, $revision->rights_evidence, $revision->attribution],
-            'options' => $revision->options()->get()->map(fn (Option $option) => [
+            'options' => $revision->options->map(fn (Option $option) => [
                 $option->public_id,
                 $option->position,
                 $option->text_md,
@@ -58,7 +60,16 @@ class EditorialRevision
                 $option->explanation_md,
                 $option->truth_value,
             ])->all(),
-        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        ];
+
+        if ($revision->import_metadata !== null) {
+            $projection['import_metadata'] = CanonicalQuestionJson::encode($revision->import_metadata);
+        }
+        if (! empty($revision->media_bindings)) {
+            $projection['media'] = [$revision->media_bindings['prompt'], $revision->media_bindings['feedback']];
+        }
+
+        return hash('sha256', json_encode($projection, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
     public static function assertReviewable(QuestionRevision $revision): void
@@ -90,14 +101,57 @@ class EditorialRevision
         ) {
             throw ValidationException::withMessages(['editorial' => __('Informe a licença, a evidência dos direitos e a atribuição.')]);
         }
+
+        if (! empty($revision->media_bindings)) {
+            $ids = EditorialMedia::ids($revision->media_bindings);
+            if (! EditorialMedia::lockAvailable($ids)) {
+                throw ValidationException::withMessages(['media' => __('Remova as referências a imagens retiradas antes de publicar.')]);
+            }
+        }
     }
 
-    public static function event(QuestionRevision $revision, User $actor, string $kind): void
+    public static function assertRevisionChange(QuestionRevision $revision, ?QuestionRevision $previous): void
+    {
+        if ($previous === null) {
+            if ($revision->revision_no !== 1 || $revision->change_kind !== 'initial') {
+                throw ValidationException::withMessages(['editorial' => __('Publique a primeira revisão antes de substituí-la.')]);
+            }
+
+            return;
+        }
+
+        if ($revision->revision_no <= $previous->revision_no || $revision->change_kind === 'initial') {
+            throw ValidationException::withMessages(['editorial' => __('Somente uma revisão posterior à atual pode substituí-la.')]);
+        }
+
+        if ($revision->change_kind === 'editorial' && self::assessment($revision) !== self::assessment($previous)) {
+            throw ValidationException::withMessages(['editorial' => __('Alterações de enunciado, alternativas ou objetivo exigem mudança substantiva.')]);
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private static function assessment(QuestionRevision $revision): array
+    {
+        $revision->loadMissing('options');
+
+        return [
+            'type' => $revision->type,
+            'locale' => $revision->locale,
+            'taxonomy' => array_map(static fn (array $item): string => $item['key'], $revision->taxonomy_snapshot),
+            'stem' => $revision->stem_md,
+            'options' => $revision->options->map(static fn (Option $option): array => [
+                $option->text_md, $option->is_correct, $option->truth_value,
+            ])->all(),
+        ];
+    }
+
+    public static function event(QuestionRevision $revision, User $actor, string $kind, ?string $reason = null): void
     {
         DB::table('revision_events')->insert([
             'revision_id' => $revision->id,
             'actor_id' => $actor->id,
             'kind' => $kind,
+            'reason' => $reason,
             'content_hash' => $revision->content_hash,
             'created_at' => now(),
         ]);

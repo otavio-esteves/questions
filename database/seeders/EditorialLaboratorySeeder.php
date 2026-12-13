@@ -54,6 +54,29 @@ class EditorialLaboratorySeeder extends Seeder
                 'label' => 'Reconhecer um múltiplo de quatro.',
                 'topic_id' => $parent,
             ]);
+
+            /** @var array{subjects: list<array{kind: string, key: string, label: string, parent_key?: string}>, objectives: list<array{key: string, label: string, topic_key: string}>} $fixtures */
+            $fixtures = json_decode((string) file_get_contents(base_path('content/examples/taxonomy.json')), true, flags: JSON_THROW_ON_ERROR);
+            $ids = [];
+            foreach ($fixtures['subjects'] as $subject) {
+                $parentKind = match ($subject['kind']) {
+                    'discipline' => 'area',
+                    'topic' => 'discipline',
+                    default => null,
+                };
+                $parent = $parentKind === null ? null : $ids[$parentKind][$subject['parent_key'] ?? ''];
+                DB::table('subjects')->insertOrIgnore([
+                    'slug' => $subject['key'], 'label' => $subject['label'], 'kind' => $subject['kind'],
+                    'parent_id' => $parent, 'parent_kind' => $parentKind,
+                ]);
+                $ids[$subject['kind']][$subject['key']] = DB::table('subjects')
+                    ->where('parent_id', $parent)->where('slug', $subject['key'])->value('id');
+            }
+            foreach ($fixtures['objectives'] as $objective) {
+                DB::table('learning_objectives')->insertOrIgnore([
+                    'key' => $objective['key'], 'label' => $objective['label'], 'topic_id' => $ids['topic'][$objective['topic_key']],
+                ]);
+            }
         });
     }
 }

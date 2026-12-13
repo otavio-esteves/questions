@@ -2,19 +2,33 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use stdClass;
 
-/** @property array<string, array{key: string, label: string}> $taxonomy_snapshot */
+/**
+ * @property array<string, array{key: string, label: string}> $taxonomy_snapshot
+ * @property ?object{objective: string, source: stdClass, references: non-empty-list<stdClass>, provenance: stdClass} $import_metadata
+ * @property array{}|array{prompt: list<string>, feedback: list<string>} $media_bindings
+ */
 class QuestionRevision extends Model
 {
-    protected $hidden = ['rights_evidence', 'author_identity', 'explanation_md'];
+    protected $hidden = ['rights_evidence', 'author_identity', 'explanation_md', 'import_metadata', 'media_bindings', 'discipline_label'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['taxonomy_snapshot' => 'array', 'published_at' => 'immutable_datetime'];
+        return ['taxonomy_snapshot' => 'array', 'published_at' => 'immutable_datetime', 'import_metadata' => 'object', 'media_bindings' => 'array'];
+    }
+
+    /** @param Builder<QuestionRevision> $query */
+    public function scopeEligible(Builder $query): void
+    {
+        $query->where('status', 'published')->where('validity', 'valid')->where('access', 'readable')
+            ->whereExists(fn ($questions) => $questions->selectRaw('1')->from('questions')
+                ->whereColumn('questions.current_revision_id', 'question_revisions.id')->where('questions.visibility', 'active'));
     }
 
     /** @return BelongsTo<Question, $this> */

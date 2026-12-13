@@ -71,6 +71,10 @@ class ManageQuestionReview
             if ($approved) {
                 EditorialRevision::assertReviewable($revision);
                 EditorialRevision::assertRights($revision);
+                $question = $revision->question;
+                $previous = $question->current_revision_id === null ? null
+                    : $question->revisions()->whereKey($question->current_revision_id)->firstOrFail();
+                EditorialRevision::assertRevisionChange($revision, $previous);
             }
 
             DB::table('revision_reviews')->insert([

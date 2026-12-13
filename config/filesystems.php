@@ -38,6 +38,12 @@ return [
             'report' => false,
         ],
 
+        'privacy' => [
+            'driver' => 'local',
+            'root' => env('QUESTIONS_PRIVACY_PATH', storage_path('app/private/privacy')),
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

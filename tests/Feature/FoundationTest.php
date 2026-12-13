@@ -10,8 +10,8 @@ it('serve a página pública em português', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('lang="pt-BR"', false)
-        ->assertSeeText('Aprenda resolvendo questões.')
-        ->assertSeeText('O acervo está em preparação.');
+        ->assertSeeText('Estude no seu ritmo.')
+        ->assertSeeText('Começar a estudar');
 });
 
 it('persiste uma conta no PostgreSQL de teste', function () {

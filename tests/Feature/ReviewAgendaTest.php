@@ -1,0 +1,111 @@
+<?php
+
+use App\Actions\Exam\ExamSession;
+use App\Actions\Practice\PracticeItem;
+use App\Actions\Review\ReviewAgenda;
+use App\Actions\Study\StudyPerformance;
+use App\Enums\UserRole;
+use App\Models\Attempt;
+use App\Models\StudySession;
+use App\Models\User;
+use App\Study\StudyActor;
+use Carbon\CarbonImmutable;
+use Database\Seeders\EditorialLaboratorySeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    $this->seed(EditorialLaboratorySeeder::class);
+    $draft = catalogDraft('Questão para revisar');
+    publishCatalogDraft($draft);
+    $this->revision = $draft->fresh();
+    $this->student = User::factory()->create(['timezone' => 'UTC']);
+    $this->actingAs($this->student);
+});
+
+it('separa brancos e respostas não sei sem mudar o denominador da taxa geral', function (): void {
+    $this->post(route('exam.start'), ['count' => 1])->assertRedirect();
+    $exam = StudySession::query()->where('mode', 'exam')->sole();
+    $actor = StudyActor::forUser($this->student);
+    app(ExamSession::class)->finalize($actor, $exam->public_id, true);
+
+    $this->post(route('practice.start'))->assertRedirect();
+    $practice = StudySession::query()->where('mode', 'practice')->sole();
+    app(PracticeItem::class)->submit($actor, $practice->public_id, 1, (string) Str::uuid(), 'unknown', null);
+    $performance = app(StudyPerformance::class)->handle($this->student, null, null);
+
+    expect((array) $performance['first'][0])->toMatchArray(['total' => 1, 'correct' => 0, 'unknown' => 1])
+        ->and((array) $performance['overall'][0])->toMatchArray(['total' => 1, 'correct' => 0, 'unknown' => 1, 'blank' => 1]);
+    $this->assertDatabaseHas('attempts', ['session_item_id' => $practice->items()->sole()->id, 'user_id' => $this->student->id]);
+});
+
+function reviewEvent(User $user, CarbonImmutable $time, bool $correct): Attempt
+{
+    $session = StudySession::query()->where('user_id', $user->id)->latest('id')->firstOrFail();
+    $item = $session->items()->sole();
+    $revision = $item->revision;
+    $question = $revision->question;
+    $option = $revision->options()->where('is_correct', $correct)->sole();
+
+    return DB::transaction(function () use ($user, $item, $session, $revision, $question, $option, $time, $correct): Attempt {
+        practiceActor($user)->lock();
+        $attempt = new Attempt;
+        $attempt->forceFill([
+            'public_id' => (string) Str::uuid(), 'session_item_id' => $item->id, 'revision_id' => $revision->id,
+            'question_id' => $question->id, 'option_id' => $option->id, 'kind' => 'selected', 'outcome' => $correct ? 'correct' : 'incorrect',
+            'learning_generation' => $revision->learning_generation, 'current_generation_at_accept' => $question->learning_generation,
+            'effective_at' => $time,
+        ])->save();
+        $session->forceFill(['status' => 'finalized', 'finalized_at' => $time])->save();
+        app(ReviewAgenda::class)->record($user->id, $attempt, $question);
+
+        return $attempt;
+    });
+}
+
+it('agenda simple-v1, preserva acerto antecipado e respeita suspensão', function (): void {
+    $first = CarbonImmutable::parse('2026-12-01T12:00:00Z');
+    $answer = function (string $at, bool $right): void {
+        $this->post(route('practice.start'))->assertRedirect();
+        reviewEvent($this->student, CarbonImmutable::parse($at), $right);
+    };
+
+    $answer($first->toIso8601String(), true);
+    $this->assertDatabaseHas('review_cards', ['user_id' => $this->student->id, 'stage' => 0]);
+    $due = DB::table('review_cards')->value('due_at');
+    expect(CarbonImmutable::parse($due)->equalTo($first->addDay()))->toBeTrue();
+    $answer($first->addHours(23)->toIso8601String(), true);
+    expect(DB::table('review_cards')->value('due_at'))->toBe($due);
+    $answer($first->addDay()->toIso8601String(), true);
+    $this->assertDatabaseHas('review_cards', ['user_id' => $this->student->id, 'stage' => 1]);
+
+    $publicId = $this->revision->question->public_id;
+    $this->post(route('review.suspend', $publicId))->assertRedirect();
+    $this->get(route('review.index'))->assertSeeText('Suspensa');
+    $answer(now()->addHour()->toIso8601String(), false);
+    $this->assertDatabaseHas('review_cards', ['user_id' => $this->student->id, 'stage' => 1]);
+    $this->post(route('review.reactivate', $publicId))->assertRedirect();
+    $this->get(route('review.index'))->assertSeeText('Começar revisão');
+    $this->post(route('review.start'))->assertRedirect();
+    $this->assertDatabaseHas('study_sessions', ['mode' => 'review', 'user_id' => $this->student->id]);
+});
+
+it('reconstrói depois de anular e seleciona a primeira resposta global antes do período', function (): void {
+    $this->post(route('practice.start'))->assertRedirect();
+    reviewEvent($this->student, CarbonImmutable::parse('2026-12-01T12:00:00Z'), false);
+    $this->post(route('practice.start'))->assertRedirect();
+    reviewEvent($this->student, CarbonImmutable::parse('2026-12-12T12:00:00Z'), true);
+
+    $performance = app(StudyPerformance::class)->handle($this->student, '2026-12-10', '2026-12-12');
+    expect($performance['first'])->toBeEmpty()->and((int) $performance['overall'][0]->correct)->toBe(1);
+    $this->get(route('study.performance', ['from' => '2026-12-10', 'through' => '2026-12-12']))
+        ->assertOk()->assertSeeText('Amostra pequena')->assertSeeText('Sem dados neste período.');
+    $this->actingAs(catalogActor(UserRole::Admin))->post(route('editorial.annul', $this->revision), ['reason' => 'Falha no enunciado.'])
+        ->assertRedirect();
+    $this->actingAs($this->student)->get(route('review.index'))->assertOk()->assertDontSeeText('Questão para revisar');
+    $this->assertDatabaseHas('review_cards', ['user_id' => $this->student->id, 'stage' => null, 'due_at' => null]);
+    $this->assertDatabaseCount('review_events', 2);
+});

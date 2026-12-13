@@ -3,10 +3,15 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
@@ -16,6 +21,18 @@ class AppServiceProvider extends ServiceProvider
         Date::use(CarbonImmutable::class);
         DB::prohibitDestructiveCommands(! $this->app->environment('testing'));
         Password::defaults(fn () => Password::min(12)->max(128));
+        RateLimiter::for('question-reports', fn (Request $request) => Limit::perHour(5)->by(
+            $request->user() === null ? 'ip:'.$request->ip() : 'account:'.$request->user()->getAuthIdentifier(),
+        ));
+        RateLimiter::for('study-updates', function (Request $request): array {
+            $user = $request->user();
+
+            return $user === null
+                ? [Limit::perMinute(60)->by('session:'.$request->session()->getId()), Limit::perMinute(300)->by('ip:'.$request->ip())]
+                : [Limit::perMinute(60)->by('account:'.$user->getAuthIdentifier())];
+        });
+        Livewire::setUpdateRoute(fn ($handle, string $path) => Route::post($path, $handle)
+            ->middleware(['web', 'throttle:study-updates']));
 
         if ($this->app->environment('testing')) {
             $this->guardTestDatabase();

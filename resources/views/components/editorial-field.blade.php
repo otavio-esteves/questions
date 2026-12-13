@@ -1,8 +1,8 @@
-@props(['name', 'label', 'value' => null, 'multiline' => false, 'errorKey' => null])
+@props(['name', 'label', 'value' => null, 'multiline' => false, 'errorKey' => null, 'id' => null])
 
 @php
     $key = $errorKey ?? $name;
-    $id = str_replace('.', '-', $key);
+    $id ??= str_replace('.', '-', $key);
     $stored = old($key, $value);
 @endphp
 

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Editorial;
 
+use App\Editorial\EditorialMedia;
 use App\Editorial\EditorialRevision;
 use App\Models\QuestionRevision;
 use App\Models\User;
@@ -14,6 +15,7 @@ class PublishQuestionRevision
     {
         DB::transaction(function () use ($actor, $candidate, $expectedHash): void {
             $actor = EditorialRevision::lockActor($actor);
+            EditorialMedia::serializePublication();
             $revision = EditorialRevision::lock($candidate);
             Gate::forUser($actor)->authorize('publish', $revision);
 
@@ -40,22 +42,27 @@ class PublishQuestionRevision
             EditorialRevision::assertReviewable($revision);
             EditorialRevision::assertRights($revision);
 
-            abort_unless($question->current_revision_id === null && $revision->revision_no === 1
-                && $revision->validity === 'valid' && $revision->access === 'readable', 409,
-                __('Somente a primeira revisão válida pode ser publicada nesta etapa.'));
+            $previous = $question->current_revision_id === null ? null
+                : $question->revisions()->whereKey($question->current_revision_id)->firstOrFail();
+            EditorialRevision::assertRevisionChange($revision, $previous);
+            abort_unless($revision->validity === 'valid' && $revision->access === 'readable', 409);
+            $generation = $question->learning_generation + (int) ($revision->change_kind !== 'editorial');
 
             $revision->forceFill([
                 'status' => 'published',
-                'learning_generation' => 1,
+                'learning_generation' => $generation,
                 'published_at' => now(),
             ])->save();
             $question->forceFill([
                 'current_revision_id' => $revision->id,
-                'learning_generation' => 1,
-                'content_state_version' => 1,
+                'learning_generation' => $generation,
+                'content_state_version' => $question->content_state_version + 1,
             ])->save();
 
             EditorialRevision::event($revision, $actor, 'published');
+            if ($previous !== null) {
+                EditorialRevision::event($previous, $actor, 'superseded');
+            }
         }, 3);
     }
 }

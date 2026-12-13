@@ -1,0 +1,305 @@
+<?php
+
+namespace App\Actions\Exam;
+
+use App\Actions\Review\ReviewAgenda;
+use App\Editorial\EditorialMedia;
+use App\Models\Attempt;
+use App\Models\Option;
+use App\Models\Question;
+use App\Models\QuestionRevision;
+use App\Models\SessionItem;
+use App\Models\StudySession;
+use App\Study\StudyActor;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use stdClass;
+
+/**
+ * @phpstan-type Counts array{total:int,correct:int,incorrect:int,blank:int,invalid:int}
+ * @phpstan-type Context array{StudySession, Collection<int, SessionItem>, Collection<int, Question>, Collection<int, QuestionRevision>, CarbonImmutable}
+ * @phpstan-type ExamView array{phase:string,position:int,total:int,items:list<array{position:int,answered:bool,marked:bool}>,remaining_ms?:?int,version?:int,marked?:bool,selection?:?string,stem?:string,options?:list<array{id:string,text:string,correct?:bool,explanation?:string}>,original?:Counts,current?:Counts,as_of?:CarbonImmutable,outcome?:string,explanation?:string,revision?:int,reference_title?:string,reference_locator?:string,prompt_media?:list<string>,feedback_media?:list<string>}
+ */
+final class ExamSession
+{
+    public function __construct(private readonly ReviewAgenda $agenda) {}
+
+    public function position(StudyActor $actor, string $id): int
+    {
+        return $this->session($actor, $id)->cursor;
+    }
+
+    /** @return ExamView */
+    public function view(StudyActor $actor, string $id, int $position, bool $correction = false): array
+    {
+        return DB::transaction(function () use ($actor, $id, $position, $correction): array {
+            $actor->lock();
+            $context = $this->context($this->session($actor, $id));
+            [$session, $items, $questions, $revisions, $now] = $context;
+            $this->expire($context);
+            $item = $items->firstWhere('position', $position);
+            abort_if($item === null, 404);
+            $revision = $revisions->get($item->revision_id) ?? throw new \LogicException('Revisão pinada ausente.');
+            $question = $questions->get($item->question_id) ?? throw new \LogicException('Questão pinada ausente.');
+            $available = $this->available($question, $revision);
+            $base = ['position' => $position, 'total' => $session->item_count, 'items' => array_values($items->map(fn (SessionItem $entry): array => [
+                'position' => $entry->position, 'answered' => $entry->selected_option_id !== null, 'marked' => $entry->marked,
+            ])->all())];
+
+            if ($session->status !== 'active') {
+                $scores = $this->scores($session, $items, $questions, $revisions) + ['as_of' => $now];
+                if (! $correction) {
+                    return $base + ['phase' => 'result'] + $scores;
+                }
+
+                $attempt = $item->attempt()->firstOrFail();
+                if (! $available || $attempt->outcome === 'invalid') {
+                    return $base + ['phase' => 'correction', 'outcome' => 'invalid'] + $scores;
+                }
+
+                $options = $revision->options()->get(['id', 'public_id', 'text_md', 'is_correct', 'explanation_md']);
+
+                return $base + [
+                    'phase' => 'correction', 'outcome' => $attempt->outcome, 'stem' => $revision->stem_md,
+                    'revision' => $revision->revision_no, 'reference_title' => $revision->reference_title,
+                    'reference_locator' => $revision->reference_locator,
+                    'selection' => $options->firstWhere('id', $attempt->option_id)?->public_id,
+                    'prompt_media' => EditorialMedia::available($revision->media_bindings['prompt'] ?? []),
+                    'feedback_media' => EditorialMedia::available($revision->media_bindings['feedback'] ?? []),
+                    'explanation' => $revision->explanation_md, 'options' => array_values($options->map(fn (Option $option): array => [
+                        'id' => $option->public_id, 'text' => $option->text_md, 'correct' => $option->is_correct, 'explanation' => $option->explanation_md,
+                    ])->all()),
+                ] + $scores;
+            }
+
+            $current = $base + [
+                'phase' => $available ? 'active' : 'unavailable', 'version' => $item->version, 'marked' => $item->marked,
+                'remaining_ms' => $session->expires_at === null ? null : (int) $now->diffInMilliseconds($session->expires_at),
+            ];
+            if (! $available) {
+                return $current;
+            }
+
+            $options = $revision->options()->get(['id', 'public_id', 'text_md']);
+
+            return $current + [
+                'stem' => $revision->stem_md,
+                'prompt_media' => EditorialMedia::available($revision->media_bindings['prompt'] ?? []),
+                'selection' => $options->firstWhere('id', $item->selected_option_id)?->public_id,
+                'options' => array_values($options->map(fn (Option $option): array => [
+                    'id' => $option->public_id, 'text' => $option->text_md,
+                ])->all()),
+            ];
+        }, 3);
+    }
+
+    public function save(StudyActor $actor, string $id, int $position, int $version, ?string $selection, bool $marked, string $requestId, bool $advance = false): string
+    {
+        Validator::make(['request_id' => $requestId, 'selection' => $selection], [
+            'request_id' => ['required', 'uuid'], 'selection' => ['nullable', 'uuid'],
+        ])->validate();
+        $payload = [$id, $position, $version, $selection, $marked];
+        if ($advance) {
+            $payload[] = true;
+        }
+        $hash = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
+
+        return DB::transaction(function () use ($actor, $id, $position, $version, $selection, $marked, $requestId, $hash, $advance): string {
+            $actor->lock();
+            $session = $this->session($actor, $id);
+            $key = ['owner_key' => $actor->key(), 'operation' => 'exam.save', 'request_id' => $requestId];
+            $record = DB::table('study_intentions')->where($key)->first();
+            if ($record !== null) {
+                abort_unless(hash_equals($record->payload_hash, $hash), 409);
+
+                return $record->result_kind;
+            }
+
+            $context = $this->context($session);
+            [$session, $items, $questions, $revisions, $now] = $context;
+            if ($this->expire($context)) {
+                $result = 'expired';
+            } else {
+                if ($session->status !== 'active') {
+                    return 'closed';
+                }
+
+                $item = $items->firstWhere('position', $position);
+                abort_if($item === null, 404);
+                if ($item->version !== $version) {
+                    return 'conflict';
+                }
+
+                $question = $questions->get($item->question_id) ?? throw new \LogicException('Questão pinada ausente.');
+                $revision = $revisions->get($item->revision_id) ?? throw new \LogicException('Revisão pinada ausente.');
+                if (! $this->available($question, $revision)) {
+                    return 'unavailable';
+                }
+
+                $optionId = $selection === null ? null : $revision->options()->where('public_id', $selection)->value('id');
+                if ($selection !== null && $optionId === null) {
+                    throw ValidationException::withMessages(['selection' => __('Selecione uma alternativa desta questão.')]);
+                }
+
+                $item->forceFill([
+                    'selected_option_id' => $optionId, 'marked' => $marked, 'version' => $version + 1, 'saved_at' => $now,
+                ])->save();
+                $session->forceFill(['cursor' => $advance ? min($position + 1, $session->item_count) : $position])->save();
+                $result = 'saved';
+            }
+
+            DB::table('study_intentions')->insert($key + [
+                'session_id' => $session->id, 'payload_hash' => $hash, 'result_kind' => $result, 'created_at' => $now,
+            ]);
+
+            return $result;
+        }, 3);
+    }
+
+    public function finalize(StudyActor $actor, string $id, bool $confirmBlanks): string
+    {
+        return DB::transaction(function () use ($actor, $id, $confirmBlanks): string {
+            $actor->lock();
+            $context = $this->context($this->session($actor, $id));
+            [$session, $items] = $context;
+            if ($this->expire($context) || $session->status !== 'active') {
+                return 'result';
+            }
+
+            if (! $confirmBlanks && $items->contains(fn (SessionItem $item): bool => $item->selected_option_id === null)) {
+                return 'confirm';
+            }
+
+            $this->finish($context, 'finalized');
+
+            return 'result';
+        }, 3);
+    }
+
+    public function expireDue(StudyActor $actor, string $id): void
+    {
+        DB::transaction(function () use ($actor, $id): void {
+            $actor->lock();
+            $this->expire($this->context($this->session($actor, $id)));
+        }, 3);
+    }
+
+    /** @param Context $context */
+    private function expire(array $context): bool
+    {
+        [$session, , , , $now] = $context;
+        if ($session->status === 'active' && $session->expires_at !== null && $now->gte($session->expires_at)) {
+            $this->finish($context, 'expired');
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /** @param Context $context */
+    private function finish(array $context, string $status): void
+    {
+        [$session, $items, $questions, $revisions, $now] = $context;
+        $counts = $this->emptyCounts($session->item_count);
+        $selected = $items->pluck('selected_option_id')->filter()->all();
+        $keys = Option::query()->whereKey($selected)->pluck('is_correct', 'id');
+        $attempts = [];
+
+        foreach ($items as $item) {
+            $question = $questions->get($item->question_id) ?? throw new \LogicException('Questão pinada ausente.');
+            $revision = $revisions->get($item->revision_id) ?? throw new \LogicException('Revisão pinada ausente.');
+            $outcome = match (true) {
+                ! $this->available($question, $revision) => 'invalid',
+                $item->selected_option_id === null => 'blank',
+                $keys->get($item->selected_option_id) === true => 'correct',
+                default => 'incorrect',
+            };
+            $counts[$outcome]++;
+            $attempts[] = [
+                'public_id' => (string) Str::uuid(), 'session_item_id' => $item->id, 'question_id' => $question->id,
+                'revision_id' => $revision->id, 'option_id' => $item->selected_option_id,
+                'kind' => $item->selected_option_id === null ? 'blank' : 'selected', 'outcome' => $outcome,
+                'learning_generation' => $revision->learning_generation, 'current_generation_at_accept' => $question->learning_generation,
+                'effective_at' => $now->format('Y-m-d H:i:s.uP'),
+            ];
+        }
+
+        DB::table('attempts')->insert($attempts);
+        foreach (Attempt::query()->whereIn('session_item_id', $items->modelKeys())->orderBy('id')->get() as $attempt) {
+            $question = $questions->get($attempt->question_id) ?? throw new \LogicException('Questão pinada ausente.');
+            $this->agenda->record($session->user_id ?? throw new \LogicException('Simulado sem conta.'), $attempt, $question);
+        }
+        DB::table('session_items')->where('session_id', $session->id)->update(['state' => 'finalized']);
+        DB::table('exam_results')->insert($counts + ['session_id' => $session->id, 'finalized_at' => $now->format('Y-m-d H:i:s.uP')]);
+        $session->forceFill(['status' => $status, 'finalized_at' => $now])->save();
+    }
+
+    /**
+     * @param  Collection<int, SessionItem>  $items
+     * @param  Collection<int, Question>  $questions
+     * @param  Collection<int, QuestionRevision>  $revisions
+     * @return array{original: Counts, current: Counts}
+     */
+    private function scores(StudySession $session, Collection $items, Collection $questions, Collection $revisions): array
+    {
+        $snapshot = DB::table('exam_results')->where('session_id', $session->id)->first();
+        abort_if($snapshot === null, 404);
+        $original = $this->emptyCounts($session->item_count);
+        foreach (['correct', 'incorrect', 'blank', 'invalid'] as $outcome) {
+            $original[$outcome] = (int) $snapshot->{$outcome};
+        }
+
+        $attempts = DB::table('attempts')->whereIn('session_item_id', $items->modelKeys())->pluck('outcome', 'session_item_id');
+        $current = $this->emptyCounts($session->item_count);
+        foreach ($items as $item) {
+            $question = $questions->get($item->question_id) ?? throw new \LogicException('Questão pinada ausente.');
+            $revision = $revisions->get($item->revision_id) ?? throw new \LogicException('Revisão pinada ausente.');
+            $outcome = $this->available($question, $revision) ? $attempts->get($item->id) : 'invalid';
+            if (in_array($outcome, ['correct', 'incorrect', 'blank', 'invalid'], true)) {
+                $current[$outcome]++;
+            }
+        }
+
+        return ['original' => $original, 'current' => $current];
+    }
+
+    /** @return Counts */
+    private function emptyCounts(int $total): array
+    {
+        return ['total' => $total, 'correct' => 0, 'incorrect' => 0, 'blank' => 0, 'invalid' => 0];
+    }
+
+    private function session(StudyActor $actor, string $id): StudySession
+    {
+        abort_if($actor->userId === null, 403);
+        $session = StudySession::query()->where('mode', 'exam')->where('public_id', $id)->firstOrFail();
+        abort_unless($actor->owns($session), 404);
+
+        return $session;
+    }
+
+    /** @return Context */
+    private function context(StudySession $session): array
+    {
+        $pinned = $session->items()->get(['id', 'question_id', 'revision_id']);
+        $questions = Question::query()->whereKey($pinned->pluck('question_id')->all())->orderBy('id')->lock('FOR SHARE')->get()->keyBy('id');
+        $revisions = QuestionRevision::query()->whereKey($pinned->pluck('revision_id')->all())->orderBy('id')->lock('FOR SHARE')->get()->keyBy('id');
+        $locked = StudySession::query()->whereKey($session->id)->lockForUpdate()->firstOrFail();
+        $items = $locked->items()->orderBy('id')->lockForUpdate()->get();
+        /** @var stdClass $clock */
+        $clock = DB::selectOne('select clock_timestamp() as decision_at');
+
+        return [$locked, $items, $questions, $revisions, CarbonImmutable::parse($clock->decision_at)];
+    }
+
+    private function available(Question $question, QuestionRevision $revision): bool
+    {
+        return $question->visibility === 'active' && $revision->status === 'published'
+            && $revision->validity === 'valid' && $revision->access === 'readable';
+    }
+}

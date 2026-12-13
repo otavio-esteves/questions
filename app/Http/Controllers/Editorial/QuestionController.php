@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Editorial;
 
+use App\Actions\Editorial\CreateQuestionRevision;
 use App\Actions\Editorial\ManageQuestionReview;
 use App\Actions\Editorial\PublishQuestionRevision;
+use App\Actions\Editorial\RestrictQuestionRevision;
 use App\Actions\Editorial\SaveQuestionDraft;
 use App\Editorial\EditorialMarkdown;
+use App\Editorial\EditorialMedia;
 use App\Editorial\EditorialRevision;
 use App\Enums\UserRole;
 use App\Models\LearningObjective;
@@ -32,7 +35,8 @@ class QuestionController
         match ($actor->role) {
             UserRole::Author => $revisions->where('author_id', $actor->id)->where('author_identity', $actor->editorial_identity),
             UserRole::Reviewer => $revisions->where('status', 'in_review'),
-            UserRole::Admin => $revisions->whereIn('status', ['approved', 'published']),
+            UserRole::Admin => $revisions->where(fn ($query) => $query->whereIn('status', ['approved', 'published'])
+                ->orWhere(fn ($own) => $own->where('author_id', $actor->id)->where('author_identity', $actor->editorial_identity))),
             UserRole::Student => abort(403),
         };
 
@@ -72,21 +76,49 @@ class QuestionController
     public function show(QuestionRevision $revision, EditorialMarkdown $markdown): View
     {
         Gate::authorize('view', $revision);
+        $images = $revision->media_bindings === [] ? [] : EditorialMedia::ids($revision->media_bindings);
+        $availableImages = EditorialMedia::available($images);
+        $imageUrl = static fn (string $id): ?string => in_array($id, $availableImages, true) ? route('editorial.media.show', [$revision, $id]) : null;
 
         return view('editorial.show', [
             'revision' => $revision,
-            'stem' => $markdown->render($revision->stem_md),
-            'explanation' => $markdown->render($revision->explanation_md),
+            'isCurrent' => $revision->question->current_revision_id === $revision->id,
+            'stem' => $markdown->render($revision->stem_md, $imageUrl),
+            'explanation' => $markdown->render($revision->explanation_md, $imageUrl),
             'options' => $revision->options()->get()->map(fn (Option $option) => [
-                'text' => $markdown->render($option->text_md),
-                'explanation' => $markdown->render($option->explanation_md),
+                'text' => $markdown->render($option->text_md, $imageUrl),
+                'explanation' => $markdown->render($option->explanation_md, $imageUrl),
                 'correct' => $option->is_correct,
             ]),
+            'imageRights' => $images === [] ? collect() : DB::table('media_assets')->whereIn('public_id', $images)
+                ->get(['public_id', 'attribution', 'license_code', 'rights_evidence']),
+            'availableImages' => $availableImages,
             'checklist' => ManageQuestionReview::CHECKLIST,
             'rejection' => $revision->status === 'rejected'
                 ? DB::table('revision_reviews')->where('revision_id', $revision->id)->latest('id')->value('reason')
                 : null,
         ]);
+    }
+
+    public function revise(Request $request, QuestionRevision $revision, CreateQuestionRevision $action): RedirectResponse
+    {
+        $draft = $action->handle($this->actor($request), $revision);
+
+        return to_route('editorial.edit', $draft)->with('status', __('Nova revisão criada em rascunho.'));
+    }
+
+    public function annul(Request $request, QuestionRevision $revision, RestrictQuestionRevision $action): RedirectResponse
+    {
+        $action->handle($this->actor($request), $revision, $request->input('reason'), false);
+
+        return to_route('editorial.index')->with('status', __('Revisão anulada.'));
+    }
+
+    public function withdraw(Request $request, QuestionRevision $revision, RestrictQuestionRevision $action): RedirectResponse
+    {
+        $action->handle($this->actor($request), $revision, $request->input('reason'), true);
+
+        return to_route('editorial.index')->with('status', __('Questão retirada do acervo.'));
     }
 
     public function submit(Request $request, QuestionRevision $revision, ManageQuestionReview $action): RedirectResponse

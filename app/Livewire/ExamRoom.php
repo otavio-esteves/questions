@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Actions\Exam\ExamSession;
+use App\Editorial\EditorialMarkdown;
+use App\Study\StudyActor;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+
+/** @phpstan-import-type ExamView from ExamSession */
+final class ExamRoom extends Component
+{
+    #[Locked]
+    public string $publicId;
+
+    #[Locked]
+    public int $position;
+
+    #[Locked]
+    public int $version = 0;
+
+    #[Locked]
+    public string $intentId;
+
+    #[Locked]
+    public ?string $savedSelection = null;
+
+    #[Locked]
+    public bool $savedMark = false;
+
+    #[Locked]
+    public bool $confirming = false;
+
+    #[Locked]
+    public bool $correction = false;
+
+    #[Locked]
+    public string $notice = '';
+
+    public ?string $selection = null;
+
+    public bool $marked = false;
+
+    #[Locked]
+    public ?string $activityTitle = null;
+
+    /** @var ExamView|null */
+    private ?array $page = null;
+
+    public function mount(string $publicId, ExamSession $exam, ?string $activityTitle = null): void
+    {
+        $this->publicId = $publicId;
+        $this->activityTitle = $activityTitle;
+        $this->position = $exam->position($this->actor(), $publicId);
+        $this->sync($exam);
+    }
+
+    public function save(ExamSession $exam, bool $advance = false): void
+    {
+        $selection = $this->selection === '' ? null : $this->selection;
+        $status = $exam->save($this->actor(), $this->publicId, $this->position, $this->version, $selection, $this->marked, $this->intentId, $advance);
+        if ($status === 'saved' && $advance) {
+            $this->position = $exam->position($this->actor(), $this->publicId);
+            $this->dispatch('exam-updated');
+        }
+        $this->sync($exam);
+        $this->notice = match ($status) {
+            'saved' => __('Resposta salva.'),
+            'conflict' => __('A resposta mudou em outra aba. Confira a versão salva e selecione novamente se quiser alterá-la.'),
+            'unavailable' => __('Esta questão ficou indisponível.'),
+            default => __('O simulado foi encerrado.'),
+        };
+    }
+
+    public function jump(int $position, ExamSession $exam): void
+    {
+        if ($this->dirty()) {
+            $this->notice = __('Salve ou desfaça as alterações antes de mudar de questão.');
+
+            return;
+        }
+
+        $this->position = $position;
+        $this->confirming = false;
+        $this->sync($exam);
+        $this->dispatch('exam-updated');
+    }
+
+    public function discard(ExamSession $exam): void
+    {
+        $this->sync($exam);
+        $this->notice = __('Seleção não salva descartada.');
+    }
+
+    public function finish(ExamSession $exam): void
+    {
+        if ($this->dirty()) {
+            $this->notice = __('Salve ou desfaça as alterações antes de finalizar.');
+
+            return;
+        }
+
+        $this->confirming = $exam->finalize($this->actor(), $this->publicId, $this->confirming) === 'confirm';
+        $this->sync($exam);
+        $this->dispatch('exam-updated');
+    }
+
+    public function cancelConfirmation(): void
+    {
+        $this->confirming = false;
+    }
+
+    public function seeCorrection(ExamSession $exam): void
+    {
+        $current = $exam->view($this->actor(), $this->publicId, $this->position);
+        abort_unless($current['phase'] === 'result', 403);
+        $this->correction = true;
+        $this->position = 1;
+        $this->sync($exam);
+        $this->dispatch('exam-updated');
+    }
+
+    public function showResult(ExamSession $exam): void
+    {
+        $this->correction = false;
+        $this->sync($exam);
+        $this->dispatch('exam-updated');
+    }
+
+    public function render(ExamSession $exam, EditorialMarkdown $markdown): View
+    {
+        return view('livewire.exam-room', [
+            'current' => $this->page ?? $exam->view($this->actor(), $this->publicId, $this->position, $this->correction),
+            'markdown' => $markdown,
+        ]);
+    }
+
+    private function sync(ExamSession $exam): void
+    {
+        $this->page = $exam->view($this->actor(), $this->publicId, $this->position, $this->correction);
+        $this->savedSelection = $this->selection = $this->page['selection'] ?? null;
+        $this->savedMark = $this->marked = $this->page['marked'] ?? false;
+        $this->version = $this->page['version'] ?? 0;
+        $this->intentId = (string) Str::uuid();
+        $this->notice = '';
+    }
+
+    private function dirty(): bool
+    {
+        return $this->savedSelection !== ($this->selection === '' ? null : $this->selection) || $this->savedMark !== $this->marked;
+    }
+
+    private function actor(): StudyActor
+    {
+        return StudyActor::fromRequest(request());
+    }
+}

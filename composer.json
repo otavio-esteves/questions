@@ -3,12 +3,15 @@
     "name": "esteves-foundation/questions",
     "type": "project",
     "description": "Plataforma educacional Questions.",
+    "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-gd": "*",
         "ext-pdo_pgsql": "*",
         "laravel/fortify": "^1.45.0",
         "laravel/framework": "^13.17",
-        "livewire/livewire": "^4.4.12"
+        "livewire/livewire": "^4.4.12",
+        "opis/json-schema": "^2.6"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",

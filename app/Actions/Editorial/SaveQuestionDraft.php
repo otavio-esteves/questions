@@ -2,6 +2,7 @@
 
 namespace App\Actions\Editorial;
 
+use App\Editorial\EditorialMedia;
 use App\Editorial\EditorialRevision;
 use App\Models\LearningObjective;
 use App\Models\Option;
@@ -17,6 +18,8 @@ use Illuminate\Validation\ValidationException;
 
 class SaveQuestionDraft
 {
+    public function __construct(private readonly EditorialMedia $media) {}
+
     /** @param array<string, mixed> $input */
     public function handle(User $actor, array $input, ?QuestionRevision $candidate = null): QuestionRevision
     {
@@ -32,12 +35,13 @@ class SaveQuestionDraft
             'options.*.text' => ['nullable', 'string', 'max:5000'],
             'options.*.explanation' => ['nullable', 'string', 'max:5000'],
             'correct' => ['required', 'integer', 'between:0,5'],
-            'reference_title' => ['required', 'string', 'max:255'],
+            'reference_title' => ['required', 'string', 'max:500'],
             'reference_locator' => ['required', 'string', 'max:3000'],
             'license_code' => ['required', Rule::in(EditorialRevision::LICENSES)],
             'rights_evidence' => ['nullable', 'string', 'max:3000'],
-            'attribution' => ['nullable', 'string', 'max:255'],
+            'attribution' => ['nullable', 'string', 'max:1000'],
             'draft_version' => [$candidate === null ? 'sometimes' : 'required', 'integer', 'min:1'],
+            'change_kind' => ['sometimes', Rule::in(['editorial', 'substantive'])],
         ])->validate();
 
         $options = $this->validOptions($data['options'], (int) $data['correct']);
@@ -71,6 +75,23 @@ class SaveQuestionDraft
                 $revision->draft_version++;
             }
 
+            if ($revision->type === 'true_false' && count($options) !== 2) {
+                throw ValidationException::withMessages(['options' => __('Uma questão de certo ou errado exige duas alternativas.')]);
+            }
+
+            $metadata = $revision->import_metadata;
+            if ($metadata !== null) {
+                $metadata->references[0]->title = $data['reference_title'];
+                $metadata->references[0]->locator = $data['reference_locator'];
+            }
+
+            $bindings = $this->media->bindings(
+                $actor->editorial_identity ?? throw new \LogicException('Identidade editorial ausente.'),
+                [$data['stem'], ...array_column($options, 'text')],
+                [$data['explanation'], ...array_column($options, 'explanation')],
+                $candidate === null || $revision->media_bindings === [] ? [] : EditorialMedia::ids($revision->media_bindings),
+            );
+
             $revision->forceFill([
                 'status' => 'draft',
                 'learning_objective_id' => $objective->id,
@@ -83,6 +104,9 @@ class SaveQuestionDraft
                 'license_code' => $data['license_code'],
                 'rights_evidence' => $data['rights_evidence'] ?? null,
                 'attribution' => $data['attribution'] ?? null,
+                'import_metadata' => $metadata,
+                'media_bindings' => EditorialMedia::ids($bindings) === [] ? [] : $bindings,
+                'change_kind' => $revision->revision_no > 1 ? ($data['change_kind'] ?? $revision->change_kind) : 'initial',
                 'content_hash' => str_repeat('0', 64),
             ])->save();
 

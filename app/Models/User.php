@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property string $timezone
@@ -17,16 +18,19 @@ use Illuminate\Notifications\Notifiable;
  * @property string|null $editorial_identity
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'editorial_identity'])]
+#[Hidden(['password', 'remember_token', 'editorial_identity', 'privacy_key', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
+    public const MFA_SESSION_KEY = 'auth.two_factor_proof';
+
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     protected $attributes = [
         'role' => UserRole::Student->value,
         'locale' => 'pt_BR',
         'timezone' => 'America/Sao_Paulo',
+        'account_status' => 'active',
     ];
 
     /** @return array<string, string> */
@@ -36,6 +40,19 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'immutable_datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'two_factor_confirmed_at' => 'immutable_datetime',
         ];
+    }
+
+    public function isActive(): bool
+    {
+        return $this->account_status === 'active';
+    }
+
+    public function twoFactorProof(): ?string
+    {
+        return $this->two_factor_confirmed_at !== null && is_string($this->two_factor_secret)
+            ? hash('sha256', $this->id.':'.$this->two_factor_secret)
+            : null;
     }
 }

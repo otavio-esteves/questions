@@ -1,4 +1,4 @@
-<form wire:submit="save">
+<form id="preferencias" wire:submit="save">
     <div class="field">
         <label for="timezone">{{ __('Fuso horário') }}</label>
         <select id="timezone" wire:model="timezone"

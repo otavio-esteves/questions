@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
     plugins: [
-        laravel({ input: ['resources/css/app.css'] }),
+        laravel({ input: ['resources/css/app.css', 'resources/js/interface.js', 'resources/js/exam-timer.js', 'resources/js/study-math.js'] }),
         tailwindcss(),
     ],
 });

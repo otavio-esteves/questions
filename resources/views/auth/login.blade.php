@@ -1,4 +1,4 @@
-<x-auth-layout :title="__('Entrar')">
+<x-auth-layout :title="__('Fazer login')">
     @if (session('status'))
         <p class="status" role="status">{{ session('status') }}</p>
     @endif
