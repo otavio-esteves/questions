@@ -62,3 +62,30 @@ Concorrência exige conexões/processos independentes, dados commitados e barrei
 Guard de banco verifica APP_ENV=testing, host/credenciais/DB exclusivos antes de migration/testes; nome do banco sozinho não garante isolamento. Auditar também dependências de build/dev relevantes; não usar --omit=dev como verificação de toda cadeia.
 
 `tooling/` contém validação auxiliar executada desta especificação. Não testa Laravel, Livewire, SQL, UI, direitos ou compatibilidade Composer. Portar vetores e executar T01–T20 na aplicação; resultados reais em validation/RESULTADOS.md.
+
+## Rastreabilidade da reavaliação do P0
+
+O estado abaixo se refere aos cenários exercitados no laboratório. A coluna de complemento indica a parte ainda sem evidência suficiente para lançar.
+
+| Caso | Cobertura executável | Complemento para o aceite |
+|---|---|---|
+| T01 | [Catálogo](../tests/Feature/CatalogTest.php) · [Ciclo de revisão](../tests/Feature/RevisionLifecycleTest.php) | Reproduzir combinações de filtros com metadados do acervo aprovado. |
+| T02 | [Contas](../tests/Feature/AuthenticationTest.php) · [Reset](../tests/Feature/PasswordResetTest.php) · [Verificação](../tests/Feature/EmailVerificationTest.php) · [Limites e ownership](../tests/Feature/PracticeTest.php) · [CSRF no navegador](../tests/Browser/study-smoke.mjs) | HTTPS, cookies, entrega de e-mail e proxy de destino. |
+| T03 | [Treino e projeção](../tests/Feature/PracticeTest.php) · [Perda de retorno e reenvio](../tests/Browser/study-smoke.mjs) | Dispositivos e redes do piloto. |
+| T04 | [Histórico, favoritos e erros](../tests/Feature/PersonalStudyRecordsTest.php) | Fazer o fluxo com o acervo aprovado e retirar um item no destino autorizado. |
+| T05 | [Simulado](../tests/Feature/ExamTest.php) · [Cronômetro e retomada em navegador](../tests/Browser/study-smoke.mjs) | Apoio por leitor de tela e validação manual do cronômetro. |
+| T06 | [Simulado, avanço de lote e recuperação](../tests/Feature/ExamTest.php) · [Corridas reais](../tests/Feature/PostgresConcurrencyTest.php) | Scheduler supervisionado no destino. |
+| T07 | [Intervalos](../tests/Unit/ReviewScheduleTest.php) · [Agenda](../tests/Feature/ReviewAgendaTest.php) · [Duas sessões](../tests/Feature/PostgresConcurrencyTest.php) | Medir retenção do piloto com itens distintos. |
+| T08 | [Indicadores](../tests/Feature/ReviewAgendaTest.php) · [Registros pessoais](../tests/Feature/PersonalStudyRecordsTest.php) | Coletar evidência de interpretação e utilidade no piloto. |
+| T09 | [Editorial](../tests/Feature/EditorialTest.php) · [Ciclo de revisão](../tests/Feature/RevisionLifecycleTest.php) · [Corrida com retirada de mídia](../tests/Feature/PostgresConcurrencyTest.php) | Parecer humano por hash e titularidade por item. |
+| T10 | [Importação](../tests/Feature/QuestionImportTest.php) | Rodar dry-run do lote piloto com evidências reais, em ambiente autorizado. |
+| T11 | [Denúncia](../tests/Feature/CatalogTest.php) · [Upload e mídia](../tests/Feature/EditorialMediaTest.php) · [KaTeX após atualização](../tests/Browser/study-smoke.mjs) | Validar descrições alternativas, fórmulas e texto dos itens reais. |
+| T12 | [Exportação, MFA, revogação e retenção](../tests/Feature/AccountPrivacyTest.php) · [Corridas](../tests/Feature/PostgresConcurrencyTest.php) | Aprovar o inventário, revisar dados legados e conferir logs, alertas e revogação no destino. |
+| T13 | [Axe, reflow e foco](../tests/Browser/study-smoke.mjs) · [Fuso](../tests/Feature/AccountTimezoneTest.php) | Leitor de tela manual, zoom nativo, contraste e cronômetro nos estados críticos. |
+| T14 | [Cenário, tempos e integridade](DECISOES_E_PROGRESSO.md#ensaios-de-carga-e-recuperação-da-reavaliação) | Carga, web vitals de campo, cópias externas e recuperação no destino. |
+| T15 | [Workflow](../.github/workflows/ci.yml) · [Projeções e domínio por Action](../tests/Feature/PracticeTest.php) | PASS na matriz remota da revisão. [GitHub Actions](https://github.com/otavio-esteves/questions/actions/runs/49171572328) |
+| T16 | [Mídia contextual](../tests/Feature/EditorialMediaTest.php) · [Replays no ciclo de revisão](../tests/Feature/RevisionLifecycleTest.php) | Confirmar no proxy/CDN do destino que o cache não reutiliza respostas privadas. |
+| T17 | [Pós-lock, save/finalize, exclusão e retirada](../tests/Feature/PostgresConcurrencyTest.php) | Manter execução com PostgreSQL real na matriz de CI. |
+| T18 | [Reconstrução e primeira tentativa](../tests/Feature/ReviewAgendaTest.php) | Confirmar a leitura pedagógica com os critérios do piloto. |
+| T19 | [JSON canônico](../tests/Unit/CanonicalQuestionJsonTest.php) · [Contrato e reimportação](../tests/Feature/QuestionImportTest.php) | Conferir o manifesto do acervo real. |
+| T20 | [Interrupção, retomada e restauração](../tests/Feature/AccountPrivacyTest.php) · [Corrida exclusão/escrita](../tests/Feature/PostgresConcurrencyTest.php) | Executar o ensaio com a política e a infraestrutura aprovadas do destino. |

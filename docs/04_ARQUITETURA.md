@@ -74,3 +74,7 @@ Treino usa lotes pinados (padrão 10, máximo 50), com uma questão estável por
 Storage é privado no P0. Mídia é entregue por rota autorizada com contexto de item/campo; soluções não recebem URL pública permanente. Cache de renderização por revisão+versão do renderizador nunca ignora validade/acesso atual. Respostas pessoais e exportações: private, no-store.
 
 Amostragem inicial só carrega IDs elegíveis, com estratégia medida no dataset de 09. Não transformar amostragem truncada em promessa de sorteio uniforme. Monólito modular e Actions bastam; eventos de aprendizagem são registros para reconstruir derivados específicos, não adoção de event sourcing do produto inteiro.
+
+## Limites de apresentação e persistência verificados
+
+O adaptador HTTP resolve a identidade da sessão web. Para um visitante novo, a identidade e o treino são gravados juntos e o token fica associado à sessão HTTP quando a gravação confirma. Actions de estudo recebem `StudyActor`, inclusive quando são chamadas em testes e pelo scheduler. O cálculo de `simple-v1` recebe datas, estágio e resultado, sem precisar de Livewire, de requisição HTTP ou de uma conexão PostgreSQL. A Action de agenda conserva persistência, reconstrução e transações. [Identidade de estudo](../app/Http/StudyActorFromRequest.php) · [Regra de agenda](../app/Study/ReviewSchedule.php) · [Teste unitário](../tests/Unit/ReviewScheduleTest.php)

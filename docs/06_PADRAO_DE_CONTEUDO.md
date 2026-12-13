@@ -54,3 +54,17 @@ Mídia Markdown usa `![descrição](asset:UUID)`; UUID declarado em media_ids, e
 KaTeX com limites maxExpand/maxSize e trust=false; escapar mensagens de erro. Não permitir SVG do autor, mas configurar sanitização compatível com MathML/SVG estritamente gerados pela biblioteca. Preview e publicação têm o mesmo pipeline. Testar delimitadores em código, moeda literal, fórmulas e morph repetido.
 
 Revisão humana independente continua necessária. O checklist de aprovação referencia o hash; direitos são verificação operacional privada e não confiados a uma string no JSON. Não versionar contratos/evidências contendo PII no Git. Mostrar somente atribuição pública aprovada, nunca o campo privado evidence.
+
+## Evidências do acervo de piloto
+
+O responsável pelo acervo fecha o recorte e registra a quantidade de itens por objetivo e disciplina. Para cada item candidato, mantenha o registro privado de direitos com a identidade de quem pode autorizar, a origem, a licença, a atribuição e o local da evidência. Para cada imagem, confira separadamente a autorização, a atribuição, o vínculo e o texto alternativo no contexto. Use o estado de licença pendente até confirmar os documentos.
+
+| Evidência | Registro de aceite |
+|---|---|
+| Inventário do piloto | questão, revisão e hash, objetivo, disciplina, cobertura divulgada |
+| Direitos do item | responsável pela verificação, fonte/localizador, licença, atribuição e referência privada à autorização |
+| Direitos e acesso da mídia | UUID do ativo, posição de uso, titular, autorização, licença, atribuição, alt no contexto e verificação da entrega |
+| Parecer humano | identidade editorial independente, data, checklist, veredito e hash da revisão examinada |
+| Publicação e retirada | referência ao evento, ator autorizado, estado visível no catálogo e verificação da mídia vinculada |
+
+O administrador confere a presença das evidências antes de publicar. Se o item for alterado, o parecer acompanha o novo hash por uma nova revisão humana. As contas e os pareceres do laboratório servem aos testes do processo. [Política de revisão](../app/Actions/Editorial/ManageQuestionReview.php) · [Publicação](../app/Actions/Editorial/PublishQuestionRevision.php)

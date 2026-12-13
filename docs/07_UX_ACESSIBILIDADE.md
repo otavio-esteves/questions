@@ -54,3 +54,16 @@ Conteúdo retirado mostra marcador genérico e mantém navegação. Nenhuma expl
 ## Componentes e consistência visual
 
 Criar somente componentes com uso real: layouts público/conta/admin, filtros, questão, opções, feedback, progresso, mapa do simulado, status de salvamento, empty state, erro de formulário, confirmação e paginação. Tokens centrais de tipografia/espaço/cor/foco, leitura confortável e uma ação principal por estado. Claro/escuro exige contraste nos dois; não declarar conformidade por usar um componente pronto.
+
+## Registro da reavaliação local
+
+A inspeção das cores CSS mediu contraste de 16,60:1 para texto em área elevada, 7,01:1 para texto secundário sobre o fundo de hover, 9,40:1 para erro e 11,16:1 para acerto sobre a área elevada. O contorno de foco sobre o fundo de hover mede 12,46:1. A borda interativa anterior media 2,92:1 sobre esse fundo. A cor de borda passou a `#707070`, com 3,29:1 na mesma combinação. [Tokens e estados](../resources/css/app.css)
+
+O percurso automatizado cobre foco do menu, escolha de alternativa por teclado, foco no título após feedback e finalização, erros de rede recuperáveis e reflow em 320 e 1.280 CSS px. O cronômetro tem rótulo, valor textual e opção sem duração na criação. O teste observa o tempo mudar sem mutação de rede. Axe verifica os estados definidos na suíte. [Playwright](../tests/Browser/study-smoke.mjs)
+
+| Verificação manual de lançamento | Evidência |
+|---|---|
+| Teclado e foco | NOT RUN no conjunto manual. Percorrer com Tab, Shift+Tab, Enter, Espaço e Escape. Registrar ordem, visibilidade do foco, retorno após diálogos, erros e correção. |
+| Leitor de tela | NOT RUN. Registrar navegador, leitor, sistema e anúncios de campo, erros, MathML, feedback, navegação do simulado e expiração. |
+| Zoom nativo e dispositivos | NOT RUN. Repetir a 200% e 400% no navegador e em um dispositivo real. Conferir menus, texto, imagens, formulários e rolagem de fórmulas. |
+| Contraste e tempo | Inspeção de amostra registrada acima. NOT RUN para estados completos, contraste em mídia e leitor/cronômetro. Exercitar sem tempo, com tempo, mudança de aba, perda de rede, retorno e expiração. |

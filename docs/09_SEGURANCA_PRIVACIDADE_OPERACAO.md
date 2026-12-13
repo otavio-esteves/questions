@@ -87,3 +87,33 @@ php artisan queue:restart
 Compare contagens e hashes de uma amostra de mídias. Confirme que as contas eliminadas e o conteúdo retirado continuam inacessíveis, que as exportações antigas estão revogadas ou expiradas e que as sessões antigas foram invalidadas quando aplicável. Faça um percurso de login, treino, simulado e envio de e-mail antes de reabrir.
 
 Antes de trocar uma versão, guarde o artefato da aplicação anterior e confirme o backup. Para reverter código, retorne ao artefato compatível e reinicie os workers. Para uma migração incompatível, mantenha a manutenção, recupere em banco isolado e reaplique os registros privados antes de trocar a conexão. O ensaio local registra o tempo de dump e restore. RPO e RTO da infraestrutura dependem do destino, da cópia externa e do exercício de recuperação completos.
+
+## Controles confirmados nesta rodada
+
+O início de treino admite 12 pedidos por minuto por conta verificada. Para visitantes e contas sem verificação, os limites são 6 por minuto por sessão, 30 por minuto e 120 por hora por IP. O limite aplica-se ao POST, inclusive às requisições com filtros inválidos. Use o IP reconhecido pelo Laravel e valide a configuração de proxy no destino antes de ajustar limites para redes compartilhadas. [Configuração](../app/Providers/AppServiceProvider.php)
+
+A confirmação de exclusão revoga sessões PostgreSQL, acesso lembrado, MFA, tokens de redefinição e exportações. Mantenha as sessões na mesma base PostgreSQL que contém as contas. O processamento de expiração limita cada execução a cem simulados elegíveis. Monitore o tamanho da fila, o prazo mais antigo e o código de retorno. Uma falha registra o identificador do simulado e o tipo da exceção. A rodada seguinte tenta novamente o que permaneceu ativo.
+
+| Dado | Tratamento técnico | Evidência ainda exigida no lançamento |
+|---|---|---|
+| Conta, preferências, histórico e derivados | exportação autenticada, pedido de eliminação, exclusão física ou identidade editorial minimizada | finalidade, base, controlador, operadores e retenção da auditoria |
+| Sessões, credenciais temporárias e exportação | revogação na confirmação; exportação temporária de até 24 h | cookies e TTL de sessão, entrega de e-mail, operações do worker e acessos ao storage |
+| Texto livre da denúncia | texto próprio incluído na exportação antes da confirmação. Desvinculação na confirmação, até 30 dias de triagem autorizada, remoção antecipada em presença de dados pessoais ou fim da necessidade e eliminação no scheduler. A resolução deve registrar a decisão sem copiar dados pessoais | responsável pela triagem, revisão dos registros legados já desvinculados, política e revisão jurídica |
+| Registros mínimos de recuperação | manter cópia separada do dump, incluindo `report-redaction-ledger`, e reaplicar no restore antes de tráfego | chaves, acessos, cópias externas e prazo de retenção aprovado |
+| Logs e backups | guardar e verificar em acesso restrito, com expiração definida para o ambiente | políticas e prazos aprovados, armazenamento, alarmes, evidência de recuperação |
+
+Ao recuperar um backup anterior à migração que inclui a política de denúncias, aplique as migrations antes de reaplicar os eventos. O cálculo conserva a data original de confirmação. Para retorno de versão, preserve a migração e os registros de recuperação e mantenha o ambiente em manutenção até validar um artefato com a política de retenção ativa. O ensaio de retorno local pode verificar a leitura com um artefato antigo em isolamento.
+
+### Reproduzir a carga local
+
+Use uma base PostgreSQL descartável nova com o nome `questions_test`, aplique as migrations e rode `StudyLaboratorySeeder`. A fixture de carga verifica a base e insere 9.940 questões sintéticas adicionais, 20 contas de teste e 100.000 tentativas. A fixture escreve diretamente no banco para preparar o volume e só serve ao laboratório. O fluxo medido consulta o catálogo, abre um treino de uma questão, responde, fecha, e consulta desempenho e histórico. Cada operação aguarda de 3,4 a 5,6 segundos antes de medir HTTP.
+
+```sh
+psql -v ON_ERROR_STOP=1 -d questions_test -f tooling/benchmark/fixture.sql
+QUESTIONS_BENCHMARK_URL=http://127.0.0.1:18085 node tooling/benchmark/study.cjs 20 300
+psql -d questions_test -c 'select count(*) as attempts, count(distinct session_item_id) as unique_items from attempts'
+```
+
+Anote os limites de CPU e memória do web e do banco, os caminhos temporários, os caches e a configuração de OPcache que os processos HTTP carregaram. Compare o aumento de tentativas com as submissões aceitas. Registre erro e latência separadamente. [Fixture SQL](../tooling/benchmark/fixture.sql) · [Percurso de carga](../tooling/benchmark/study.cjs)
+
+Quando TLS terminar no proxy, informe seus IPs ou CIDRs específicos em `QUESTIONS_TRUSTED_PROXIES`, separados por vírgula. O proxy preserva o `Host` validado, sobrescreve `X-Forwarded-Proto` para a conexão externa e fornece o IP por `X-Forwarded-For`. Configure no proxy os hosts aceitos, a política de cache e o acesso ao servidor interno. O Laravel aceita apenas os dois cabeçalhos encaminhados por origens confiáveis. Refaça o cache de configuração após alterar o ambiente. [Configuração](../config/trustedproxy.php) · [Laravel 13 sobre proxies](https://laravel.com/docs/13.x/requests#configuring-trusted-proxies)

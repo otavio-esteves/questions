@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-13",
+  "baseline_commit": "44e76595bcd83f1ef7c030580fb54281675edc41",
+  "environment": {
+    "php": "8.5.13",
+    "postgresql": "18.6",
+    "web_cpu": 2,
+    "web_ram_gib": 4,
+    "database_cpu": 2,
+    "database_ram_gib": 2,
+    "host_cpu": "Intel Core i7-4510U, 4 logical CPUs",
+    "host_ram_gib": 15.5,
+    "laravel_cache": true,
+    "opcache_cli": true,
+    "http_workers": 5,
+    "questions": 10007
+  },
+  "runs": [
+    {
+      "condition": "other checks running on the host",
+      "status": "FAIL",
+      "attempts_before": 100197,
+      "attempts_after": 100377,
+      "distinct_items_after": 100377,
+      "config": {
+        "users": 20,
+        "seconds": 300
+      },
+      "submitted": 180,
+      "failures": {},
+      "ms": {
+        "catalog": {
+          "count": 180,
+          "p50": 333,
+          "p95": 1569.4,
+          "p99": 2157
+        },
+        "start": {
+          "count": 180,
+          "p50": 274.1,
+          "p95": 885.2,
+          "p99": 1470.3
+        },
+        "prompt": {
+          "count": 180,
+          "p50": 303.7,
+          "p95": 1462.4,
+          "p99": 2895.6
+        },
+        "submit": {
+          "count": 180,
+          "p50": 337.1,
+          "p95": 1954.5,
+          "p99": 3353.7
+        },
+        "finish": {
+          "count": 180,
+          "p50": 260.8,
+          "p95": 1440.7,
+          "p99": 2106.3
+        },
+        "performance": {
+          "count": 180,
+          "p50": 234.7,
+          "p95": 988.1,
+          "p99": 1587.2
+        },
+        "history": {
+          "count": 180,
+          "p50": 161.4,
+          "p95": 535.4,
+          "p99": 698.5
+        }
+      }
+    },
+    {
+      "condition": "fresh database, after other checks finished",
+      "status": "PASS",
+      "attempts_before": 100000,
+      "attempts_after": 100199,
+      "distinct_items_after": 100199,
+      "config": {
+        "users": 20,
+        "seconds": 300
+      },
+      "submitted": 199,
+      "failures": {},
+      "ms": {
+        "catalog": {
+          "count": 199,
+          "p50": 119.8,
+          "p95": 299.4,
+          "p99": 370.8
+        },
+        "start": {
+          "count": 199,
+          "p50": 99,
+          "p95": 184.4,
+          "p99": 238.8
+        },
+        "prompt": {
+          "count": 199,
+          "p50": 104.5,
+          "p95": 176.6,
+          "p99": 268.5
+        },
+        "submit": {
+          "count": 199,
+          "p50": 160.5,
+          "p95": 378.2,
+          "p99": 592.4
+        },
+        "finish": {
+          "count": 199,
+          "p50": 117.6,
+          "p95": 263.6,
+          "p99": 343.8
+        },
+        "performance": {
+          "count": 199,
+          "p50": 119.1,
+          "p95": 251.9,
+          "p99": 413.3
+        },
+        "history": {
+          "count": 199,
+          "p50": 90.6,
+          "p95": 176.9,
+          "p99": 339.1
+        }
+      }
+    }
+  ]
+}

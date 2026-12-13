@@ -318,3 +318,99 @@ A primeira execução remota passou na matriz de PHP 8.4 e falhou na instalaçã
 Com Ubuntu 24.04, a suíte remota chegou ao navegador e detectou uma página mais larga que o viewport na correção do simulado a 320 CSS px. As colunas do estudo e da correção agora podem encolher, e fórmulas largas têm rolagem no próprio elemento. A verificação do documento mantém o limite original e mede após as fontes e o layout estarem prontos. O teste também informa as larguras e os elementos fora do viewport em caso de falha. [Segunda execução remota](https://github.com/otavio-esteves/questions/actions/runs/49162771456)
 
 O diagnóstico remoto registrou 348 CSS px em um viewport de 320 CSS px, com cabeçalho e conteúdo fora da janela. A coluna principal passou a usar uma faixa com mínimo zero para que o tamanho mínimo do conteúdo não determine a largura da página. [Execução com diagnóstico de largura](https://github.com/otavio-esteves/questions/actions/runs/49163326502)
+
+## Reavaliação das 16 áreas do P0
+
+A rodada começou em `main` limpa, SHA `44e76595bcd83f1ef7c030580fb54281675edc41`. `git ls-remote origin refs/heads/main` confirmou o mesmo SHA e a matriz do CI estava aprovada para essa referência. O PostgreSQL da rodada foi criado em rede Docker isolada com volume temporário. O laboratório preexistente seguiu separado. [CI da referência](https://github.com/otavio-esteves/questions/actions/runs/49163681019)
+
+### Limite de início de treino · Q-007 e Q-015
+
+- FR02, FR03 e NFR01, T02/T03. O POST de início usa o limitador nomeado do Laravel antes do controller. A conta verificada tem 12 pedidos por minuto. Para visitante e conta ainda sem verificação, valem 6 por minuto por sessão HTTP e 30 por minuto e 120 por hora por IP. Resposta 429 com `Retry-After`. O limite de sessões em andamento continua sendo verificado sob lock.
+- PASS em PHP 8.5.13 e PostgreSQL descartável para requisições válidas, recusa por sessão, recusa por IP alternando sessões, isolamento por conta e retomada após a janela. O teste verifica que a requisição limitada não persiste visitante nem treino. O limitador considera tentativas de POST. Os limites iniciais foram escolhidos nesta rodada e precisam de observação em redes compartilhadas.
+- NOT RUN para os cabeçalhos do proxy e a pressão em rajadas no ambiente de destino. [Rota](../routes/web.php) · [Política de limites](../app/Providers/AppServiceProvider.php) · [Testes](../tests/Feature/PracticeTest.php)
+
+### Escritas de conta, retomada e privacidade de denúncias · Q-014
+
+- FR18, NFR01/NFR06, T12/T20. A confirmação revoga sessões, tokens de redefinição, acesso lembrado, MFA e exportações. O fuso usa Action própria com lock. Fortify serializa emissão e consumo do token, verificação e mudanças de MFA com exclusão. A gravação tardia da sessão de banco revalida o titular antes de persistir. O handler continua usando a tabela e o formato de sessão Laravel.
+- Regra confirmada pelo mantenedor nesta rodada. O texto da denúncia fica disponível à triagem autorizada por até 30 dias a partir da confirmação, já desvinculado do autor da denúncia. A triagem pode apagar o texto antecipadamente por presença de dados pessoais ou fim da necessidade. A tela oculta o texto quando o prazo vence. A manutenção horária elimina o texto em lotes de até 500 denúncias expiradas por execução. Preservam-se categoria, vínculo com a questão, estado e decisão editorial. A exportação privada anterior à confirmação inclui as denúncias próprias. A restauração reaplica a confirmação e as remoções antecipadas usando o registro privado de recuperação.
+- PASS em `php artisan test --compact --filter='AccountPrivacy|ExamTest'` (12 testes, 146 asserções) e `--filter='PostgresConcurrencyTest|ReviewScheduleTest'` (8 testes, 46 asserções) em PHP 8.5.13 com PostgreSQL 18.6 isolado. As corridas esperam locks reais detectados por `pg_blocking_pids`. Cobrem exclusão contra fuso, redefinição, sessão HTTP tardia e submissão, além de escrita já aceita antes da exclusão. O ensaio também reintroduz texto removido e verifica que a reaplicação o elimina.
+- Registros antigos já desvinculados não identificam se a origem era visitante ou exclusão anterior. A triagem autorizada precisa examiná-los antes do beta. Política pública, base legal, prazos de backups e o responsável pela eliminação permanecem pendentes. [Exclusão](../app/Actions/Privacy/AccountPrivacy.php) · [Retenção](../app/Actions/Privacy/ReportPrivacy.php) · [Regressões](../tests/Feature/AccountPrivacyTest.php)
+
+### Lotes de expiração e agenda · Q-010, Q-012 e Q-016
+
+- FR10/FR11, NFR02, T06/T07/T17. A consulta seleciona até cem simulados de contas elegíveis, em ordem de prazo e ID. O fechamento confirma o titular após o lock e usa o fluxo transacional compartilhado com a leitura e a finalização manual. Uma falha reverte aquele simulado, deixa os demais seguirem e torna a execução malsucedida com log sanitizado. O lote seguinte pode concluir o item após a recuperação.
+- PASS nos testes dos dois lotes, com 101 simulados inelegíveis seguidos de 101 elegíveis, e na falha PostgreSQL induzida antes de gravar o resultado. A suíte confirma que não ficam tentativas parciais e que a nova execução cria exatamente um resultado por simulado. PASS no scheduler concorrente com exclusão, no save tardio após espera e nas duas ordens de save/finalize.
+- A regra `simple-v1` saiu do acesso ao banco e ficou em uma classe usada pela projeção imediata e pela reconstrução. PASS nos limites de vencimento, teto, reset, mudança de geração e diferença de fuso durante a mudança de hora. [Comando](../app/Console/Commands/ExpireExams.php) · [Testes de expiração](../tests/Feature/ExamTest.php) · [Regra](../app/Study/ReviewSchedule.php)
+
+### Separação de camadas e controles observáveis · Q-007, Q-012 e Q-015
+
+- NFR05/NFR11, T03/T07/T15. O adaptador HTTP resolve cookies e usuário; as Actions recebem identidade de estudo. A identidade de visitante novo e seu primeiro treino agora confirmam juntos. Entrada inválida e falta de questão revertem a criação do visitante. A regra de intervalo permaneceu a mesma com testes de unidade independentes do banco.
+- FR19, NFR01/NFR04, T02/T13/T16. Playwright passa a testar CSRF contra o servidor HTTP real, seleção via tecla Espaço, foco após a correção e resultado, rótulo e estado do cronômetro e Axe nos pontos críticos. A avaliação humana e o destino seguem gates separados. [Percurso](../tests/Browser/study-smoke.mjs) · [WCAG 2.2 sobre reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) · [Ajuste de tempo](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html)
+
+### Ensaios de carga e recuperação da reavaliação
+
+- PASS no ensaio de backup em PostgreSQL 18.6, com instâncias de origem e recuperação isoladas. O arquivo de banco e mídia teve 148.994 bytes, gravados em 501 ms. A restauração do dump durou 773 ms. A janela entre o início do backup e o incidente simulado foi 8,526 s. Do incidente até a reaplicação, as verificações e a resposta HTTP de saúde e catálogo, o RTO foi 17,151 s. O canário posterior ao backup ficou fora do dump. A janela observada não substitui a cadência do backup diário nem o RPO contratual do destino.
+- PASS na conferência SHA-256 da mídia, job de exportação, expiração agendada via comando, exclusão e duas retiradas após restauração, nova reaplicação, revogação de sessões e exportações. A entrega de e-mail foi demonstrada pelo mailer `log`. O artefato anterior `44e7659` iniciou sobre o banco recuperado em 2,676 s e respondeu à saúde e ao catálogo sem o item retirado. O teste de retorno executou sem tráfego real, sem reverter migrations e sem liberar administração antiga.
+- NOT RUN para retenção externa do backup, rotação de chave, alertas, SMTP de destino e retorno em infraestrutura real. [Procedimento e condições](09_SEGURANCA_PRIVACIDADE_OPERACAO.md#procedimento-de-operação-e-restauração)
+
+### Validação automatizada da reavaliação
+
+- PASS na rodada anterior à validação do proxy e da autoria retida, com 92 testes e 1.147 asserções tanto em PHP 8.4.28 como em 8.5.13 com PostgreSQL 18.6 descartável, incluindo as corridas em processos independentes, interrupção e retomada da eliminação, limites por hora e confirmação de treino menor.
+- PASS em instalação limpa por `composer install` e `npm ci`, Pint, Larastan, `composer validate --strict`, `composer check-platform-reqs`, build Vite, `composer audit --locked`, `npm audit`, `actionlint` e `git diff --check`. Composer e npm devolveram zero avisos conhecidos. Gitleaks apontou quatro correspondências já existentes. A triagem identificou dois checksums e o mesmo trecho de prosa na documentação e em um diff histórico.
+- PASS no Playwright 1.58.2 com Chromium e Firefox a 320 e 1.280 CSS px. O Axe 4.14.1 não apontou violações nos critérios selecionados nos estados visitados. A inspeção de CSS identificou a borda interativa com 2,92:1 no hover. O ajuste para 3,29:1 e os limites da inspeção estão no registro de acessibilidade. [Registro de acessibilidade](07_UX_ACESSIBILIDADE.md#registro-da-reavaliação-local)
+- PASS em Nginx local com certificado de teste, sessão `Secure`, `HttpOnly`, `SameSite=Lax`, CSP aplicada, resposta privada `no-store` e recusa 419 de POST sem token CSRF. O TLS validado foi o do laboratório. A entrega de e-mail neste ensaio usou `log`.
+- NOT RUN na rodada local para avaliação manual completa com tecnologias assistivas, e-mail e alertas do destino e aprovação de acervo. [Checklist](16_CHECKLIST_DE_LANCAMENTO.md)
+
+### Primeira repetição da carga de referência
+
+20 usuários por 300 s após aquecimento, 10.007 questões e 100.197 tentativas no início, incluindo 197 de rodadas preparatórias. Web PHP 8.5.13 com 2 vCPU/4 GiB, cinco processos HTTP, OPcache CLI e caches Laravel ativos. Banco PostgreSQL 18.6 com 2 vCPU/2 GiB, ambos no host Intel i7-4510U de quatro CPUs lógicas e cerca de 15,5 GiB de RAM. Suítes automatizadas dividiram o host durante parte da janela.
+
+| Operação | p50 (ms) | p95 (ms) |
+|---|---:|---:|
+| Catálogo | 333,0 | 1.569,4 |
+| Início do treino | 274,1 | 885,2 |
+| Enunciado | 303,7 | 1.462,4 |
+| Submissão | 337,1 | 1.954,5 |
+| Próxima questão ou encerramento | 260,8 | 1.440,7 |
+| Desempenho | 234,7 | 988,1 |
+| Histórico | 161,4 | 535,4 |
+
+FAIL para o orçamento de latência. PASS em integridade e falhas HTTP, com 180 submissões aceitas, aumento de 100.197 para 100.377 tentativas, todas com itens únicos, e zero erros. A repetição em base recém-semeada usa a [fixture e o percurso versionados](09_SEGURANCA_PRIVACIDADE_OPERACAO.md#reproduzir-a-carga-local).
+
+As versões resolvidas incluem Laravel 13.46.0, Fortify 1.45.0, Livewire 4.4.12, Pest 4.7.8, Pint 1.32.3, Larastan 3.16.0, PHPStan 2.4.0, Vite 8.4.2, Tailwind 4.3.5, Playwright 1.58.2, Axe 4.14.1 e KaTeX 0.19.1. A alteração de dependências adiciona Axe somente ao conjunto de testes. [Composer](../composer.lock) · [npm](../package-lock.json)
+
+### URLs HTTPS atrás de proxy e compatibilidade da retenção
+
+A inspeção da resposta inicial do Nginx mostrou um formulário de login gerado com esquema HTTP atrás do terminador TLS. Os proxies podem agora ser configurados explicitamente por IP/CIDR. Somente esquema e IP encaminhados por origens configuradas são aceitos. O host vem da requisição validada pelo proxy. O caso de regressão compara origens confiáveis e diretas, e o ensaio local submete o formulário por HTTPS. [Configuração](../config/trustedproxy.php) · [Teste de autenticação](../tests/Feature/AuthenticationTest.php)
+
+A migração de retenção conserva registros existentes e recusa descartar prazos ou o registro de remoções numa reversão de schema. A exclusão de uma conta com autoria editorial preserva os vínculos da autoria e elimina estudo e fuso escolhido. [Migração](../database/migrations/2026_12_13_001800_expire_report_descriptions_after_erasure.php) · [Regressão de eliminação](../tests/Feature/AccountPrivacyTest.php)
+
+### Repetição com a base de referência nova
+
+PASS em carga HTTP local na base recém-semeada, com a mesma configuração de recursos, sem as suítes concorrentes no host. A execução com `tooling/benchmark/study.cjs 20 300` começou com 10.007 questões e 100.000 tentativas. Houve 199 submissões aceitas, zero erros e 100.199 tentativas ao final, cada uma com item de sessão distinto. As leituras ficaram abaixo de 500 ms no p95 e a submissão abaixo de 800 ms. [Saída dos dois ensaios](../validation/carga-2026-12-13.json)
+
+| Operação | p50 (ms) | p95 (ms) |
+|---|---:|---:|
+| Catálogo | 119,8 | 299,4 |
+| Início do treino | 99,0 | 184,4 |
+| Enunciado | 104,5 | 176,6 |
+| Submissão | 160,5 | 378,2 |
+| Próxima questão ou encerramento | 117,6 | 263,6 |
+| Desempenho | 119,1 | 251,9 |
+| Histórico | 90,6 | 176,9 |
+
+A conclusão local vale para este cenário. A primeira execução demonstra a sensibilidade a contenda de recursos. A avaliação no destino permanece NOT RUN.
+
+PASS no login HTTPS completo em Nginx local com o proxy identificado pelo IP. O formulário e o redirecionamento usaram HTTPS, o cookie ficou seguro e a página autenticada abriu. `php artisan schedule:run` executou expiração e sincronização do registro de recuperação no laboratório. O teste HTTP do Pest também compara o esquema recebido de uma origem confiável e de uma origem direta.
+
+A amostra de navegador no catálogo local usou Chromium 145.0.7632.6, três carregamentos em 320 e três em 1.280 CSS px, com abertura dos filtros e edição por teclado. LCP entre 284 e 696 ms, soma das mudanças de layout sem entrada recente igual a zero e 18 interações medidas. A maior duração observada de evento foi 176 ms. Esta amostra de Event Timing registra os eventos observados no laboratório. INP de campo segue NOT RUN.
+
+PASS no ensaio de upgrade a partir do schema de `44e7659` com denúncia anterior. O texto foi preservado, e o UUID repetiu após retorno e reaplicação da migração no banco descartável. Com um prazo de retenção ativo, a reversão falhou conforme projetado e o prazo permaneceu no banco.
+
+PASS em PHP 8.4.28 nos 12 testes focados da versão final, com 68 asserções. Incluem a validação do esquema encaminhado, a exclusão da conta com vínculo editorial, o bloqueio da reconciliação durante a exclusão e o fechamento de tentativa pinada durante publicação de nova geração. A rodada intermediária registrou um FAIL na asserção de esquema encaminhado e 93 casos aprovados por versão. O teste corrigido passou ao usar a URL absoluta como entrada do cliente de teste, que cria a requisição a partir do URI. O percurso TLS real com Nginx usou a configuração de proxy por IP. [Teste de proxy](../tests/Feature/AuthenticationTest.php) · [Corridas PostgreSQL](../tests/Feature/PostgresConcurrencyTest.php)
+
+PASS na suíte completa final em PHP 8.5.13 com PostgreSQL 18.6. Foram 95 testes e 1.170 asserções, incluindo os casos de proxy, autoria editorial com eliminação, exclusão contra reconciliação e publicação contra finalização.
+
+### Publicação da reavaliação
+
+O mantenedor autorizou os commits e o push. O commit de código e testes `5910982` foi publicado em `main`. PASS no GitHub Actions em PHP 8.4 e 8.5, com PostgreSQL descartável e execução em Chromium e Firefox no job de PHP 8.5. A documentação registra essa execução. As condições externas do piloto e do destino seguem no checklist. [CI do código publicado](https://github.com/otavio-esteves/questions/actions/runs/49171572328) · [Checklist](16_CHECKLIST_DE_LANCAMENTO.md)

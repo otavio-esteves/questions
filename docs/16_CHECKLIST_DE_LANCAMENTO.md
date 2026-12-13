@@ -1,12 +1,12 @@
 # 16 — Checklist de lançamento
 
-Status inicial: **todos pendentes para a aplicação**. Testes auxiliares do pacote não marcam esses gates como concluídos. Registrar responsável real, evidência, data e resultado; não inventar pessoas, CNPJ ou aprovação.
+Reavaliação em 13/12/2026. O checklist registra o laboratório e o que ainda depende de piloto, responsáveis e infraestrutura. O mantenedor confirmou que essas evidências externas ainda não existem. [Auditoria](AUDITORIA_DO_PROJETO.md)
 
 ## Laboratório local
 
-- [ ] Scaffold/lockfiles/DB descartável, setup e CI básicos funcionando; sem segredo no Git.
-- [ ] Fixtures explícitas e accounts de teste; nenhuma publicação real/PII/material protegido.
-- [ ] Ciclo treino/feedback/histórico e ownership demonstrados; nenhum dado de solução antecipado.
+- [x] Scaffold, lockfiles e PostgreSQL descartável. CI da revisão em PHP 8.4/8.5 e validação local. [Execução remota](https://github.com/otavio-esteves/questions/actions/runs/49171572328)
+- [x] Fixtures explícitas e contas fictícias no banco de teste. [Seeder](../database/seeders/StudyLaboratorySeeder.php)
+- [x] Treino, feedback, histórico, ownership e projeções sem solução antecipada demonstrados. [Pest](../tests/Feature/PracticeTest.php) · [Playwright](../tests/Browser/study-smoke.mjs)
 
 ## Antes de convidar pessoas reais
 
@@ -20,20 +20,22 @@ Status inicial: **todos pendentes para a aplicação**. Testes auxiliares do pac
 
 | Gate | Evidência exigida | Estado |
 |---|---|---|
-| Todos FR P0 e NFR | matriz 03/10 com testes/checklists, nenhum crítico NOT RUN | PENDENTE |
-| Editorial e acervo | itens resolvidos/revisados por humano independente, direitos e atribuição por item/mídia | PENDENTE |
-| Cobertura honesta | recorte/quantidade reais; meta 100 indicativa, sem anunciar banco oficial inexistente | PENDENTE |
+| Todos FR P0 e NFR | matriz 03/10 com testes/checklists, nenhum crítico NOT RUN | PASS PARCIAL LOCAL · NOT RUN lançamento |
+| Editorial e acervo | itens resolvidos/revisados por humano independente, direitos e atribuição por item/mídia | PASS técnico local · NOT RUN acervo real |
+| Cobertura honesta | recorte/quantidade reais; meta 100 indicativa, sem anunciar banco oficial inexistente | NOT RUN piloto |
 | Titularidade/licenças | MIT do código com titular confirmado em [LICENSE](../LICENSE). Autorizações do conteúdo por item e mídia | CÓDIGO CONFIRMADO · ACERVO PENDENTE |
-| Governança de dados | responsável/contato, controlador/operadores, bases, retenção, transferências e atendimento | PENDENTE |
-| LGPD/ECA Digital | avaliação competente, controles aplicáveis implementados e testados, políticas coerentes | PENDENTE |
-| Segurança | auth/MFA/CSRF/IDOR/XSS, replays, mídia e retirada, cadeia de dependências | PENDENTE |
-| Concorrência | duas conexões PostgreSQL, prazo pós-lock, duplicação, save/finalize, delete/submit | PENDENTE |
-| Acessibilidade | teclado/leitor/reflow/contraste/tempo, evidência manual; sem declaração não verificada | PENDENTE |
-| Privacidade executável | exportação owner-only, expiração/revogação, eliminação e retomada | PENDENTE |
-| Backup/restore | DB+mídia restaurados, RPO/RTO medidos, eliminações/retiradas reaplicadas | PENDENTE |
-| Operação | HTTPS, worker/scheduler/e-mail, logs sanitizados, alertas e incidentes | PENDENTE |
-| Carga | cenário de 09 medido, hardware/versões e falhas documentados | PENDENTE |
-| Deploy/rollback | procedimento executável, migrações seguras, autorização do mantenedor | PENDENTE |
+| Governança de dados | responsável/contato, controlador/operadores, bases, retenção, transferências e atendimento | NOT RUN designação e aprovação |
+| LGPD/ECA Digital | avaliação competente, controles aplicáveis implementados e testados, políticas coerentes | NOT RUN avaliação competente |
+| Segurança | auth/MFA/CSRF/IDOR/XSS, replays, mídia e retirada, cadeia de dependências | PASS local · NOT RUN destino |
+| Concorrência | duas conexões PostgreSQL, prazo pós-lock, duplicação, save/finalize, delete/submit | PASS nos cenários automatizados em ambas as versões de PHP. [Execução](https://github.com/otavio-esteves/questions/actions/runs/49171572328) |
+| Acessibilidade | teclado/leitor/reflow/contraste/tempo, evidência manual; sem declaração não verificada | PASS nas verificações automáticas · NOT RUN avaliação manual completa |
+| Privacidade executável | exportação owner-only, expiração/revogação, eliminação e retomada | PASS local · NOT RUN validação no destino |
+| Backup/restore | DB+mídia restaurados, RPO/RTO medidos, eliminações/retiradas reaplicadas | PASS no ensaio local · NOT RUN política e cópia externa |
+| Operação | HTTPS, worker/scheduler/e-mail, logs sanitizados, alertas e incidentes | PASS local para HTTPS, worker e comandos agendados · NOT RUN infraestrutura de destino |
+| Carga | cenário de 09 medido, hardware/versões e falhas documentados | FAIL com contenda e PASS na repetição local · NOT RUN infraestrutura de destino |
+| Deploy/rollback | procedimento executável, migrações seguras, autorização do mantenedor | PASS na leitura com artefato anterior em ambiente isolado · NOT RUN deploy/rollback no destino |
+
+A [auditoria](AUDITORIA_DO_PROJETO.md#evidências-externas-de-conclusão) indica quem fornece as evidências e qual ação conclui cada etapa. A rodada local foi executada pelo agente no repositório e em bancos descartáveis. O mantenedor aprovou 30 dias de retenção para o texto de denúncias após a confirmação de exclusão.
 
 Desenvolvimento solo não autoriza autoaprovação editorial. Sem outro humano revisor, manter laboratório/piloto compatível com os controles e não falsificar independência. Mudança dessa regra exige decisão explícita de produto, riscos e atualização do pacote; o agente não escolhe isso sozinho.
 
