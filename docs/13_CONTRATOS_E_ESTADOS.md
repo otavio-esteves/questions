@@ -57,6 +57,8 @@ Exame ativo não libera feedback nem por endpoint/método diferente. Media route
 
 Retirada impede novas respostas/projeções após sua decisão; não é possível apagar informação já entregue ou garantir cancelamento de toda resposta anteriormente autorizada em trânsito. Replay consulta estado atual, não devolve um JSON antigo armazenado com gabarito.
 
+Retirar uma imagem usada no enunciado ou em uma alternativa anula as revisões publicadas dependentes. Tentativas e resultados originais ficam preservados, e o cálculo corrigido considera a anulação. Imagem usada somente em explicação deixa de ser exibida e preserva a validade da questão. A restauração executa a mesma regra.
+
 ## 5. Idempotência
 
 Chave `(owner_key,operation,request_id)`; request_id UUID criado uma vez por intenção. Hash dos parâmetros semânticos canônicos (inclui item/seleção/kind/marked/expected_version conforme comando; não inclui hora do cliente). Retentativa de timeout conserva payload e chave.
@@ -76,6 +78,8 @@ Baseline READ COMMITTED com locks explícitos e constraints; testar com PostgreS
 3. Questions por ID crescente, depois revisions por ID crescente; avaliação usa locks compatíveis de leitura (FOR SHARE), alteração editorial FOR UPDATE. Todos os editores seguem questão→revisão.
 4. Assets relevantes por ID crescente, se a operação depende de sua disponibilidade; leitura compartilhada versus retirada exclusiva. Não adquirir questões depois de bloquear um asset. Retirada de asset pode alterar seu estado diretamente e disparar reconciliação após commit, sem locks invertidos nos consumidores.
 5. Sessões por ID crescente, itens por ID crescente, depois fichas/erros por question_id crescente, com locks de escrita necessários.
+
+Publicação e retirada de mídia usam um lock consultivo transacional comum após o mutex do ator e antes dos locks de questão. Assim a lista de revisões dependentes permanece estável até a retirada. A validação de direitos bloqueia as imagens relevantes em ordem crescente com `FOR SHARE`.
 
 A fila de um usuário fica serializada no P0; medir contenção antes de otimizar. Sessão/item tem owner imutável e itens pinados; depois do mutex de owner, descobrir IDs necessários, bloquear, reler estado e revalidar. Não confiar em lista de IDs fornecida pelo cliente.
 

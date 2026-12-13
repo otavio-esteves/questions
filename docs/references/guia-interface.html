@@ -8,158 +8,261 @@
     <style>
         :root {
             color-scheme: dark;
-            color: #f5f5f6;
-            background: #0b0b0c;
+            color: #f4f4f4;
+            background: #000;
             font-family: system-ui, -apple-system, sans-serif;
-            --bg: #0b0b0c;
-            --surface: #141415;
-            --hover: #202022;
-            --text: #f5f5f6;
-            --muted: #ababaf;
-            --line: #303033;
-            --input: #66666b;
-            --action: #f4f4f5;
-            --on-action: #18181b;
-            --focus: #d4d4d8;
-            --error: #fda4af;
-            --success: #a9dfbc;
+            --bg: #000;
+            --surface: #151515;
+            --hover: #202020;
+            --text: #f4f4f4;
+            --muted: #aaa;
+            --line: #303030;
+            --control: #686868;
+            --action: #f4f4f4;
+            --on-action: #171717;
+            --focus: #e1e1e1;
+            --error: #f0a7aa;
+            --success: #acd4b5;
+            --radius: .5rem;
+            --quick: 120ms;
+            --reveal: 180ms;
+            --ease-out: cubic-bezier(.2, .8, .2, 1);
         }
 
         *, *::before, *::after { box-sizing: border-box; }
         [hidden] { display: none !important; }
-        body { min-height: 100vh; min-height: 100svh; margin: 0; display: grid; grid-template-rows: auto 1fr auto; line-height: 1.55; }
+        body { min-height: 100vh; min-height: 100svh; margin: 0; display: grid; grid-template-rows: auto 1fr; background: var(--bg); line-height: 1.55; }
         h1, h2, h3, p, ol, ul, dl { margin: 0; }
         a { color: inherit; text-underline-offset: .22em; }
         button, input, select, textarea { font: inherit; }
         :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-
-        .wrap { width: min(calc(100% - 2rem), 67rem); margin-inline: auto; }
-        .skip { position: fixed; left: 1rem; top: 1rem; z-index: 2; transform: translateY(-160%); }
+        #screen-title:focus, #finish-confirm:focus, #submission-error:focus { outline: none; }
+        .wrap { width: min(calc(100% - 2.5rem), 67rem); margin-inline: auto; }
+        .skip { position: fixed; left: 1rem; top: 1rem; z-index: 2; transform: translateY(-180%); }
         .skip:focus { transform: none; }
-        .site-header { border-block-end: 1px solid var(--line); }
-        .bar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 4rem; }
-        .brand { appearance: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; font-size: 1.125rem; font-weight: 690; letter-spacing: -.04em; }
-        .session { color: var(--muted); font-size: .88rem; }
-        .site-footer { border-block-start: 1px solid var(--line); font-size: .83rem; color: var(--muted); }
-        .site-footer .bar { min-height: 3.5rem; flex-wrap: wrap; }
-        body.focus-mode { grid-template-rows: 1fr; }
+        .site-header { min-width: 0; }
+        .bar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; width: min(calc(100% - 2.5rem), 64rem); min-height: 4.5rem; }
+        .brand { font-size: 1.1rem; font-weight: 680; letter-spacing: -.05em; }
+        .profile { position: relative; min-width: 0; }
+        .profile-trigger {
+            display: flex; align-items: center; gap: .6rem; min-width: 0; max-width: 100%; min-height: 44px;
+            padding: 0 .35rem 0 0; border: 0; border-radius: var(--radius); background: transparent;
+            color: var(--text); text-align: start; cursor: pointer;
+        }
+        .profile-trigger:disabled { cursor: default; }
+        .profile-initial {
+            display: grid; flex: none; place-items: center; inline-size: 2rem; block-size: 2rem;
+            border: 1px solid var(--control); border-radius: 50%; background: var(--surface);
+            font-size: .78rem; font-weight: 630;
+        }
+        .profile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; font-weight: 550; }
+        .profile-chevron {
+            flex: none; inline-size: .4rem; block-size: .4rem; margin-block-start: -.18rem;
+            border-inline-end: 1px solid var(--muted); border-block-end: 1px solid var(--muted); transform: rotate(45deg);
+        }
+        .profile-trigger:is(:hover, :focus-visible, [aria-expanded="true"]):not(:disabled) .profile-initial {
+            background: var(--hover); border-color: var(--muted);
+        }
+        .profile-menu {
+            position: absolute; z-index: 3; inset-block-start: calc(100% + .25rem); inset-inline-start: 0;
+            display: grid; min-width: 11rem; padding: .25rem; border: 1px solid var(--line);
+            border-radius: var(--radius); background: var(--surface); box-shadow: 0 8px 24px #0008;
+            animation: reveal var(--quick) var(--ease-out) both;
+        }
+        .profile-menu .button { justify-content: flex-start; text-align: start; }
+        .profile-menu .button:focus-visible { outline-offset: -2px; }
+        .header-controls, .account-actions { display: flex; align-items: center; gap: .5rem; }
+        .header-controls { flex-shrink: 0; }
 
-        main { padding-block: clamp(1.75rem, 7vw, 5rem); }
-        .screen { display: grid; gap: 1.35rem; width: min(100%, 46rem); margin-inline: auto; }
-        .screen.wide { width: min(100%, 54rem); }
-        .screen.account { width: min(100%, 30rem); }
-        .screen > .stack { gap: .7rem; }
+        main { padding-block: clamp(1.75rem, 7svh, 4.5rem) 2.6rem; }
+        .home-mode main { display: grid; place-items: center; padding-block: clamp(1.5rem, 6svh, 4rem) clamp(2.5rem, 16svh, 8rem); }
+        .selection-mode main { width: min(calc(100% - 2.5rem), 35rem); }
+        .study-mode main { padding-block-start: clamp(1rem, 4svh, 2.5rem); }
+        .screen { display: grid; gap: clamp(1.3rem, 3vw, 2rem); width: min(100%, 37rem); margin-inline: auto; }
+        .screen.wide { width: min(100%, 49rem); }
+        .screen.account { width: min(100%, 24rem); }
+        .screen.study { width: min(100%, 39rem); gap: clamp(.95rem, 2.6vw, 1.7rem); }
+        .account .lead, .result .lead { justify-items: center; text-align: center; }
+        .form-note { text-align: center; }
+        .account-details { display: grid; }
+        .account-details div { display: grid; gap: .15rem; padding-block: .75rem; border-block-start: 1px solid var(--line); }
+        .account-details dd { margin: 0; overflow-wrap: anywhere; }
+        .study .question-top + .progress { margin-block-start: -.55rem; }
+        .screen.home { gap: clamp(1.45rem, 3vw, 1.85rem); justify-items: center; text-align: center; }
         .stack { display: grid; gap: .9rem; min-width: 0; }
-        .lead { display: grid; gap: .6rem; min-width: 0; }
+        .lead { display: grid; gap: .65rem; min-width: 0; }
         h1, h2, h3 { font-weight: 640; line-height: 1.15; letter-spacing: -.04em; overflow-wrap: anywhere; }
-        h1 { font-size: clamp(1.8rem, 5.7vw, 2.9rem); }
+        h1 { font-size: clamp(2rem, 4.2vw, 2.75rem); text-wrap: balance; }
         h2 { font-size: 1.2rem; }
         h3 { font-size: 1.04rem; }
-        .home h1 { font-size: clamp(2.2rem, 6.5vw, 4.6rem); letter-spacing: -.066em; }
-        .home .lead p { font-size: 1.03rem; }
+        .home .lead { gap: .9rem; justify-items: center; }
+        .home h1 { font-size: clamp(2.375rem, 5.35vw, 4rem); letter-spacing: -.055em; line-height: 1.08; }
+        .home .lead p { font-size: clamp(.95rem, 2.25vw, 1.08rem); line-height: 1.6; }
+        .home .lead p span { display: inline-block; }
+        .home .lead p span:last-child { display: block; }
+        .screen.selection { gap: clamp(1.2rem, 3vw, 1.65rem); }
+        .selection .lead { padding-inline: .7rem; gap: .5rem; }
+        .selection h1 { text-wrap: pretty; }
+        .button.entry-start { gap: .55rem; min-width: 12rem; min-height: 46px; }
+        .entry-arrow { transition: transform var(--quick) var(--ease-out); }
+        .entry-start:is(:hover, :focus-visible) .entry-arrow { transform: translateX(2px); }
         .muted, .hint, .kicker { color: var(--muted); }
         .hint, .kicker { font-size: .88rem; }
         .kicker { display: flex; flex-wrap: wrap; gap: .35rem .6rem; }
         .error { color: var(--error); }
         .success { color: var(--success); }
 
-        .card {
-            min-width: 0; padding: clamp(.95rem, 4vw, 1.5rem);
-            border: 1px solid var(--line); border-radius: .75rem; background: var(--surface);
-        }
-        .empty { border-style: dashed; }
-        .choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
-        .home .choice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .section { min-width: 0; padding-block-start: 1.2rem; border-block-start: 1px solid var(--line); }
+        .choice-list { display: grid; }
         .choice {
-            display: grid; align-content: start; gap: .35rem; min-width: 0; min-height: 5rem; width: 100%;
-            padding: .9rem 1rem; border: 1px solid var(--input); border-radius: .65rem;
-            background: var(--surface); color: var(--text); text-align: start; cursor: pointer;
+            display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .75rem;
+            min-width: 0; min-height: 4.25rem; width: 100%; padding: .8rem .7rem;
+            border: 0; border-block-end: 1px solid var(--line); border-radius: 0;
+            background: transparent; color: var(--text); text-align: start; cursor: pointer;
         }
-        .choice:hover:not(:disabled) { background: var(--hover); border-color: var(--focus); }
-        .choice:disabled { border-style: dashed; color: var(--muted); cursor: not-allowed; }
+        .choice:first-child { border-block-start: 1px solid var(--line); }
+        .choice:hover:not(:disabled) { background: var(--surface); }
+        .choice:disabled { color: var(--muted); cursor: not-allowed; }
+        .choice-copy { display: grid; gap: .14rem; }
         .choice strong, .choice span { overflow-wrap: anywhere; }
-        .choice strong { line-height: 1.3; }
-        .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+        .choice strong { font-weight: 620; line-height: 1.3; }
+        .choice-arrow { justify-self: end; color: var(--muted); transition: transform var(--quick) var(--ease-out), color var(--quick) var(--ease-out); }
+        .choice:is(:hover, :focus-visible):not(:disabled) .choice-arrow { color: var(--text); transform: translateX(3px); }
+        .selection .choice-list { gap: .5rem; }
+        .selection .choice {
+            min-height: 4rem; padding-block: .64rem;
+            border: 1px solid var(--line); border-radius: var(--radius); background: #0a0a0a;
+        }
+        .selection .choice:hover:not(:disabled) { border-color: var(--control); background: var(--surface); }
+        .selection .choice:focus-visible { outline-offset: 2px; }
+        .selection .choice:active:not(:disabled) { background: #191919; }
+        .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .45rem .65rem; }
+        .actions .button:not(.ghost) { min-width: 10rem; }
         .button {
             display: inline-flex; justify-content: center; align-items: center; min-height: 44px; max-width: 100%;
-            padding: .55rem .9rem; border: 1px solid transparent; border-radius: .5rem;
+            padding: .55rem 1rem; border: 1px solid transparent; border-radius: var(--radius);
             color: var(--on-action); background: var(--action); cursor: pointer; text-align: center;
             line-height: 1.25; font-weight: 620; font-size: .9rem; text-decoration: none;
         }
-        .button:hover:not(:disabled) { background: #dcdce0; }
-        .button.secondary { border-color: var(--input); color: var(--text); background: var(--surface); }
+        .button, .choice, .option, .field :is(input, select, textarea) {
+            transition: background-color var(--quick) var(--ease-out), border-color var(--quick) var(--ease-out), color var(--quick) var(--ease-out), transform var(--quick) var(--ease-out);
+        }
+        .button:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(.98); }
+        .button:hover:not(:disabled):not([aria-disabled="true"]) { background: #ddd; }
+        .button.secondary { border-color: var(--control); color: var(--text); background: transparent; }
         .button.ghost { color: var(--text); background: transparent; }
         .button.secondary:hover:not(:disabled), .button.ghost:hover:not(:disabled) { background: var(--hover); }
-        .button:disabled { opacity: .55; cursor: not-allowed; }
-        .button.inline-link { padding-inline: .25rem; color: var(--muted); font-size: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: .22em; }
-        .back { justify-self: start; margin-inline-start: -.65rem; }
-        .countdown { justify-items: center; text-align: center; padding-block: clamp(1.25rem, 6vw, 3.5rem); }
-        .countdown .kicker { justify-content: center; }
+        .button:disabled, .button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+        .button.header-action {
+            position: relative; isolation: isolate;
+            padding-inline: .7rem; color: var(--text); background: transparent;
+            font-size: .8rem; font-weight: 550; white-space: nowrap;
+        }
+        .button.header-action.route-back { gap: .35rem; }
+        .header-action::before {
+            position: absolute; z-index: -1; inset: 5px 0; content: "";
+            border: 1px solid var(--control); border-radius: var(--radius);
+            transition: background-color var(--quick) var(--ease-out), border-color var(--quick) var(--ease-out);
+        }
+        .register-action::before { background: #282828; }
+        .button.header-action:hover:not(:disabled):not([aria-disabled="true"]) { background: transparent; }
+        .header-action:hover:not(:disabled)::before { background: var(--hover); border-color: var(--muted); }
+        .register-action:hover::before { background: #353535; }
+
+        .countdown { justify-items: center; gap: 1.4rem; text-align: center; padding-block: clamp(1.25rem, 5svh, 3rem); }
+        .countdown .lead { justify-items: center; }
+        .countdown-status { display: grid; justify-items: center; gap: .65rem; }
+        .countdown .button { min-width: 7.5rem; }
+        @property --countdown-progress {
+            syntax: '<percentage>';
+            inherits: false;
+            initial-value: 100%;
+        }
         .countdown-ring {
-            display: grid; place-items: center; aspect-ratio: 1; width: clamp(5.5rem, 23vw, 7.5rem);
-            padding: .2rem; border-radius: 50%;
-            background: conic-gradient(var(--action) var(--remaining, 100%), var(--line) 0);
+            display: grid; aspect-ratio: 1; width: clamp(3.75rem, 15vw, 4.5rem);
+            padding: .15rem; border-radius: 50%;
+            background: conic-gradient(var(--action) var(--countdown-progress, 100%), var(--line) 0);
+            animation: countdown-progress var(--countdown-duration) linear forwards;
         }
-        .countdown-digit {
-            display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
-            background: var(--bg); font-size: 2.2rem; font-variant-numeric: tabular-nums; font-weight: 620;
-        }
+        .countdown-ring::after { content: ""; border-radius: inherit; background: var(--bg); }
+        @keyframes countdown-progress { to { --countdown-progress: 0%; } }
 
         .field { display: grid; gap: .33rem; min-width: 0; }
         .field label { font-size: .9rem; font-weight: 610; }
         .field input, .field select, .field textarea {
             width: 100%; min-width: 0; min-height: 44px; padding: .52rem .65rem;
-            border: 1px solid var(--input); border-radius: .5rem; background: var(--bg); color: var(--text);
+            border: 1px solid var(--control); border-radius: var(--radius); background: var(--bg); color: var(--text);
         }
+        .field :is(input, select, textarea):hover { border-color: var(--muted); }
         .field textarea { resize: vertical; }
         .field [aria-invalid="true"] { border-color: var(--error); }
 
-        .progress { display: grid; gap: .45rem; }
-        .progress progress { appearance: none; width: 100%; height: .25rem; border: 0; border-radius: 999px; color: var(--action); background: var(--line); overflow: hidden; }
+        .progress { display: grid; gap: .5rem; }
+        .progress progress { appearance: none; width: 100%; height: .125rem; border: 0; border-radius: 999px; color: var(--action); background: var(--line); overflow: hidden; }
         .progress progress::-webkit-progress-bar { background: var(--line); }
         .progress progress::-webkit-progress-value { background: var(--action); }
         .progress progress::-moz-progress-bar { background: var(--action); }
-        .question-title { font-size: clamp(1.5rem, 4vw, 2.1rem); }
-        .question-top { display: flex; justify-content: space-between; align-items: center; gap: .7rem; }
-        .question-meta { min-width: 0; overflow-wrap: anywhere; }
-        .question-nav { display: flex; flex: none; gap: .5rem; }
-        .question-nav .arrow { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 1.2rem; }
+        .question-title { font-size: clamp(1.45rem, 4.6vw, 2.25rem); text-wrap: pretty; }
+        .question-top { display: flex; justify-content: space-between; align-items: center; gap: .7rem; min-height: 44px; }
+        .question-meta { min-width: 0; overflow-wrap: anywhere; font-size: .82rem; gap: .1rem; }
+        .question-meta span { color: var(--text); font-weight: 550; }
+        .question-nav { display: flex; flex: none; gap: .4rem; }
+        .question-nav .arrow { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 1.5rem; line-height: 1; }
         fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
-        .option-list { display: grid; gap: .6rem; }
+        .option-list { display: grid; gap: .55rem; }
         .option {
-            display: flex; align-items: start; gap: .65rem; min-width: 0; min-height: 46px;
-            padding: .65rem .78rem; border: 1px solid var(--input); border-radius: .5rem; cursor: pointer;
+            display: flex; align-items: start; gap: .75rem; min-width: 0; min-height: 48px;
+            padding: .68rem .8rem; border: 1px solid var(--control); border-radius: var(--radius); cursor: pointer;
         }
-        .option:hover, .option:has(input:checked) { background: var(--hover); }
-        .option:has(input:checked) { border-color: var(--action); }
+        .option:hover { background: var(--surface); }
+        .option:has(input:checked) { border-color: var(--muted); background: var(--hover); }
         .option:has(input:disabled) { cursor: default; }
         .option input, .check input { flex: none; width: 1rem; height: 1rem; margin: .24rem 0 0; accent-color: var(--action); }
         .option span { overflow-wrap: anywhere; }
         .check { display: flex; align-items: center; gap: .65rem; min-height: 44px; }
         .check input { margin: 0; }
-        .question-actions { display: flex; justify-content: flex-end; margin-block-start: .35rem; }
-        .question-actions .submit { min-width: 10rem; }
-        .answers { margin-inline-start: 1.25rem; padding: 0; }
-        .answers li + li { margin-block-start: .45rem; }
-        .question-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: .5rem; }
-        .result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
-        .result-grid > div { padding: .6rem .75rem; background: var(--bg); border-radius: .45rem; overflow-wrap: anywhere; }
-        .result-grid dt { color: var(--muted); font-size: .8rem; }
-        .result-grid dd { margin: 0; font-weight: 650; font-size: 1.35rem; }
+        .question-actions { margin-block-start: .55rem; }
+        .answers { display: grid; gap: .55rem; padding-inline-start: 1.15rem; }
+        .result { justify-items: center; text-align: center; }
+        .result .kicker { justify-content: center; }
+        .result-overview { width: min(100%, 24rem); }
+        .score { display: grid; justify-items: center; gap: .25rem; }
+        .score dt, .result-stats dt { color: var(--muted); font-size: .85rem; }
+        .score dd { grid-row: 1; margin: 0; font-size: clamp(3.25rem, 11vw, 5.6rem); font-weight: 620; line-height: 1; letter-spacing: -.075em; }
+        .score dd span { color: var(--muted); font-size: .48em; font-weight: 460; letter-spacing: -.04em; }
+        .result-stats { display: flex; justify-content: center; margin-block-start: 1.55rem; padding-block: .8rem; border-block: 1px solid var(--line); }
+        .result-stats > div { display: grid; justify-items: center; flex: 1; min-width: 0; gap: .15rem; padding-inline: .5rem; }
+        .result-stats > div + div { border-inline-start: 1px solid var(--line); }
+        .result-stats dd { grid-row: 1; margin: 0; font-size: 1.35rem; font-weight: 600; }
+        .score dd, .result-stats dd { font-variant-numeric: tabular-nums; }
+
+        .screen.reveal > :is(.lead, .entry-start, .choice-list, form, .result-overview, .explanation),
+        .screen.reveal .countdown > .lead,
+        .confirmation { animation: reveal var(--reveal) var(--ease-out) both; }
+        @keyframes reveal {
+            from { opacity: .55; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
         .validation-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7.5rem, .45fr); gap: .75rem; align-items: start; }
         .validation-row .notes-field { grid-column: 1 / -1; }
         .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-        @media (max-width: 640px) {
-            .home .choice-grid { grid-template-columns: 1fr; }
-            main { padding-block-start: 2rem; }
-        }
         @media (max-width: 460px) {
-            .wrap { width: calc(100% - 1.5rem); }
-            .choice-grid, .validation-row { grid-template-columns: 1fr; }
-            .choice { min-height: 4.55rem; }
-            .question-actions .submit { width: 100%; }
+            .bar { min-height: 4.25rem; }
+            .account-actions { gap: .35rem; }
+            .button.header-action { padding-inline: .55rem; }
+            .study-mode main { padding-block-start: 1rem; }
+            .screen.study { gap: .75rem; }
+            .question-actions { margin-block-start: .25rem; }
+            .validation-row { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .countdown-ring { background: var(--line); }
+            .button:active:not(:disabled):not([aria-disabled="true"]),
+            .choice:is(:hover, :focus-visible):not(:disabled) .choice-arrow,
+            .entry-start:is(:hover, :focus-visible) .entry-arrow { transform: none; }
         }
     </style>
 </head>
@@ -167,24 +270,33 @@
     <a class="button skip" id="skip-nav" href="#entrada">Pular para o conteúdo</a>
     <header class="site-header" id="site-header">
         <div class="wrap bar">
-            <button class="brand" id="brand" type="button">Questions</button>
-            <span class="session" id="access-state" hidden></span>
+            <span class="brand" id="brand">Questions</span>
+            <div class="profile" id="profile" hidden>
+                <button class="profile-trigger" id="profile-trigger" type="button" aria-controls="profile-menu" aria-expanded="false">
+                    <span class="profile-initial" id="profile-initial" aria-hidden="true"></span>
+                    <span class="profile-name" id="profile-name"></span>
+                    <span class="profile-chevron" id="profile-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="profile-menu" id="profile-menu" role="group" aria-label="Opções do perfil" hidden></div>
+            </div>
+            <div class="header-controls">
+                <button class="button header-action route-back" id="route-back" type="button" hidden><span aria-hidden="true">←</span> Voltar</button>
+                <nav class="account-actions" id="account-actions" aria-label="Acesso à conta" hidden>
+                    <button class="button header-action" id="sign-in" type="button">Fazer login</button>
+                    <button class="button header-action register-action" id="register" type="button">Criar conta</button>
+                </nav>
+            </div>
         </div>
     </header>
 
     <main class="wrap" id="entrada" tabindex="-1">
         <section class="screen home wide" id="screen" aria-labelledby="screen-title">
-            <h1 id="screen-title">Como você quer começar?</h1>
+            <h1 id="screen-title">Estude no seu ritmo.</h1>
+            <p class="muted"><span>Pratique as questões,</span> <span>entenda as respostas.</span> <span>Crie conhecimento.</span></p>
             <noscript><p class="muted">Ative o JavaScript para escolher e responder questões neste protótipo.</p></noscript>
         </section>
     </main>
 
-    <footer class="site-footer" id="site-footer">
-        <div class="wrap bar">
-            <span>Esteves Foundation · Demonstração local</span>
-            <button class="button ghost inline-link" id="open-validation" type="button">Validação</button>
-        </div>
-    </footer>
     <script>
         'use strict';
 
@@ -229,15 +341,22 @@
         }
 
         function choices(items) {
-            const list = el('div', undefined, 'choice-grid');
+            const list = el('div', undefined, 'choice-list');
 
-            for (const item of items) {
+            for (const [index, item] of items.entries()) {
                 const control = button('', item.action);
                 control.className = 'choice';
+                control.id = 'choice-' + index;
                 control.disabled = Boolean(item.disabled);
-                control.append(el('strong', item.title));
-                if (item.description) control.append(el('span', item.description, 'hint'));
-                if (item.status) control.append(el('span', item.status, 'hint'));
+                const copy = group('choice-copy', el('strong', item.title));
+                if (item.description) copy.append(el('span', item.description, 'hint'));
+                if (item.status) copy.append(el('span', item.status, 'hint'));
+                control.append(copy);
+                if (!control.disabled) {
+                    const arrow = el('span', '→', 'choice-arrow');
+                    arrow.setAttribute('aria-hidden', 'true');
+                    control.append(arrow);
+                }
                 list.append(control);
             }
 
@@ -284,7 +403,7 @@
         const studyGoals = [
             {
                 title: 'ENEM',
-                description: 'Simulados por área do conhecimento.',
+                description: 'Simulados por área',
                 options: [
                     { title: 'Matemática', queue: [questions[0], questions[2]], saved: true },
                     {
@@ -298,7 +417,7 @@
             },
             {
                 title: 'Concurso X',
-                description: 'Raciocínio lógico e língua portuguesa.',
+                description: 'Raciocínio lógico e português',
                 options: [
                     { title: 'Raciocínio lógico', queue: [questions[0]], saved: true },
                     {
@@ -312,7 +431,7 @@
             },
             {
                 title: 'Concurso Y',
-                description: 'Informática e resolução de problemas.',
+                description: 'Informática e problemas práticos',
                 options: [
                     {
                         title: 'Informática',
@@ -325,7 +444,7 @@
             },
             {
                 title: 'Entrevista',
-                description: 'Escolha uma profissão e um tema para praticar.',
+                description: 'Treino por profissão e tema',
                 requiresProfession: true,
                 options: [
                     {
@@ -370,9 +489,12 @@
             }
         ];
 
-        const accessLabels = { account: 'Conta de teste', offline: 'Modo offline' };
+        const demoAccount = { name: 'Estudante', email: 'estudante@example.test', timezone: 'America/Sao_Paulo' };
+        const countdownDuration = 1500;
+        const entryButtons = { guest: 'start-study', account: 'sign-in' };
         let routeStack = [{ view: 'welcome' }];
         let accessMode = null;
+        let account = { ...demoAccount };
         let hasOfflineContent = true;
         let failNextSubmit = false;
         let session;
@@ -383,54 +505,75 @@
         }
 
         function navigate(view, data = {}) {
-            routeStack.push({ ...activeRoute(), view, ...data });
+            const parent = activeRoute();
+            if (parent.view === view && Object.keys(data).length === 0) return;
+            const destination = { ...parent, view, ...data, returnFocus: null, scroll: 0 };
+            parent.returnFocus = document.activeElement?.id;
+            parent.scroll = window.scrollY;
+            routeStack.push(destination);
             render(true);
         }
 
         function back() {
             if (routeStack.length > 1) routeStack.pop();
-            if (activeRoute().view === 'welcome') accessMode = null;
+            const route = activeRoute();
+            if (route.view === 'welcome') accessMode = null;
+            render(route.returnFocus || true);
+            window.scrollTo(0, route.scroll || 0);
+        }
+
+        function chooseAccess(mode, returnFocus = entryButtons[mode]) {
+            if (validationOpen) {
+                validationOpen = false;
+                history.replaceState(null, '', '#entrada');
+            }
+            accessMode = mode;
+            session = undefined;
+            routeStack = [{ view: 'welcome', returnFocus }, { view: 'goals' }];
             render(true);
         }
 
-        function chooseAccess(mode) {
-            accessMode = mode;
-            session = undefined;
-            routeStack = [{ view: 'welcome' }, { view: 'goals' }];
-            render(true);
+        function completeSignIn(identity, returnFocus) {
+            const previous = account.email === identity.email ? account : demoAccount;
+            account = { ...previous, ...identity };
+
+            if (accessMode !== 'guest') {
+                chooseAccess('account', returnFocus);
+                return;
+            }
+
+            accessMode = 'account';
+            routeStack.splice(activeRoute().view === 'verify' ? -2 : -1);
+            render('profile-trigger');
+            window.scrollTo(0, activeRoute().scroll || 0);
         }
 
         function welcome() {
-            return [
-                lead('Como você quer começar?', 'Pratique questões no seu ritmo.'),
-                choices([
-                    {
-                        title: 'Criar conta',
-                        description: 'Configure seu acesso para guardar seus estudos.',
-                        action: () => navigate('auth', { register: true })
-                    },
-                    {
-                        title: 'Fazer login',
-                        description: 'Acesse com sua conta.',
-                        action: () => navigate('auth', { register: false })
-                    },
-                    {
-                        title: 'Uso offline',
-                        description: 'Pratique com o acervo salvo neste dispositivo.',
-                        action: () => chooseAccess('offline')
-                    }
-                ])
-            ];
+            const intro = lead('Estude no seu ritmo.');
+            const description = el('p', undefined, 'muted');
+            description.append(
+                el('span', 'Pratique as questões,'), ' ',
+                el('span', 'entenda as respostas.'), ' ',
+                el('span', 'Crie conhecimento.')
+            );
+            intro.append(description);
+
+            const start = button('Começar a estudar', () => chooseAccess('guest'), 'entry-start');
+            start.id = entryButtons.guest;
+            const arrow = el('span', '→', 'entry-arrow');
+            arrow.setAttribute('aria-hidden', 'true');
+            start.append(arrow);
+            return [intro, start];
         }
 
         function auth(register) {
-            const form = el('form', undefined, 'card stack');
+            const form = el('form', undefined, 'stack');
             form.autocomplete = 'off';
 
             const email = el('input');
             email.type = 'email';
             email.required = true;
-            email.value = 'estudante@example.test';
+            email.value = demoAccount.email;
 
             const password = el('input');
             password.type = 'password';
@@ -444,11 +587,11 @@
             error.id = 'password-error';
             error.hidden = true;
 
+            const nameInput = el('input');
             if (register) {
-                const name = el('input');
-                name.required = true;
-                name.value = 'Estudante';
-                form.append(field('auth-name', 'Nome', name));
+                nameInput.required = true;
+                nameInput.value = demoAccount.name;
+                form.append(field('auth-name', 'Nome', nameInput));
             }
             form.append(field('auth-email', 'E-mail', email), field('auth-password', 'Senha', password));
 
@@ -468,7 +611,7 @@
 
             const submit = el('button', register ? 'Criar conta' : 'Entrar', 'button');
             submit.type = 'submit';
-            form.append(submit, el('p', 'Demonstração com dados fictícios preenchidos.', 'hint'));
+            form.append(group('actions', submit), el('p', 'Demonstração com dados fictícios preenchidos.', 'hint form-note'));
             form.addEventListener('submit', event => {
                 event.preventDefault();
 
@@ -479,18 +622,95 @@
                     return;
                 }
 
-                if (register) navigate('verify');
-                else chooseAccess('account');
+                const address = email.value.trim().toLowerCase();
+                const name = register ? nameInput.value.trim() || demoAccount.name
+                    : address === account.email ? account.name : demoAccount.name;
+                const identity = { name, email: address };
+                if (register) navigate('verify', { identity });
+                else completeSignIn(identity, entryButtons.account);
             });
 
             return [lead(register ? 'Criar conta' : 'Fazer login'), form];
         }
 
-        function verify() {
+        function verify(identity) {
             return [
                 lead('Confirme seu e-mail', 'Use o link de confirmação para concluir o cadastro.'),
-                group('actions', button('Simular confirmação do e-mail', () => chooseAccess('account'), ''))
+                group('actions', button('Simular confirmação do e-mail', () => completeSignIn(identity, 'register'), ''))
             ];
+        }
+
+        function accountOverview() {
+            const details = el('dl', undefined, 'account-details');
+            details.append(
+                group('', el('dt', 'Nome', 'hint'), el('dd', account.name)),
+                group('', el('dt', 'E-mail', 'hint'), el('dd', account.email))
+            );
+            return [lead('Minha conta'), details];
+        }
+
+        function settings() {
+            const form = el('form', undefined, 'stack');
+            const timezone = el('select');
+            for (const [value, label] of [
+                ['America/Sao_Paulo', 'Horário de Brasília'],
+                ['America/Manaus', 'Horário de Manaus'],
+                ['America/Rio_Branco', 'Horário do Acre'],
+                ['UTC', 'UTC']
+            ]) {
+                const option = el('option', label);
+                option.value = value;
+                timezone.append(option);
+            }
+            timezone.value = account.timezone;
+
+            const status = el('p', '', 'hint form-note');
+            status.setAttribute('role', 'status');
+            const save = el('button', 'Salvar configurações', 'button');
+            save.type = 'submit';
+            timezone.addEventListener('change', () => { status.textContent = ''; });
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                account.timezone = timezone.value;
+                status.textContent = 'Configurações salvas.';
+            });
+            form.append(field('timezone', 'Fuso horário', timezone), group('actions', save), status);
+            return [lead('Configurações'), form];
+        }
+
+        function closeProfileMenu(restoreFocus = false) {
+            const menu = byId('profile-menu');
+            if (menu.hidden) return;
+            const trigger = byId('profile-trigger');
+            menu.hidden = true;
+            trigger.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) trigger.focus({ preventScroll: true });
+        }
+
+        function toggleProfileMenu() {
+            const menu = byId('profile-menu');
+            if (!menu.hidden) {
+                closeProfileMenu(true);
+                return;
+            }
+
+            const options = accessMode === 'account'
+                ? [
+                    ['Minha conta', () => navigate('account')],
+                    ['Configurações', () => navigate('settings')],
+                    ['Sair da conta', () => chooseAccess('guest')]
+                ]
+                : [
+                    ['Fazer login', () => navigate('auth', { register: false })],
+                    ['Criar conta', () => navigate('auth', { register: true })]
+                ];
+            menu.replaceChildren(...options.map(([label, action]) => button(label, () => {
+                closeProfileMenu(true);
+                action();
+            }, 'ghost')));
+            menu.hidden = false;
+            byId('profile-trigger').setAttribute('aria-expanded', 'true');
+            menu.firstElementChild.focus({ preventScroll: true });
         }
 
         function availableOffline(item) {
@@ -513,10 +733,10 @@
 
         function goals() {
             const offline = accessMode === 'offline';
-            const heading = lead('O que você quer estudar?', offline ? 'Escolha entre as atividades salvas no dispositivo.' : 'Escolha uma prova ou prepare-se para uma entrevista.');
+            const heading = lead('O que você quer estudar?', offline && hasOfflineContent ? 'Escolha entre as atividades salvas no dispositivo.' : '');
 
             if (offline && !hasOfflineContent) {
-                return [heading, group('card empty stack',
+                return [heading, group('section stack',
                     el('h2', 'Nenhum conteúdo salvo'),
                     el('p', 'Quando estiver online, salve uma atividade para estudar neste dispositivo.', 'muted'),
                     group('actions', button('Voltar à entrada', back))
@@ -541,47 +761,26 @@
         }
 
         function beginCountdown(activity) {
-            navigate('countdown', { activity, deadline: performance.now() + 3000 });
-            tickCountdown(activeRoute());
-        }
-
-        function countdownSeconds(route) {
-            return Math.max(1, Math.ceil((route.deadline - performance.now()) / 1000));
-        }
-
-        function updateCountdown(ring, seconds) {
-            ring.querySelector('.countdown-digit').textContent = String(seconds);
-            ring.style.setProperty('--remaining', seconds / 3 * 100 + '%');
-            ring.setAttribute('aria-label', 'Início em ' + seconds + (seconds === 1 ? ' segundo' : ' segundos'));
+            navigate('countdown', { activity, deadline: performance.now() + countdownDuration });
+            const route = activeRoute();
+            window.setTimeout(() => enterStudy(route), Math.max(0, Math.ceil(route.deadline - performance.now())));
         }
 
         function countdownScreen(route) {
             const context = (route.profession || route.goal).title;
-            const ring = group('countdown-ring', el('span', '', 'countdown-digit'));
-            ring.id = 'countdown-ring';
-            ring.setAttribute('role', 'timer');
-            ring.firstElementChild.setAttribute('aria-hidden', 'true');
-            updateCountdown(ring, countdownSeconds(route));
+            const remaining = Math.max(0, route.deadline - performance.now());
+            const ring = el('div', undefined, 'countdown-ring');
+            ring.setAttribute('aria-hidden', 'true');
+            ring.style.setProperty('--countdown-progress', remaining / countdownDuration * 100 + '%');
+            ring.style.setProperty('--countdown-duration', remaining + 'ms');
+            const status = el('p', 'Iniciando atividade…', 'hint');
+            status.setAttribute('role', 'status');
 
             return [group('stack countdown',
                 lead(route.activity.title, '', context),
-                ring,
-                button('Pular', () => enterStudy(route), 'ghost')
+                group('countdown-status', ring, status),
+                button('Pular', () => enterStudy(route))
             )];
-        }
-
-        function tickCountdown(route) {
-            if (activeRoute() !== route) return;
-            const remaining = route.deadline - performance.now();
-            if (remaining <= 0) {
-                enterStudy(route);
-                return;
-            }
-
-            const seconds = countdownSeconds(route);
-            const ring = byId('countdown-ring');
-            if (ring) updateCountdown(ring, seconds);
-            window.setTimeout(() => tickCountdown(route), Math.max(1, remaining - (seconds - 1) * 1000));
         }
 
         function enterStudy(route) {
@@ -598,34 +797,53 @@
             const route = activeRoute();
             const screen = byId('screen');
             const classes = {
-                welcome: 'wide home', auth: 'account', verify: 'account', goals: 'wide', validation: 'wide'
+                welcome: 'wide home', auth: 'account', verify: 'account', account: 'account',
+                settings: 'account', study: 'study', validation: 'wide'
             };
             const view = validationOpen ? 'validation' : route.view;
+            const choosing = ['goals', 'exams', 'profession', 'themes'].includes(view);
             const layouts = {
-                welcome, auth: () => auth(route.register), verify, goals,
+                welcome, auth: () => auth(route.register), verify: () => verify(route.identity),
+                account: accountOverview, settings, goals,
                 exams: () => selectActivity(route), profession: () => selectActivity(route),
                 themes: () => selectActivity(route), countdown: () => countdownScreen(route),
                 study: studyScreen, validation: validationScreen
             };
-            const state = byId('access-state');
-            state.textContent = accessLabels[accessMode] || '';
-            state.hidden = !accessMode;
-            screen.className = ('screen ' + (classes[view] || '')).trim();
+            const onHome = view === 'welcome';
+            const sending = view === 'study' && session.pending;
+            const hasProfileMenu = ['guest', 'account'].includes(accessMode) && !sending
+                && !['welcome', 'auth', 'verify', 'countdown', 'validation'].includes(view);
+            const name = accessMode === 'account' ? account.name : accessMode === 'offline' ? 'Modo offline' : 'Visitante';
+            closeProfileMenu();
+            byId('brand').hidden = !onHome;
+            byId('profile').hidden = onHome;
+            byId('profile-trigger').disabled = !hasProfileMenu;
+            byId('profile-chevron').hidden = !hasProfileMenu;
+            byId('profile-name').textContent = name;
+            byId('profile-name').title = name;
+            byId('profile-initial').textContent = Array.from(name.normalize())[0].toLocaleUpperCase('pt-BR');
+            byId('account-actions').hidden = !onHome;
+            const offlineEmpty = view === 'goals' && accessMode === 'offline' && !hasOfflineContent;
+            const routeBack = byId('route-back');
+            routeBack.hidden = onHome || offlineEmpty;
+            routeBack.disabled = sending;
+            const stage = view === 'study' ? view + '-' + session.stage + '-' + session.index : view;
+            screen.className = [
+                'screen', classes[view], choosing && 'selection', view === 'study' && session.stage === 'result' && 'result',
+                stage !== screen.dataset.stage && 'reveal'
+            ].filter(Boolean).join(' ');
+            screen.dataset.stage = stage;
 
-            const parts = layouts[view]();
-            const showBack = !['welcome', 'validation', 'study'].includes(view)
-                && !(view === 'goals' && accessMode === 'offline' && !hasOfflineContent);
-            if (showBack) parts.unshift(button('Voltar', back, 'ghost back'));
-            screen.replaceChildren(...parts);
+            screen.replaceChildren(...layouts[view]());
+            document.body.classList.toggle('home-mode', onHome);
+            document.body.classList.toggle('selection-mode', choosing);
+            document.body.classList.toggle('study-mode', view === 'study' || view === 'countdown');
 
-            const focusMode = view === 'study' && session.stage === 'question';
-            document.body.classList.toggle('focus-mode', focusMode);
-            byId('site-header').hidden = focusMode;
-            byId('site-footer').hidden = focusMode || view === 'countdown';
-            byId('skip-nav').hidden = focusMode;
-            byId('open-validation').hidden = validationOpen;
-
-            if (focus) byId('screen-title').focus();
+            if (focus) {
+                const target = typeof focus === 'string' ? byId(focus) : null;
+                (target || byId('screen-title')).focus({ preventScroll: true });
+                if (!target) window.scrollTo(0, 0);
+            }
         }
 
         function startSession(activity, title, practice) {
@@ -634,7 +852,7 @@
                 answers: activity.queue.map(() => null),
                 drafts: activity.queue.map(() => null),
                 submitted: new Set(),
-                pending: false, failed: false, intent: null, confirming: false
+                pending: false, failed: false, intent: null
             };
         }
 
@@ -652,21 +870,30 @@
             return 'Questão ' + (session.index + 1) + ' de ' + session.activity.queue.length;
         }
 
-        function progress(showPosition = true) {
+        function progress() {
             const total = session.activity.queue.length;
             const bar = el('progress');
             bar.value = session.index + 1;
             bar.max = total;
             bar.setAttribute('aria-label', 'Progresso das questões');
-            return showPosition ? group('progress', el('p', questionPosition(), 'hint'), bar) : group('progress', bar);
+            return group('progress', bar);
+        }
+
+        function questionContext() {
+            const context = el('p', undefined, 'stack hint question-meta');
+            context.append(el('span', session.title), document.createTextNode(questionPosition()));
+            return context;
         }
 
         function questionTop(blocked) {
-            const previous = button('←', () => showQuestion(session.index - 1), 'secondary arrow');
+            const context = questionContext();
+            if (session.activity.queue.length === 1) return group('question-top', context);
+
+            const previous = button('‹', () => showQuestion(session.index - 1), 'arrow');
             previous.setAttribute('aria-label', 'Questão anterior');
             previous.disabled = blocked || session.index === 0;
 
-            const next = button('→', () => showQuestion(session.index + 1), 'secondary arrow');
+            const next = button('›', () => showQuestion(session.index + 1), 'arrow');
             next.setAttribute('aria-label', 'Próxima questão');
             next.disabled = blocked || session.index === session.activity.queue.length - 1;
 
@@ -674,7 +901,7 @@
             navigation.setAttribute('aria-label', 'Navegação das questões');
             navigation.append(previous, next);
 
-            return group('question-top', el('p', session.title + ' / ' + questionPosition(), 'hint question-meta'), navigation);
+            return group('question-top', context, navigation);
         }
 
         function questionScreen() {
@@ -721,11 +948,10 @@
             });
 
             form.append(options);
-            if (session.pending) {
-                const status = el('p', 'Enviando resposta…', 'hint');
-                status.setAttribute('role', 'status');
-                form.append(status);
-            }
+            const status = el('p', '', 'sr-only');
+            status.id = 'answer-status';
+            status.setAttribute('role', 'status');
+            form.append(status);
 
             if (session.failed) {
                 const title = el('h2', 'Não foi possível enviar');
@@ -735,7 +961,7 @@
             }
 
             const primary = session.failed ? button('Reenviar resposta', () => sendAnswer(session.intent), 'submit') : submit;
-            form.append(group('question-actions', primary));
+            form.append(group('actions question-actions', primary));
             form.addEventListener('submit', event => {
                 event.preventDefault();
                 if (blocked) return;
@@ -749,14 +975,10 @@
 
             return [
                 questionTop(blocked),
-                progress(false),
+                progress(),
                 lead(question.prompt),
                 form
             ];
-        }
-
-        function studyNavigation() {
-            return group('actions', button('Voltar à seleção', back, 'ghost back'));
         }
 
         function sendAnswer(answer) {
@@ -768,7 +990,16 @@
             current.failed = false;
             const failing = failNextSubmit;
             failNextSubmit = false;
-            render();
+            const form = byId('answer-form');
+            const action = form.querySelector('.submit');
+            action.textContent = 'Enviando…';
+            action.setAttribute('aria-disabled', 'true');
+            form.querySelector('fieldset').disabled = true;
+            byId('route-back').disabled = true;
+            byId('profile-trigger').disabled = true;
+            byId('profile-chevron').hidden = true;
+            document.querySelectorAll('.question-nav .arrow').forEach(control => { control.disabled = true; });
+            byId('answer-status').textContent = 'Enviando resposta.';
 
             window.setTimeout(() => {
                 if (session !== current) return;
@@ -800,7 +1031,6 @@
         function showQuestion(index, focus = true) {
             session.index = index;
             session.stage = 'question';
-            session.confirming = false;
             if (focus) render(true);
         }
 
@@ -808,7 +1038,6 @@
             const next = session.index + 1;
             if (next === session.activity.queue.length) {
                 session.stage = session.practice ? 'result' : 'exam-review';
-                session.confirming = false;
                 if (focus) render(true);
             } else {
                 showQuestion(next, focus);
@@ -826,7 +1055,7 @@
             const answer = session.answers[index];
             const verdict = grade(question, answer);
             const last = index === session.activity.queue.length - 1;
-            const explanation = group('card stack', el('h2', question.prompt));
+            const explanation = group('section stack explanation', el('h2', question.prompt));
             if (answer !== null) explanation.append(el('p', 'Sua resposta · ' + question.options[answer], 'muted'));
             explanation.append(el('p', 'Gabarito · ' + question.options[question.correct], 'success'), el('p', question.explanation));
 
@@ -855,56 +1084,70 @@
                 }, 'ghost'));
             }
 
-            return [studyNavigation(), progress(), lead(verdict, '', session.title), explanation, actions];
+            return [
+                group('question-top', questionContext()),
+                progress(), lead(verdict), explanation, actions
+            ];
         }
 
         function examReview() {
             const blanks = session.answers.filter(answer => answer === null).length;
             const total = session.activity.queue.length;
-            const reviewList = el('div', undefined, 'question-links');
-            reviewList.append(...session.answers.map((answer, index) =>
-                button('Questão ' + (index + 1) + ' · ' + (answer === null ? 'Em branco' : 'Respondida'), () => showQuestion(index))
-            ));
+            const reviewList = choices(session.answers.map((answer, index) => ({
+                title: 'Questão ' + (index + 1),
+                description: answer === null ? 'Em branco' : 'Respondida',
+                action: () => showQuestion(index)
+            })));
+            reviewList.setAttribute('role', 'group');
+            reviewList.setAttribute('aria-label', 'Respostas do simulado');
 
-            const cards = [studyNavigation(),
+            const heading = el('h2', 'Há questões em branco');
+            heading.id = 'finish-confirm';
+            heading.tabIndex = -1;
+            const confirmation = group('section stack confirmation',
+                heading, el('p', 'As questões em branco entram no total do simulado.', 'muted'),
+                group('actions',
+                    button('Finalizar mesmo assim', finishExam, ''),
+                    button('Revisar respostas', closeConfirmation, 'ghost')
+                )
+            );
+            confirmation.id = 'finish-options';
+            confirmation.hidden = true;
+
+            const finalize = button('Finalizar simulado', () => {
+                if (blanks === 0) {
+                    finishExam();
+                    return;
+                }
+                controls.hidden = true;
+                confirmation.hidden = false;
+                heading.focus();
+            }, '');
+            const controls = group('actions', finalize);
+            if (blanks > 0) finalize.setAttribute('aria-controls', confirmation.id);
+
+            function closeConfirmation() {
+                confirmation.hidden = true;
+                controls.hidden = false;
+                finalize.focus();
+            }
+
+            confirmation.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    closeConfirmation();
+                }
+            });
+
+            return [
                 lead('Revisar simulado', (total - blanks) + ' de ' + total + ' respondidas.', session.title),
-                group('card stack', el('h2', 'Suas respostas'), reviewList)];
-
-            if (session.confirming) {
-                cards.push(group('card stack',
-                    el('h2', 'Há questões em branco'),
-                    el('p', 'As questões em branco entram no total do simulado.', 'muted'),
-                    group('actions',
-                        button('Finalizar mesmo assim', finishExam, ''),
-                        button('Revisar respostas', () => {
-                            session.confirming = false;
-                            render(true);
-                        }, 'ghost')
-                    )
-                ));
-            } else {
-                cards.push(group('actions', button('Finalizar simulado', () => {
-                    if (blanks === 0) {
-                        finishExam();
-                    } else {
-                        session.confirming = true;
-                        render();
-                        byId('finish-confirm').focus();
-                    }
-                }, '')));
-            }
-
-            if (session.confirming) {
-                const confirmation = cards.at(-1).querySelector('h2');
-                confirmation.id = 'finish-confirm';
-                confirmation.tabIndex = -1;
-            }
-            return cards;
+                reviewList,
+                group('stack', controls, confirmation)
+            ];
         }
 
         function finishExam() {
             session.stage = 'result';
-            session.confirming = false;
             render(true);
         }
 
@@ -913,10 +1156,14 @@
             const correct = session.activity.queue.filter((question, index) => session.answers[index] === question.correct).length;
             const answered = session.answers.filter(answer => answer !== null).length;
             const summary = session.practice
-                ? [['Corretas', correct], ['Respondidas', answered], ['Em branco', total - answered]]
-                : [['Corretas', correct], ['Incorretas', answered - correct], ['Em branco', total - answered]];
-            const counts = el('dl', undefined, 'result-grid');
+                ? [['Respondidas', answered], ['Em branco', total - answered]]
+                : [['Incorretas', answered - correct], ['Em branco', total - answered]];
+            const counts = el('dl', undefined, 'result-stats');
             counts.append(...summary.map(([label, value]) => group('', el('dt', label), el('dd', String(value)))));
+            const score = el('dl', undefined, 'score');
+            const value = el('dd', String(correct));
+            value.append(el('span', ' / ' + total));
+            score.append(el('dt', 'Acertos'), value);
 
             const actions = group('actions',
                 button('Escolher outra atividade', goToGoals, session.practice ? '' : 'secondary'));
@@ -929,8 +1176,8 @@
             }
 
             return [
-                lead(session.practice ? 'Treino concluído' : 'Resultado do simulado', correct + (correct === 1 ? ' acerto em ' : ' acertos em ') + questionCount(total) + '.', session.title),
-                group('card stack', counts),
+                lead(session.practice ? 'Treino concluído' : 'Resultado do simulado', '', session.title),
+                group('result-overview', score, counts),
                 actions
             ];
         }
@@ -938,12 +1185,13 @@
         function goToGoals() {
             validationOpen = false;
             if (location.hash === '#validacao') history.replaceState(null, '', '#entrada');
-            routeStack = accessMode ? [{ view: 'welcome' }, { view: 'goals' }] : [{ view: 'welcome' }];
+            const entry = routeStack[0];
+            routeStack = accessMode ? [entry, { view: 'goals' }] : [entry];
             render(true);
         }
 
         const checks = [
-            ['entry', 'Entrada e seleção de estudo', 'A última escolha inicia o exercício após a contagem, com a opção de pular.'],
+            ['entry', 'Entrada e seleção de estudo', 'A última escolha inicia a atividade após uma transição de 1,5 segundo, com a opção de pular.'],
             ['offline', 'Uso offline e acervo salvo', 'Confira as atividades salvas e o estado vazio do dispositivo.'],
             ['design', 'Tema e legibilidade', 'Confira títulos, contraste e ações principais.'],
             ['keyboard', 'Teclado e foco', 'Use Tab, Enter e as setas das alternativas.'],
@@ -1063,7 +1311,7 @@
                 const notesField = field('notes-' + id, 'Observações de ' + title, notes);
                 notesField.classList.add('notes-field');
 
-                checklist.append(group('card validation-row',
+                checklist.append(group('section validation-row',
                     group('stack', el('h3', title), el('p', description, 'hint')),
                     field('status-' + id, 'Estado de ' + title, state), notesField
                 ));
@@ -1081,23 +1329,47 @@
             });
 
             return [
-                group('actions', button('Voltar ao Questions', () => toggleValidation(false), 'ghost back')),
                 lead('Validação', 'Registre observações e exporte o checklist em Markdown.'),
-                group('card stack', el('h2', 'Cenários de teste'), field('offline-setting', 'Cenário offline', offline), failLabel),
+                group('section stack', el('h2', 'Cenários de teste'), field('offline-setting', 'Cenário offline', offline),
+                    group('actions', button('Testar cenário offline', () => chooseAccess('offline', entryButtons.guest))),
+                    failLabel),
                 checklist,
                 group('actions', button('Exportar validação (.md)', () => exportReview(status), ''), status),
-                group('card stack', el('h2', 'Ambientes locais'), group('actions', ...environments))
+                group('section stack', el('h2', 'Ambientes locais'), group('actions', ...environments))
             ];
         }
 
-        function toggleValidation(show) {
-            validationOpen = show;
-            history.replaceState(null, '', show ? '#validacao' : '#entrada');
+        function closeValidation() {
+            validationOpen = false;
+            history.replaceState(null, '', '#entrada');
             render(true);
         }
 
-        byId('brand').addEventListener('click', goToGoals);
-        byId('open-validation').addEventListener('click', () => toggleValidation(true));
+        byId('route-back').addEventListener('click', () => {
+            if (validationOpen) closeValidation();
+            else back();
+        });
+        byId('profile-trigger').addEventListener('click', toggleProfileMenu);
+        byId('profile').addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !byId('profile-menu').hidden) {
+                event.preventDefault();
+                closeProfileMenu(true);
+            }
+        });
+        byId('profile').addEventListener('focusout', event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) closeProfileMenu();
+        });
+        document.addEventListener('pointerdown', event => {
+            if (!byId('profile').contains(event.target)) closeProfileMenu();
+        });
+        byId('sign-in').addEventListener('click', () => navigate('auth', { register: false }));
+        byId('register').addEventListener('click', () => navigate('auth', { register: true }));
+        window.addEventListener('hashchange', () => {
+            const showValidation = location.hash === '#validacao';
+            if (showValidation === validationOpen) return;
+            validationOpen = showValidation;
+            render(true);
+        });
         render();
     </script>
 </body>

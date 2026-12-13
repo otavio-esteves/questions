@@ -53,3 +53,37 @@ CSP-safe mode compatível com Livewire/Alpine é testado no M0; Report-Only não
 Guest tem identidade aleatória no servidor e TTL, não IP como identidade. Jobs são idempotentes, com retry limitado, monitoração e disparo após commit; retirada bloqueia leitura sincronicamente antes de qualquer limpeza assíncrona. Um procedimento de incidente tem responsável real, evidências mínimas e verificação dos prazos vigentes, não promessas genéricas de conformidade.
 
 A orientação oficial adicional consultada é a notícia da ANPD de **28/10/2026**, que explica o guia de fornecedores e a avaliação conjunta dos critérios de acesso provável. Não se afirmou ter analisado integralmente o PDF do guia. A necessidade de avaliação proporcional está registrada em 12/16, sem presumir igual obrigação para um app educacional e uma grande rede social.
+
+## Procedimento de operação e restauração
+
+Use PostgreSQL separado para cada ambiente, a imagem PHP com GD e o build do Vite. No ambiente atendido por HTTPS, configure URL, cookie seguro, envio de e-mail, `APP_DEBUG=false` e fila `database`. Mantenha a chave da aplicação em armazenamento protegido. O editorial fora do laboratório fica fechado por padrão. Habilite `QUESTIONS_EDITORIAL_ENABLED` somente após associar contas verificadas a identidades editoriais reais e confirmar MFA. O endpoint `/up` permite checar o processo web. Monitore separadamente a conectividade do banco e a fila.
+
+No artefato de destino, execute `php artisan optimize` depois de configurar o ambiente. Renove os caches no próximo deploy após trocar configuração, rotas ou views. O ambiente de teste do Pest roda com configuração sem cache. [Guia de deploy do Laravel](https://laravel.com/docs/13.x/deployment#optimization)
+
+```sh
+php artisan migrate:status
+php artisan schedule:list
+php artisan queue:work database --tries=3 --timeout=90
+```
+
+Execute o worker sob supervisão. Agende `php artisan schedule:run` a cada minuto em uma instância. Observe `queue:failed`, o atraso da fila, a expiração de simulados e os pedidos de exclusão. Use uma conta de teste para conferir o recebimento do e-mail de verificação e da redefinição de senha no ambiente de destino.
+
+A mídia já recodificada fica no PostgreSQL privado. O dump preserva as imagens, vínculos e direitos junto ao conteúdo. O caminho `QUESTIONS_PRIVACY_PATH` guarda exportações temporárias e os registros mínimos de eliminações e retiradas. Mantenha esse caminho fora da área pública, em volume persistente, e preserve os registros mais recentes em armazenamento separado do dump. O PostgreSQL registra a decisão e a entrada de recuperação na mesma transação. O disco recebe o registro confirmado após o commit. O scheduler tenta novamente a cada minuto se a cópia imediata falhar. Monitore o atraso dessa cópia, pois uma perda do banco antes da sincronização também perde os registros ainda pendentes. A cópia externa deve incluir os registros, com acesso restrito e criptografia, enquanto os arquivos de exportação temporários ficam fora do conjunto de recuperação.
+
+Antes de copiar os registros para o armazenamento externo, execute `php artisan questions:sync-recovery-ledger --drain` no banco de origem. Após a migração inicial, esse comando recria os registros antigos comprovados pelo PostgreSQL como arquivos da versão 2. Caso reste algum arquivo legado sem confirmação, separe-o para conferência com a auditoria original antes de abrir tráfego. Os comandos de restauração rejeitam arquivos legados. Registre início, fim, contagens e falhas de cada ensaio.
+
+Com o ambiente de recuperação isolado e o tráfego fechado, restaure o arquivo com `pg_restore --exit-on-error` para um banco novo e aponte os processos para ele. Confira o destino antes de executar os comandos de recuperação.
+
+```sh
+php artisan migrate --force
+php artisan questions:reapply-erasures --force
+php artisan questions:reapply-withdrawals --force
+php artisan questions:revoke-restored-access --force
+php artisan questions:resume-privacy
+php artisan questions:expire-exams
+php artisan queue:restart
+```
+
+Compare contagens e hashes de uma amostra de mídias. Confirme que as contas eliminadas e o conteúdo retirado continuam inacessíveis, que as exportações antigas estão revogadas ou expiradas e que as sessões antigas foram invalidadas quando aplicável. Faça um percurso de login, treino, simulado e envio de e-mail antes de reabrir.
+
+Antes de trocar uma versão, guarde o artefato da aplicação anterior e confirme o backup. Para reverter código, retorne ao artefato compatível e reinicie os workers. Para uma migração incompatível, mantenha a manutenção, recupere em banco isolado e reaplique os registros privados antes de trocar a conexão. O ensaio local registra o tempo de dump e restore. RPO e RTO da infraestrutura dependem do destino, da cópia externa e do exercício de recuperação completos.

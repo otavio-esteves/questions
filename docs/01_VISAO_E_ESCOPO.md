@@ -2,7 +2,7 @@
 
 ## Propósito
 
-Questions permite aprender respondendo questões, entendendo alternativas e revisitando lacunas. Êxito não equivale a tempo de tela: a pessoa deve compreender e transferir conhecimento. Conteúdo e funções educacionais centrais gratuitos; software MIT (incluir LICENSE com titular confirmado); material original preferencialmente CC BY 4.0 se titular autorizar. Não se presume licença para conteúdo de terceiros.
+Questions permite aprender respondendo questões, entendendo alternativas e revisitando lacunas. Êxito não equivale a tempo de tela: a pessoa deve compreender e transferir conhecimento. Conteúdo e funções educacionais centrais são gratuitos. O código usa a licença MIT. A proposta para material original é CC BY 4.0 mediante autorização do titular de cada item. Os direitos de terceiros precisam ser verificados. [Licença do código](../LICENSE)
 
 ## Públicos e casos de uso
 

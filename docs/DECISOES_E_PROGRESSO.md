@@ -18,8 +18,12 @@
 | Marco | Estado | Evidência |
 |---|---|---|
 | M0 | Implementado e validado localmente | Q-001 e Q-002, com evidências abaixo |
-| M1 | Em andamento | Q-003 validada no laboratório, com Q-004 a seguir |
-| M2–M7 | Não iniciado | backlog em 14 |
+| M1 | Implementado no laboratório | Catálogo, importação, revisão, publicação, denúncia, mídia privada e retirada |
+| M2 | Implementado no laboratório | Treino visitante e conta, histórico, favoritos e caderno de erros |
+| M3 | Implementado no laboratório | Simulado com prazo opcional, retomada, fechamento e notas original e corrigida |
+| M4 | Implementado no laboratório | Agenda simple-v1, reconstrução e indicadores |
+| M5 | Desenvolvimento local e ensaio operacional | Exportação, exclusão, MFA, restauração e carga. Abertura do beta condicionada ao checklist 16 |
+| M6–M7 | Não iniciado | Backlog em 14 |
 
 ## Modelo de entrada (preencher pelo Codex)
 
@@ -89,6 +93,62 @@ Laboratório local em 12/12/2026. FR13 e a base de FR14/FR17, com NFR01/02/08.
 - NOT RUN na CI remota e em auditoria de acessibilidade com leitor de tela. Atribuição de papéis a pessoas reais e MFA administrativo seguem como condições antes de expor o editorial. A operação atual é de laboratório.
 - Próxima tarefa exata, Q-004. Implementar importação 1.1 em rascunho com dry-run, lote atômico, hashes e vetores do pacote.
 
+## Q-004 — Importação 1.1
+
+Em 13/12/2026, o comando `questions:import` passou a exigir ator administrativo verificado. Ele valida o JSON local e seu perfil canônico, checa schema, formatos, alternativas e taxonomia e planeja o lote antes de gravar. O registro de importação guarda hash e versão esperada do rascunho. Um reenvio idêntico preserva as linhas, e uma edição local ou um UUID em conflito impede a gravação do lote. As questões criadas ficam em rascunho com o parecer independente obrigatório.
+
+- Opis JSON Schema 2.6.3 valida o Draft 2020-12 com os três schemas locais, sem resolver referências pela rede. Versões resolvidas no Composer. [Documentação do Opis](https://opis.io/json-schema/2.x/)
+- PASS em `php artisan test --filter='CanonicalQuestionJsonTest|QuestionImportTest'` no PostgreSQL de teste (14 testes, 104 asserções), migração e dry-run do lote de exemplos, `composer audit` e análise estática da fatia. Foram exercitados os vetores de contrato e canonicalização, formatos, rollback e conflito após edição.
+- Na primeira entrega, a importação recusava mídia. O complemento FR17 abaixo passou a aceitar imagens registradas pelo ator da importação. Acessos externos a referências, licença e validade pedagógica continuam sob revisão editorial.
+
+## Q-005 — Catálogo e denúncias
+
+Em 13/12/2026, a entrada aprovada passou a levar ao catálogo Laravel com filtros na URL e paginação de 20 itens. A consulta devolve apenas revisões correntes publicadas, válidas e legíveis. As denúncias registram a revisão exibida, aplicam limite de cinco por hora e têm fila privada com resolução. Foi criado um seeder de 60 questões fictícias, exclusivo do PostgreSQL de teste, com aprovação simulada pelos atores do laboratório.
+
+- PASS em `php artisan test --filter='CatalogTest|CanonicalQuestionJsonTest|QuestionImportTest|EditorialTest|FoundationTest'` (25 testes, 218 asserções) e `npm run build`. Os testes conferem filtros combinados, paginação, ausência de explicações e evidência privada, restrição de conteúdo, limite e autorização da fila.
+- Próxima fatia, Q-006, nova revisão, anulação, retirada e auditoria.
+
+## Q-006 a Q-008 — Revisões e estudo
+
+Em 13/12/2026, o editorial ganhou cópia de revisão publicada com UUIDs novos de opções, substituição progressiva do ponteiro e eventos imutáveis. A classificação editorial conserva a geração pedagógica quando a avaliação se mantém. A anulação marca a revisão e a retirada bloqueia o conteúdo de toda a questão. A aprovação continua vinculada ao hash.
+
+O treino fixa questões e revisões, separa visitante e conta verificada, valida cada submissão sob locks e guarda a intenção idempotente. A seleção usa o comportamento adiado de `wire:model`, e a projeção de feedback só é criada depois da resposta. O histórico e os favoritos mantêm somente o marcador genérico ao retirar conteúdo. O caderno deriva erros da geração corrente, conserva a resolução manual e reabre a situação se houver novo erro. [Binding no Livewire](https://livewire.laravel.com/docs/4.x/wire-model)
+
+- PASS em `php artisan test --filter='RevisionLifecycleTest|CatalogTest|QuestionImportTest'` (12 testes, 157 asserções) e `php artisan test --filter='PersonalStudyRecordsTest|PracticeTest'` (7 testes, 83 asserções). PASS em Chromium com Playwright a 320 e 1280 px para catálogo, paginação, denúncia, seleção local, uma chamada Livewire ao confirmar e liberação de feedback. PASS em `composer types` e `npm run build`.
+- A mídia contextual foi implementada no complemento FR17 abaixo. A revisão com leitor de tela segue pendente. As publicações no laboratório usam conteúdo sintético.
+
+## Q-009 a Q-011 — Simulados
+
+O simulado fixa de 1 a 50 revisões distintas, aceita tempo opcional e retoma a seleção e a marcação. O salvamento compara a versão do item e conserva a chave nos reenvios. Fechamento manual, expiração pelo servidor e acesso à sessão usam o mesmo cálculo. A nota original fica persistida, e o resultado corrigido reavalia a validade atual dos itens.
+
+- PASS em `php artisan test --filter=ExamTest` (4 testes, 47 asserções), análise estática e build. Foram exercitados acesso do dono, estado sem gabarito, conflito de versão, expiração com retorno após commit, fechamento repetido e resultado corrigido.
+- PASS com duas conexões reais. O PostgreSQL registrou o bloqueio da resposta antes do prazo. Depois de soltar o lock, o servidor gravou uma tentativa em branco e um único resultado e respondeu que o prazo havia expirado.
+
+## Q-012 e Q-013 — Revisões e indicadores
+
+A agenda usa a sequência `simple-v1` de 1, 3, 7, 14, 30 e 60 dias, com geração pedagógica fixa para cada tentativa. Ela grava eventos em ordem de aceitação do servidor e reconstrói os cartões quando a validade ou disponibilidade muda. A suspensão e a reativação ficam registradas. O painel usa a disciplina histórica e escolhe a primeira tentativa global antes de aplicar o filtro de período. A agenda avisa se ainda há cartões para recalcular.
+
+- PASS em PostgreSQL para avanço, erro, acerto antecipado, suspensão, reconstrução e denominadores. No ensaio com três conexões, duas submissões aguardaram o lock do dono. Foram gravados dois eventos em ordem e um cartão no estágio zero, com o reenvio preservando o resultado.
+
+## Complemento FR17 — Markdown, fórmulas e imagens
+
+O CommonMark trata HTML como conteúdo restrito e resolve referências `asset:UUID` locais. KaTeX 0.19.1 gera MathML, com limites de expansão e tamanho e sem permissões para carregar recursos. Imagens PNG, JPEG e WebP passam pelo GD e são regravadas como PNG, até 5 MiB e 8 milhões de pixels. Os bytes ficam no PostgreSQL privado para acompanhar o conteúdo no backup. A importação exige autorização do ator para cada UUID. O hash cobre os vínculos e os bytes cadastrados são imutáveis. A prévia exibe o direito de cada imagem. O servidor reautoriza o dono, o item e a fase em cada resposta de mídia. [Opções do KaTeX](https://katex.org/docs/options.html) · [GD no PHP](https://www.php.net/manual/en/book.image.php)
+
+- PASS em `EditorialMediaTest` para presença de alt, rejeição de SVG e licença pendente, autorização de prompt e feedback, isolamento por dono, retirada global de imagem e retirada da questão.
+
+## Q-014 a Q-016 — Privacidade, MFA e operação
+
+Exportações JSON exigem senha recente e acesso do dono e expiram após 24 horas. O pedido de exclusão revoga sessões e exportações, bloqueia novas operações e dispara a eliminação idempotente. Registros mínimos de eliminações e retiradas ficam no disco privado separado do dump. O scheduler expira simulados, retoma exclusões e limpa visitantes e exportações expirados. A restauração permite reaplicar registros e revogar acessos antigos. O Fortify fornece autenticação em duas etapas e códigos de recuperação. O editorial fora do laboratório exige habilitação e a confirmação do segundo fator na sessão atual. [Fortify do Laravel](https://laravel.com/php/docs/13.x/fortify)
+
+- PASS em `AccountPrivacyTest` e `TwoFactorSecurityTest`, além dos ensaios de rotina. PASS na fila database, no scheduler, no envio de verificação ao mailer de log e no restore de PostgreSQL com hash SHA-256 do PNG conferido. Dump de 136.384 bytes em 2,69 s e restore em 2,35 s no banco descartável. Após o restore foram reaplicadas uma exclusão, a retirada de uma questão e a retirada de uma imagem. As sessões e exportações antigas foram revogadas. [Procedimento de operação](09_SEGURANCA_PRIVACIDADE_OPERACAO.md#procedimento-de-operação-e-restauração)
+- O fluxo Laravel ganhou os botões de área, ação para praticar qualquer questão do catálogo, menu de perfil com Escape, abertura de 1,5 s com Pular e setas circulares no treino e no simulado. O resultado de treino usa uma linha com contagens.
+- PASS em Playwright 1.58.2, Chromium e Firefox, a 320 e 1280 px com o Laravel. O percurso verifica menu por teclado, movimento reduzido, rascunho preservado nas setas, envio adiado, feedback com MathML, cronômetro visual, resultado e correção do simulado, histórico, revisões, indicadores e exportação. O workflow passa a executar o percurso nos dois navegadores com a fixture. A execução no GitHub Actions segue pendente.
+- PASS em `composer test` no PHP 8.5.13 (66 testes, 608 asserções), `composer types`, `composer lint`, `composer check-platform-reqs` e `npm run build`. No PHP 8.4.28, PASS na suíte antes do ajuste de MFA (66 testes, 604 asserções) e no novo percurso de MFA depois do ajuste (2 testes, 26 asserções). PASS na validação YAML do workflow. As auditorias Composer e npm retornaram zero avisos.
+- Ensaio de carga com PostgreSQL 18.6 no mesmo host Intel i7-4510U, quatro CPUs lógicas e 15,5 GiB de RAM, compartilhado com o Docker de desenvolvimento. Foram usados 10 mil itens e uma base inicial de 100.001 tentativas. Dois ensaios de 300 s com 20 usuários e apenas 250 ms de pausa por percurso inteiro excederam os orçamentos de tempo. A primeira execução teve 400 submissões, p95 de 4,31 s no catálogo e 3,97 s na submissão, com um HTTP 500 durante um rebuild dos assets. O segundo usou OPcache e assets estáveis durante a janela, teve 350 submissões e zero erros, com p95 de 5,17 s no catálogo e 4,09 s na submissão. O plano do catálogo foi revisado depois da segunda rodada, usando a FK do ponteiro atual e índices parciais nos filtros. A contagem analisada trocou cerca de 32.900 páginas em cache por cerca de 21.000 páginas e passou a usar os dois índices previstos.
+- A terceira execução manteve 20 usuários por 300 s, com pausas de 3,4 a 5,6 s entre ações, PHP 8.5.13, OPcache e os novos índices. Foram aceitas 180 submissões, com 180 tentativas persistidas e zero erros HTTP. O p50/p95 foi de 187 ms/1.243 ms no catálogo, 136 ms/392 ms ao abrir a questão, 199 ms/639 ms ao enviar resposta, 347 ms/1.657 ms no histórico e 418 ms/2.946 ms nos indicadores. A meta local de submissão foi atingida nesse ritmo. A meta geral de leitura segue pendente no cenário de referência da especificação.
+- O histórico passou a contar as tentativas antes das junções de apresentação. O ranking e os denominadores do painel passaram a usar a mesma consulta, preservando a primeira tentativa global. Em uma nova amostra de 60 s com 20 usuários, foram aceitas 40 submissões e houve zero erros HTTP. O p95 ficou em 1,04 s no catálogo, 0,99 s no envio, 0,99 s no histórico e 1,52 s nos indicadores. PASS nas regressões do histórico e da revisão e na suíte completa após os ajustes. A aprovação de desempenho continua condicionada ao cenário de referência.
+- Continuam pendentes os controles de infraestrutura do ambiente final, a auditoria manual com leitor de tela, os responsáveis e termos de privacidade, os direitos e a revisão do acervo de piloto e a autorização de abertura. [Checklist de abertura](16_CHECKLIST_DE_LANCAMENTO.md)
+
 ## Guia de interface e validação
 
 Em 12/12/2026, foi criado [`docs/references/guia-interface.html`](references/guia-interface.html), uma referência autônoma em HTML, CSS e JavaScript. O guia reúne a paleta atual, exemplos de componentes, roteiros para a aplicação e o laboratório, protótipos de catálogo, treino e simulado com dados fictícios e um checklist com exportação em Markdown. As avaliações ficam no navegador que as registrou.
@@ -118,3 +178,137 @@ A última escolha de simulado ou tema inicia a contagem circular de 3 a 1, com a
 As setas preservam a escolha em rascunho sem enviar. **Enviar resposta** aceita a questão em branco. Uma alternativa pode ser desmarcada ativando-a de novo com clique ou Espaço. O simulado libera a correção depois de finalizar.
 
 - PASS em Chromium com Playwright 1.58.2 para a sequência 3–2–1, início automático, pular e voltar, setas, rascunhos, desmarcação, envio em branco, reenvio e correção. PASS em Chromium no arquivo offline e em Firefox para reflow a 320 px e envio em branco por teclado.
+
+### Revisão visual antes da implementação
+
+Em 13/12/2026, o guia ganhou uma entrada centralizada com acesso de visitante, paleta quase monocromática, listas separadas por linhas e um placar aberto para treino e simulado. Enunciado e correção compartilham a posição de contexto e progresso. A confirmação de finalização abre junto à ação e devolve o foco ao cancelar. As transições duram de 120 a 180 ms e respeitam a preferência por movimento reduzido.
+
+- PASS no Chromium via Playwright a 320 e 1280 px para treino, resultado, simulado com brancos, navegação por teclado, foco e movimento reduzido. Também passaram o reenvio com a seleção preservada e a abertura do arquivo com rede bloqueada, cadastro e login simulados e contagem automática. PASS em `git diff --check`.
+- NOT RUN para esta revisão no Firefox e com leitor de tela. A aprovação visual está pendente antes da implementação em Laravel. Q-004 continua sendo a primeira fatia pendente.
+
+A abertura mostra o título “Estude no seu ritmo.”, o texto “Pratique as questões, entenda as respostas. Crie conhecimento.” e os controles de acesso, com a marca Questions no cabeçalho. O rodapé foi removido. O checklist continua disponível pelo endereço do guia com `#validacao`. PASS no Chromium via Playwright a 320 e 1280 px para a entrada, abertura do checklist pelo endereço e início de estudo.
+
+Os botões **Fazer login** e **Criar conta** passaram para o cabeçalho com o mesmo estilo de **Começar a estudar**, que segue no centro. PASS no Chromium via Playwright a 320 e 1280 px para posição, estilo e foco ao retornar dos formulários.
+
+A revisão seguinte reduziu o tamanho visual dos botões de conta e preservou 44 px de altura clicável. A abertura ganhou título mais contido, subtítulo com quebra equilibrada e mais distinção entre o início de estudo e o acesso offline. PASS no Chromium via Playwright a 320 × 568, 390 × 844 e 1280 × 800 para layout e navegação pelas quatro ações.
+
+O fundo da abertura passou para preto sólido. PASS no Chromium via Playwright para a cor de fundo e a ausência de degradê.
+
+A abertura passou a oferecer **Começar a estudar** como única ação no centro. O cenário offline fica disponível no painel de validação. PASS no Chromium via Playwright a 320 e 1280 px para o início como visitante e a abertura do cenário offline pelo painel.
+
+O refinamento final da abertura aproximou o cabeçalho do eixo da página, reduziu a escala do título no desktop e agrupou o subtítulo por frases. O botão principal ganhou um alvo de 46 px e a seta responde ao ponteiro e ao foco por teclado, respeitando movimento reduzido. PASS no Chromium via Playwright a 320 × 568, 390 × 844 e 1280 × 800 para leitura, reflow, início de estudo e retorno de foco.
+
+### Escolha do que estudar
+
+A tela de objetivos passou a compartilhar a posição do cabeçalho e o fundo preto da abertura. **Voltar** foi para o cabeçalho, e as quatro opções aparecem em uma lista com descrições curtas e divisórias finas. A orientação de disponibilidade fica no cenário offline. O foco volta à opção anterior quando a pessoa retorna de uma prova ou profissão.
+
+- PASS no Chromium via Playwright a 320 × 568, 390 × 844 e 1280 × 800 para as quatro opções visíveis na primeira tela, navegação por teclado, retorno de foco e movimento reduzido. PASS também no cenário de conta de teste e no estado vazio offline.
+
+A marca **Questions** passou a aparecer somente no cabeçalho da abertura. Os cabeçalhos internos mostram a inicial em um círculo e o nome ao lado. O acesso sem conta usa **Visitante**. O cadastro simulado usa o nome informado após a confirmação, e o login simulado usa **Estudante**. PASS no Chromium via Playwright a 320 e 1280 px para visitante, cadastro com nome acentuado e comprido, login, cenário offline e retorno à abertura.
+
+### Consistência visual do protótipo
+
+O fundo preto e o cabeçalho compartilhado passaram a atender cadastro, login, confirmação, seleção, contagem regressiva, treino, simulado e validação. As telas internas apresentam o perfil e concentram a navegação de retorno no cabeçalho. Seletores e revisão do simulado usam a mesma lista com divisórias. Formulários e resultados têm ações principais centralizadas. O treino de uma única questão omite as setas de navegação.
+
+- PASS no Chromium via Playwright em 320 × 568 e 1280 × 800, com 27 verificações de telas e estados em cada tamanho. Foram verificados cadastro e login simulados, as escolhas de estudo, rascunho ao retornar, falha de envio simulada e reenvio, revisão e finalização do simulado, foco e movimento reduzido. PASS no arquivo local em 390 × 844 com a rede HTTP bloqueada. PASS em `git diff --check`.
+- NOT RUN no Firefox e com leitor de tela para esta rodada. A mudança foi no protótipo. A primeira fatia da aplicação segue sendo Q-004.
+
+### Seleção em botões e transição de início
+
+As provas, profissões, temas e atividades passaram a usar botões de largura inteira com borda fina e espaço entre opções. A seleção fica em uma coluna. A abertura da atividade usa um anel contínuo de 1.500 ms, com o botão **Pular** visível desde o primeiro instante. A preferência por movimento reduzido deixa o indicador estático.
+
+- PASS no Chromium via Playwright em 320 × 568, 390 × 844 e 1280 × 800. A abertura automática ocorreu entre 1,51 e 1,53 s nas medições, incluindo renderização. Foram conferidos o movimento intermediário do anel, a leitura das quatro opções na abertura da seleção, o botão **Pular** pelo teclado, o cancelamento ao voltar e a preferência por movimento reduzido. PASS nas 27 verificações do percurso em 320 e 1280 px e em `git diff --check`.
+
+### Menu do perfil e navegação entre questões
+
+O avatar abre um menu junto ao cabeçalho. Visitantes encontram **Fazer login** e **Criar conta**. A conta simulada oferece **Minha conta**, **Configurações** e **Sair da conta**. A preferência de fuso é mantida durante a sessão do protótipo. O acesso à conta pelo avatar retoma a tela e o rascunho da questão. As setas ‹ e › passaram a usar botões circulares brancos de 44 px, com estado desabilitado nas extremidades.
+
+- PASS no Chromium via Playwright em 320 × 568, 390 × 844 e 1280 × 800. A suíte verificou abertura do menu pelo avatar e pelo teclado, fechamento por Escape e clique fora, retorno de foco, cadastro e login simulados, configurações, saída da conta, rascunho preservado e navegação entre questões.
+
+### Aplicação Laravel alinhada ao guia
+
+Em 13/12/2026, a entrada passou a abrir as quatro trilhas do HTML em /estudar. Entrevista abre profissão e tema. ENEM e os concursos abrem a escolha do simulado. O catálogo completo continua acessível pela escolha de objetivo. As opções usam contagens de revisões elegíveis e as áreas sem acervo indicam que estão em preparação. O seeder descartável passou de 60 para 67 questões fictícias para exercitar todos os caminhos.
+
+O treino e o simulado adotam o tema e a posição acima da barra, o enunciado como título, alternativas em uma coluna e a ação principal no centro. O simulado salva e avança em uma operação, com a posição persistida. Correção e resultado usam a composição do guia, incluindo o placar aberto. A transição de 1,5 s mantém o cabeçalho e o botão Pular. O retorno pela navegação da trilha devolve o foco à opção anterior. O simulado exige conta verificada.
+
+- PASS em PostgreSQL com 66 testes e 610 asserções, Pint, Larastan, build do Vite e `git diff --check`.
+- PASS em Playwright com Chromium e Firefox a 320 e 1280 px para escolha de objetivo, profissão e tema, menu de perfil, retorno de foco, treino, simulado, retomada após recarregar, correção e configurações. PASS no treino de questão única a 390 px para o início direto pelo tema, foco ao pular e resultado.
+- Na comparação lado a lado em Chromium a 320 × 568, 390 × 844 e 1280 × 800, o título da abertura e o primeiro cartão da escolha coincidiram em posição, tamanho e tipografia. O atalho para o catálogo aparece abaixo das quatro opções.
+
+## Auditoria do estado local de 13/12/2026
+
+A auditoria cobriu o código local sobre `a8d3e6a`, incluindo 45 arquivos modificados e 87 ainda fora do controle de versão. A execução usou uma cópia dos arquivos do projeto, instalações pelos lockfiles e duas instâncias isoladas de PostgreSQL 18.6 com dados fictícios. O laboratório existente foi preservado. As verificações locais sustentam o uso em laboratório. A abertura do beta permanece bloqueada pelos achados de prioridade alta e pelas evidências pendentes no checklist de lançamento.
+
+### Resultados executados
+
+| Estado | Verificação |
+|---|---|
+| PASS | `composer install`, `npm ci` e `npm run build` em cópia limpa. Node 24.21.0, Laravel 13.46.0, Fortify 1.45.0, Livewire 4.4.12 e Vite 8.4.2. |
+| PASS | `composer test` com PostgreSQL real em PHP 8.5.13 e 8.4.28. Em cada versão, 66 testes e 610 asserções. `composer check-platform-reqs` passou nas duas versões. |
+| PASS | `composer lint`, `composer types`, `git diff --check` e `actionlint .github/workflows/ci.yml`. |
+| PASS | Playwright 1.58.2 com Chromium e Firefox a 320 e 1.280 CSS px. O percurso cobriu navegação por teclado, treino, simulado, KaTeX, conta e exportação. |
+| PASS | Um ensaio adicional com duas conexões verificou que o PostgreSQL registrou uma seleção bloqueada antes do prazo. Ao liberar o lock após o vencimento, houve um único resultado em branco, expiração confirmada no banco e a mesma decisão no reenvio. |
+| PASS | `composer audit --locked` e `npm audit` retornaram zero avisos conhecidos. A suíte auxiliar do contrato executou 126 testes, incluindo paridade PHP/Python. |
+| FAIL | Dois cenários adicionais reproduziram o reenvio indisponível após perda de resposta e a abertura de outro treino ao pedir a quarta questão. `composer validate --strict --no-check-publish` apontou a ausência do campo de licença. |
+| NOT RUN | GitHub Actions, teste com leitor de tela, carga repetida no cenário completo de referência, restauração completa nesta auditoria e verificação da infraestrutura de destino. Os ensaios anteriores de carga e restauração estão registrados acima. |
+
+### Achados de prioridade alta
+
+1. **O reenvio de treino trava quando o retorno se perde após a gravação.** No Chromium, o servidor retornou HTTP 200, mas a perda simulada do retorno manteve o botão **Enviar resposta** desativado por pelo menos cinco segundos. Recarregar recuperou a correção já gravada. A proteção contra duplicatas no servidor passou nos testes. Falta ao cliente liberar o estado de espera e oferecer reenvio com a intenção e a escolha originais, conforme FR03 e o cenário T03. O simulado compartilha o padrão de carregamento, mas esse cenário adicional foi executado no treino. [Tela de treino](../resources/views/livewire/practice-session.blade.php#L30) · [Ação de treino](../app/Actions/Practice/PracticeItem.php#L176) · [Contrato transacional](13_CONTRATOS_E_ESTADOS.md#5-idempotência)
+2. **O registro de recuperação pode sobreviver a uma operação que o PostgreSQL desfez.** A exclusão de conta e as duas formas de retirada gravam o registro privado antes do commit. A restauração aplica o registro em disco como decisão válida. Uma falha ou interrupção entre a gravação e o commit pode fazer a recuperação reaplicar uma exclusão ou retirada que a aplicação nunca confirmou. Achado por inspeção. A recuperação precisa distinguir eventos confirmados de pendentes e de operações revertidas. [Exclusão](../app/Actions/Privacy/AccountPrivacy.php#L37) · [Retirada de questão](../app/Actions/Editorial/RestrictQuestionRevision.php#L41) · [Retirada de mídia](../app/Actions/Editorial/RestrictEditorialMedia.php#L26) · [Restauração](../app/Console/Commands/ReapplyPrivacyErasures.php#L24)
+3. **Uma questão pode continuar sendo avaliada depois de perder uma imagem do enunciado.** A retirada do arquivo não muda a elegibilidade da revisão, e treino e simulado continuam avaliando a questão enquanto o renderizador substitui a figura por um aviso. Se a figura é necessária, a questão fica incompleta e ainda afeta a nota. A publicação também consulta a disponibilidade sem compartilhar o lock da retirada, contrariando a ordem do documento 13. Achado por inspeção. É preciso serializar essas decisões e definir o efeito de cada retirada nas revisões dependentes, considerando o papel da mídia no enunciado ou na explicação. [Retirada](../app/Actions/Editorial/RestrictEditorialMedia.php#L23) · [Publicação](../app/Editorial/EditorialRevision.php#L97) · [Elegibilidade de treino](../app/Actions/Practice/PracticeItem.php#L231) · [Avaliação do simulado](../app/Actions/Exam/ExamSession.php#L211)
+
+### Achados de prioridade média
+
+4. **O limite de treinos redireciona para uma questão diferente da escolhida.** Reproduzido no Chromium ao abrir três questões distintas pelo catálogo e pedir uma quarta. O limite retorna a sessão mais recente mesmo que seu conteúdo não corresponda à escolha, com aviso só depois do redirecionamento. O limite deve permitir uma decisão explícita de retomar ou abrir espaço antes de trocar a atividade. [Limite de sessões](../app/Actions/Practice/StartStudySession.php#L41) · [Redirecionamento](../app/Http/Controllers/Practice/PracticeController.php#L14)
+5. **O painel agrupa “Não sei” com erros e omite brancos.** A consulta restringe os resultados a `correct` e `incorrect` e ignora o tipo de tentativa na projeção. A tela do histórico também só apresenta o resultado e anota toda anulação como posterior à resposta, embora um item possa já estar anulado quando o simulado é finalizado. No treino, a escolha explícita de “Não sei” cai no título genérico da correção. Achados por inspeção de FR05, FR12 e T08. O denominador da taxa deve ser preservado ao exibir as classes separadamente. [Consulta do painel](../app/Actions/Study/StudyPerformance.php#L25) · [Histórico](../resources/views/study/history.blade.php#L19) · [Correção do treino](../resources/views/livewire/practice-session.blade.php#L53)
+6. **Uma exportação que falha nas três tentativas pode ficar pendente até expirar.** Uma nova solicitação reutiliza o pedido `pending`, e a rotina periódica retoma exclusões e limpa exportações expiradas sem recuperar as pendentes. O arquivo também não identifica a questão ou a revisão vinculada à tentativa e não inclui as denúncias feitas pela conta. Achado por inspeção. Definir recuperação e status de falha e conferir os campos do JSON contra o inventário de dados do produto. [Solicitação](../app/Actions/Privacy/AccountPrivacy.php#L17) · [Job e projeção](../app/Jobs/ExportStudyData.php#L17) · [Rotina periódica](../app/Console/Commands/ResumePrivacyRequests.php#L20)
+7. **A correção do simulado omite fonte e versão.** A projeção pós-fechamento tem enunciado, explicações e alternativas, mas não inclui a referência nem o número da revisão disponíveis no treino. A nota corrigida também não informa a data de referência exigida pelo documento 13. Achado por inspeção. [Projeção do simulado](../app/Actions/Exam/ExamSession.php#L53) · [Tela de resultado](../resources/views/livewire/exam-room.blade.php#L76) · [Contrato de projeções](13_CONTRATOS_E_ESTADOS.md#4-projeções-e-autorização-de-conteúdo)
+
+### Evidência de lançamento e próximo passo
+
+- **Desempenho.** Os números já registrados superam a meta de leitura. No ensaio local de 300 s com o ritmo mais próximo do cenário proposto, o p95 foi de 1.243 ms no catálogo, 1.657 ms no histórico e 2.946 ms nos indicadores, frente à meta de 500 ms. A submissão ficou em 639 ms nessa rodada e 990 ms na amostra posterior de 60 s, frente à meta de 800 ms. Os resultados ainda precisam de confirmação no cenário e na infraestrutura de referência. [Orçamento de desempenho](09_SEGURANCA_PRIVACIDADE_OPERACAO.md#orçamento-de-desempenho-hipótese-a-testar)
+- **CI e licença.** O workflow local passou no `actionlint`. O GitHub ainda não executou esse estado do projeto. A titularidade e a licença de código seguem pendentes e a checagem estrita do Composer sinalizou a falta de licença. O inventário de arquivos rastreados não tinha `.env` ou `.env.testing`. A revisão de dependências cobriu os avisos conhecidos pelos dois gerenciadores. [Workflow](../.github/workflows/ci.yml#L46) · [Checklist](16_CHECKLIST_DE_LANCAMENTO.md)
+- **Acessibilidade e governança.** Os percursos em navegador são evidência parcial. O checklist ainda pede leitor de tela, verificação do destino, condições para o piloto e conteúdo autorizado com revisão humana independente. [Reflow da WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) · [Checklist](16_CHECKLIST_DE_LANCAMENTO.md)
+- **Próxima fatia.** Corrigir o reenvio de treino e cobrir em Playwright a perda de retorno antes e depois do commit. Em seguida, fechar a consistência entre commit e restauração e as regras editoriais de retirada de mídia. A auditoria acrescentou este registro ao projeto.
+
+## Correções após a auditoria de 13/12/2026
+
+- Treino e simulado mantêm escolha, marcação e intenção enquanto o retorno estiver incerto. A interface oferece reenvio após falha e leitura do estado em conflitos. Ao atingir o limite, a pessoa escolhe retomar ou encerrar uma sessão. Encerrar preserva as tentativas já aceitas.
+- Exclusão e retirada gravam a decisão e o registro de recuperação na mesma transação. O arquivo privado versão 2 é espelhado após o commit com retomada pelo scheduler. A migração inclui eventos antigos verificáveis no banco. Arquivos legados restantes exigem conferência antes da reaplicação. A retirada de imagem do enunciado anula revisões dependentes. A retirada de mídia usada só em explicação preserva a nota e bloqueia o arquivo.
+- O histórico aceita filtro de data e distingue alternativa incorreta de “Não sei”, preservando o filtro anterior de todos os erros. Indicadores exibem brancos e respostas “Não sei” sem mudar o denominador. A correção do simulado mostra referência e revisão e data o resultado corrigido.
+- Exportações definitivas com falha podem ser solicitadas novamente. A rotina periódica recupera pedidos pendentes, e o JSON inclui identificadores de questão e revisão e as denúncias próprias. O workflow inclui os avisos de dependências. O guia de importação usa um argumento copiável no shell.
+- O PostgreSQL deriva e indexa o dono da tentativa. O índice atende histórico e desempenho, incluindo tentativas preexistentes. A disciplina lida nos indicadores vem da revisão histórica. As dependências de persistência seguem em Actions e modelos conforme a arquitetura Laravel documentada. A portabilidade do domínio para fora do framework é parcial. [Decisão de arquitetura](04_ARQUITETURA.md)
+- A licença MIT do código foi autorizada com titular Otávio Esteves de Barros e ano 2026. O Composer registra `MIT`, e a introdução do README identifica o projeto sem atribuí-lo a uma organização. Os direitos do acervo continuam no checklist. [Licença do código](../LICENSE) · [Modelo MIT da OSI](https://opensource.org/license/mit)
+
+| Estado | Validação das correções |
+|---|---|
+| PASS | `composer test` em PHP 8.4.28 e 8.5.13 com PostgreSQL 18.6. Em cada versão, 70 testes e 686 asserções. |
+| PASS | `npm run build`, Playwright 1.58.2 em Chromium e Firefox a 320 e 1.280 CSS px e reenvio com o mesmo payload quando a resposta se perde antes ou depois da gravação. |
+| PASS | Axe 4.11.1 no login, catálogo, enunciado e correção do treino a 320 e 1.280 CSS px, sem violações automáticas nos critérios selecionados. |
+| PASS | `pg_dump` e `pg_restore --exit-on-error` em instâncias separadas. A recuperação reaplicou uma exclusão, uma retirada de questão e uma retirada de imagem com anulação dependente. A segunda reaplicação preservou o resultado, e o hash SHA-256 da imagem conferiu. |
+| PASS | O teste de rollback verificou que a retirada revertida não criou arquivo de restauração. A migração de propriedade preencheu as 100 mil tentativas preexistentes do ensaio de carga. |
+| PASS | A falha simulada do armazenamento preservou o pedido confirmado e a entrada pendente. `questions:sync-recovery-ledger` recriou o arquivo versão 2 após a recuperação do volume. |
+| PASS | Duas conexões PostgreSQL confirmaram as duas ordens de publicação e retirada. Quando a retirada completou primeiro, a publicação foi recusada. Quando a publicação completou primeiro, a retirada anulou a revisão dependente. |
+| PASS | Validação estrita do Composer, Pint, Larastan, `composer audit --locked`, `npm audit`, `actionlint` e `git diff --check`. |
+| NOT RUN | GitHub Actions, uso manual de leitor de tela e infraestrutura de destino. A autorização e revisão do acervo seguem dependências humanas para o piloto. |
+
+### Ensaio de desempenho após as correções
+
+O cenário local usou 10.007 questões sintéticas, cerca de 100 mil tentativas, 20 usuários simultâneos por 300 s após aquecimento, pausas de 3,4 a 5,6 s entre ações, PostgreSQL 18.6 e PHP 8.5.13. O contêiner web ficou limitado a 2 vCPU e 4 GiB. O banco rodou no mesmo host local Intel i7-4510U, com quatro CPUs lógicas e 15,5 GiB de RAM. O filtro do catálogo correspondeu a 9.941 questões. A primeira execução teve 185 submissões, p95 de 649 ms no catálogo e 772 ms no envio. A inspeção confirmou que os parâmetros de OPcache fornecidos ao Artisan ficaram no processo pai.
+
+Na repetição, todos os processos HTTP carregaram o OPcache e os caches do `php artisan optimize`. Houve 200 submissões, 200 novas tentativas persistidas e zero erros HTTP. As quatro leituras medidas ficaram abaixo de 500 ms no p95 e a submissão ficou abaixo de 800 ms. Este ensaio é evidência do cenário local. O ambiente de destino precisa da própria validação.
+
+| Operação | p50 | p95 |
+|---|---:|---:|
+| Catálogo | 100,3 ms | 204,5 ms |
+| Abrir questão | 93,6 ms | 212,1 ms |
+| Enviar resposta | 140,3 ms | 252,0 ms |
+| Histórico | 78,8 ms | 159,6 ms |
+| Desempenho | 101,2 ms | 190,7 ms |
+
+O próximo gate é validar a configuração do ambiente de destino, incluindo leitura assistiva manual, recuperação operacional, revisão humana, direitos do acervo e governança. [Checklist de lançamento](16_CHECKLIST_DE_LANCAMENTO.md)
+
+## Publicação da implementação e auditoria por área
+
+Separados o commit de implementação e o de documentação. A instalação por lockfiles, a suíte do PostgreSQL e os percursos nos dois navegadores foram repetidos em cópia isolada. A varredura da árvore a publicar e do histórico anterior teve quatro alertas em cada execução, classificados como checksums ou prosa documental. A auditoria por área registra as lacunas de proteção da criação de sessões, estado de conta em exclusão e avanço dos lotes de expiração. Essas correções e as evidências de lançamento ficam como próximos itens do P0. [Auditoria por área](AUDITORIA_DO_PROJETO.md)

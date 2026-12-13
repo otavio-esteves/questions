@@ -23,7 +23,7 @@ Status inicial: **todos pendentes para a aplicação**. Testes auxiliares do pac
 | Todos FR P0 e NFR | matriz 03/10 com testes/checklists, nenhum crítico NOT RUN | PENDENTE |
 | Editorial e acervo | itens resolvidos/revisados por humano independente, direitos e atribuição por item/mídia | PENDENTE |
 | Cobertura honesta | recorte/quantidade reais; meta 100 indicativa, sem anunciar banco oficial inexistente | PENDENTE |
-| Titularidade/licenças | titular confirmado, MIT do código e licença separada do conteúdo autorizadas | PENDENTE |
+| Titularidade/licenças | MIT do código com titular confirmado em [LICENSE](../LICENSE). Autorizações do conteúdo por item e mídia | CÓDIGO CONFIRMADO · ACERVO PENDENTE |
 | Governança de dados | responsável/contato, controlador/operadores, bases, retenção, transferências e atendimento | PENDENTE |
 | LGPD/ECA Digital | avaliação competente, controles aplicáveis implementados e testados, políticas coerentes | PENDENTE |
 | Segurança | auth/MFA/CSRF/IDOR/XSS, replays, mídia e retirada, cadeia de dependências | PENDENTE |

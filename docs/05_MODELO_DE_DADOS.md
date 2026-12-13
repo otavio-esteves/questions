@@ -38,6 +38,8 @@ Modelo lógico para migrations; IDs internos bigint pela convenção Laravel, ID
 
 FKs de junção; `(question_id,revision_no)`; catálogo por published/visibility e índices de assunto, banca/ano se volume justificar (campos gerados ou normalizados); `(user_id,submitted_at,id)` em attempts; `(user_id,question_id,submitted_at)`; `(user_id,status,started_at)` sessions; `(status,created_at)` reports; `(status,expires_at)` sessions. Paginar 20–50, selecionar campos necessários; usar EXPLAIN ANALYZE em dataset sintético antes de índices extras. Evitar ORDER BY random() em acervos grandes: P0 sorteio limitado de IDs elegíveis, medir e substituir quando necessário, sem promessa de uniformidade estatística.
 
+Na implementação, o PostgreSQL deriva `attempts.user_id` do item e da sessão. O proprietário da sessão e a sessão do item são imutáveis. A migração preenche tentativas existentes, preserva `NULL` para visitantes e indexa `(user_id, effective_at DESC, id DESC)` para histórico e desempenho. A disciplina legada é lida de uma coluna gerada a partir do snapshot original da revisão, com índice parcial para conteúdo válido e legível. A remoção da conta continua eliminando as tentativas pelas relações da sessão.
+
 ## Complementos normativos v0.2
 
 | Entidade/ajuste | Invariante |

@@ -61,7 +61,7 @@ Alpine guarda opção ainda não enviada, cronômetro visual, aba/menu, toggle d
 
 ## Repositórios
 
-Questions = web, domínio e API futura. Questions-Database = futuro repositório de conteúdo redistribuível; começar com contratos e exemplos no mesmo repo, extrair quando fluxo editorial estabilizar. Questions-Android = futuro app Kotlin. Não criar repositórios vazios agora. Software MIT e conteúdo com licença separada por item e mídia. Registrar titular e ano antes de publicar licença definitiva.
+Questions = web, domínio e API futura. Questions-Database = futuro repositório de conteúdo redistribuível; começar com contratos e exemplos no mesmo repo, extrair quando fluxo editorial estabilizar. Questions-Android = futuro app Kotlin. Não criar repositórios vazios agora. O software usa a licença MIT. Conteúdo e mídia têm licença própria por item. [Licença do código](../LICENSE)
 
 ## Decisões de implementação v0.2
 

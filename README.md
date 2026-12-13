@@ -1,8 +1,8 @@
 # Questions
 
-Plataforma educacional gratuita da Esteves Foundation para praticar questões e entender o raciocínio por trás das respostas. Aplicação web em Laravel, Blade, Livewire, Tailwind e PostgreSQL.
+Plataforma educacional gratuita para praticar questões e entender o raciocínio por trás das respostas. Aplicação web em Laravel, Blade, Livewire, Tailwind e PostgreSQL.
 
-O ambiente local permite criar uma conta, confirmar o e-mail, entrar, alterar o fuso horário e recuperar a senha. A página inicial mostra o estado do acervo. O laboratório editorial permite criar uma questão, revisar e publicar sua primeira versão com contas separadas. [Registro de decisões e progresso](docs/DECISOES_E_PROGRESSO.md).
+Visitantes podem filtrar o catálogo e praticar questões com feedback imediato. Uma conta verificada acrescenta histórico, favoritos, caderno de erros, simulados, revisão espaçada e indicadores. O laboratório editorial dá acesso a importação, revisão independente, publicação e retirada. [Registro de decisões e progresso](docs/DECISOES_E_PROGRESSO.md)
 
 ## Ambiente local com Docker
 
@@ -30,7 +30,7 @@ No laboratório, o mailer `log` grava os links de confirmação e redefinição 
 
 ## Ambiente nativo
 
-Use PHP 8.5 com `pdo_pgsql` e suporte a Argon2id, Composer 2, Node 24 e PostgreSQL. PHP 8.4 é o mínimo da resolução do Composer. Copie os dois arquivos de exemplo, ajuste as conexões e mantenha o PostgreSQL de teste dedicado em `127.0.0.1:55433`, com banco e usuário `questions_test`. Com os valores de exemplo, os contêineres `db` e `db-test` também servem para o PHP nativo. No exemplo, a porta HTTP é 18080.
+Use PHP 8.5 com `pdo_pgsql`, GD com JPEG/PNG/WebP e suporte a Argon2id, Composer 2, Node 24 e PostgreSQL. PHP 8.4 é o mínimo da resolução do Composer. Copie os dois arquivos de exemplo, ajuste as conexões e mantenha o PostgreSQL de teste dedicado em `127.0.0.1:55433`, com banco e usuário `questions_test`. Com os valores de exemplo, os contêineres `db` e `db-test` também servem para o PHP nativo. No exemplo, a porta HTTP é 18080.
 
 ```sh
 composer install
@@ -67,7 +67,37 @@ docker compose run --rm --no-deps \
   -p 127.0.0.1:18081:8000 php php artisan serve --host=0.0.0.0 --no-reload
 ```
 
-Acesse [localhost:18081/editorial](http://localhost:18081/editorial). As contas fictícias são `author@editorial.example.test`, `reviewer@editorial.example.test` e `admin@editorial.example.test`. Todas usam a senha `senha-ficticia-do-laboratorio`. Comece com a conta de autoria, escolha o objetivo de teste e crie uma questão de duas alternativas. Em seguida, envie para revisão, faça o checklist na conta revisora e publique com a conta administrativa. A publicação fica registrada no banco de teste. O catálogo público será implementado em Q-005.
+Acesse [localhost:18081/editorial](http://localhost:18081/editorial). As contas fictícias são `author@editorial.example.test`, `reviewer@editorial.example.test` e `admin@editorial.example.test`. Todas usam a senha `senha-ficticia-do-laboratorio`. Comece com a conta de autoria, escolha o objetivo de teste e crie uma questão de duas alternativas. Em seguida, envie para revisão, faça o checklist na conta revisora e publique com a conta administrativa. A publicação fica registrada no banco de teste e aparece no catálogo.
+
+### Importação e acervo descartável
+
+Informe o ID de uma conta administrativa verificada com identidade editorial. O laboratório cadastra os objetivos dos exemplos. Use o comando primeiro em modo de validação.
+
+```sh
+docker compose run --rm --no-deps php php artisan questions:import content/examples/lote.json --actor=3 --dry-run --env=testing
+```
+
+Substitua `3` pelo ID confirmado no banco de teste. Ao retirar `--dry-run`, o comando grava os rascunhos em uma transação. O resultado JSON indica o hash, as possíveis duplicatas de conteúdo e os conflitos. O importador trabalha com arquivos locais e preserva a exigência de verificação de direitos e revisão independente.
+
+Para testar o catálogo, a paginação e as trilhas do guia de interface, use o seeder restrito ao ambiente de teste. Ele prepara 67 questões fictícias.
+
+```sh
+docker compose run --rm --no-deps php php artisan db:seed --env=testing --class=StudyLaboratorySeeder
+```
+
+O percurso começa em [localhost:18081/estudar](http://localhost:18081/estudar). O catálogo com filtros está em [localhost:18081/questoes](http://localhost:18081/questoes). Para simular um estudante, use `estudante@estudo.example.test` com a senha `senha-ficticia-do-laboratorio`. A fila privada fica em [localhost:18081/editorial/denuncias](http://localhost:18081/editorial/denuncias) para revisores e administradores.
+
+Para repetir o percurso no navegador, semeie o banco descartável após o Pest e mantenha o servidor do laboratório aberto. Os testes usam as contas fictícias e gravam tentativas nesse banco.
+
+```sh
+npx playwright install chromium firefox
+npm run test:browser
+QUESTIONS_BROWSER=firefox npm run test:browser
+```
+
+## Operação
+
+O Laravel usa a fila em PostgreSQL e o scheduler para expirar simulados e manter os pedidos de privacidade. Os procedimentos de backup, restauração e retorno de versão estão no guia operacional. [Operação e restauração](docs/09_SEGURANCA_PRIVACIDADE_OPERACAO.md#procedimento-de-operação-e-restauração)
 
 ## Especificação v0.2
 
@@ -93,6 +123,7 @@ A revisão de 12/12/2026 está preservada em `docs/`, com os exemplos e esquemas
 | 14_BACKLOG_EXECUTAVEL.md | fatias pequenas e critérios de conclusão |
 | 15_RELATORIO_DE_REVISAO.md | achados, alterações e riscos restantes |
 | 16_CHECKLIST_DE_LANCAMENTO.md | bloqueios humanos e técnicos |
+| AUDITORIA_DO_PROJETO.md | avaliação por área, evidências e pendências do P0 |
 | DECISOES_E_PROGRESSO.md | decisões e execução efetiva |
 
 `content/` usa contrato **1.1**, distinto da versão **0.2 do pacote**. A migração está em `content/README.md`. Os exemplos continuam com direitos `pending` e não autorizam publicação. `tooling/` verifica partes da especificação; Python não será dependência do runtime Laravel. Comandos e resultados realmente executados estão em `validation/RESULTADOS.md`.
@@ -101,4 +132,8 @@ A revisão de 12/12/2026 está preservada em `docs/`, com os exemplos e esquemas
 
 Instruções do mantenedor > ADRs aceitos > requisitos/invariantes > detalhes e exemplos. Regras transacionais desta revisão estão em 13, persistência em 05 e contrato de importação em content/README. Divergências devem ser resolvidas por registro explícito, não por enfraquecimento de segurança. Exemplos nunca substituem regras.
 
-As escolhas novas são **propostas técnicas desta revisão**, registradas em ADR-009–016, não aprovações atribuídas ao usuário. P1/P2 não foram antecipados. Titularidade, revisão humana, enquadramento legal e deploy continuam decisões reais pendentes.
+As escolhas novas são **propostas técnicas desta revisão**, registradas em ADR-009–016, não aprovações atribuídas ao usuário. P1/P2 não foram antecipados. Direitos do acervo, revisão humana, enquadramento legal e deploy continuam decisões reais pendentes.
+
+## Licença
+
+O código é licenciado sob MIT. Questões e mídias seguem os direitos e as condições de cada item. [Licença do código](LICENSE) · [Contrato de conteúdo](content/README.md)
