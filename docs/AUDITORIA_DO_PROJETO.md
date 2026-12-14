@@ -1,5 +1,7 @@
 # Auditoria por área do Questions
 
+[Auditoria técnica de 14/12/2026](AUDITORIA_TECNICA_2026-12-14.md) da árvore com as alterações locais de interface e estudo, com achados, critérios de correção e verificações executadas.
+
 **Referência de 13/12/2026.** A linha de base é `44e7659`. As notas atuais correspondem à revisão de código `5910982` e às evidências do laboratório e do CI. [Histórico da revisão](DECISOES_E_PROGRESSO.md#reavaliação-das-16-áreas-do-p0)
 
 **Parecer de lançamento.** O projeto segue em desenvolvimento, com o laboratório local disponível. A abertura do beta depende da avaliação manual de acessibilidade, dos direitos e da revisão do acervo, da governança e da validação do ambiente de destino. [Requisitos P0](03_REQUISITOS.md) · [Checklist de lançamento](16_CHECKLIST_DE_LANCAMENTO.md)

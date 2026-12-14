@@ -1,0 +1,4 @@
+PASS em chromium a 320 px. Perfil, treino, KaTeX, simulado, conta e exportação.
+PASS em chromium a 1280 px. Perfil, treino, KaTeX, simulado, conta e exportação.
+PASS em firefox a 320 px. Perfil, treino, KaTeX, simulado, conta e exportação.
+PASS em firefox a 1280 px. Perfil, treino, KaTeX, simulado, conta e exportação.

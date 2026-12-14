@@ -17,7 +17,9 @@ CommonMark com subset de parágrafos, listas, ênfase, código, links HTTPS e f�
 
 ## Workflow
 
-`draft -> in_review -> approved -> published`; `in_review -> rejected -> draft` ou retorno para edição; alteração depois de aprovação invalida aprovação. Publicação requer aprovação de revisor distinto do autor, licença verificada e checklist. Nova versão substitui ponteiro sem apagar anterior. Anulação (erro de validade) e retirada (direitos/segurança) são eventos com motivo, ator e data. Denúncia não altera gabarito automaticamente. Priorização de correções: risco jurídico/privacidade ou gabarito errado, depois ambiguidade, depois apresentação.
+No fluxo com parecer, `draft -> in_review -> approved -> published`. Um item devolvido pode voltar a rascunho, e uma alteração invalida a aprovação. A publicação direta por operador autorizado é uma opção para lotes com direitos verificados. No ambiente local de teste, o responsável autorizou a inclusão direta das questões oficiais para revisá-las enquanto usa o treino. Esse recorte fica fora do Git e de distribuições públicas. As duas formas de publicação fixam o conteúdo por hash e registram o responsável e a data.
+
+Cada nova versão substitui o ponteiro sem apagar a anterior. Anulação e retirada registram motivo, ator e data. Uma denúncia não altera o gabarito automaticamente. Priorize risco jurídico, privacidade ou gabarito incorreto, depois ambiguidade e apresentação.
 
 ## Produção assistida por IA (offline)
 
@@ -25,7 +27,7 @@ Planejar lote por objetivo → escolher fonte autorizada → escrever original o
 
 ## Importação
 
-`php artisan questions:import {path} --dry-run --actor=<id>`; sem dry-run, importar somente draft. P0 aceita arquivo JSON individual ou array de itens, limite inicial 1000 itens/arquivo e 20 MiB; validar schema e regras cruzadas antes de escrever. Hash SHA-256 pelo perfil `questions-json-v1` de `content/README.md`, sobre todo documento de intercâmbio; hash/estado operacional não são campos aceitos. Mesmo UUID+revision+hash = no-op, diferente hash = conflito; revisão seguinte exige número anterior+1 (primeiro = 1). Duplicata de enunciado normalizado + alternativas sinaliza revisão, não funde IDs automaticamente. Transação por arquivo P0; retornar índice, UUID, campo e motivo; exit != 0 se erro. Referências de mídia devem existir no catálogo autorizado; exemplo não inclui mídia.
+`php artisan questions:import {path} --dry-run --actor=<id>` valida sem gravar. Use `--publish` para inclusão direta com direitos verificados. Na instância local autorizada, a inclusão direta é o padrão e `--draft` guarda o lote em rascunho. P0 aceita arquivo JSON individual ou array de itens, limite inicial 1000 itens/arquivo e 20 MiB. Hash SHA-256 pelo perfil `questions-json-v1` de `content/README.md`, sobre todo documento de intercâmbio. Mesmo UUID, número e hash preservam a revisão existente. Hash diferente é conflito. A revisão seguinte exige número anterior + 1. A detecção de duplicatas sinaliza candidatos sem fundir IDs. A validação e a escrita são atômicas por arquivo. Referências de mídia devem existir no catálogo autorizado.
 
 ## Direitos e licenças
 
@@ -41,7 +43,7 @@ MIT para software (titular a confirmar); proposta CC BY 4.0 para conteúdo origi
 - [ ] Duplicatas verificadas; revisor humano independente registrado.
 - [ ] Sem conteúdo pessoal indevido ou afirmação de prova oficial sem origem.
 
-O schema é estrutural: unicidade de IDs de opções, existência da taxonomia, segurança de Markdown, direitos, validade de referências e coerência semântica de rótulos true/false (o contrato 1.1 exige truth_value distinto) precisam de validação de domínio adicional. `pending` é aceitável apenas em rascunho. O exemplo foi validado estruturalmente, não aprovado editorialmente.
+O schema é estrutural: unicidade de IDs de opções, existência da taxonomia, segurança de Markdown, direitos, validade de referências e coerência semântica de rótulos true/false (o contrato 1.1 exige truth_value distinto) precisam de validação de domínio adicional. Fora da instância local autorizada, `pending` impede a inclusão no treino. Os exemplos validam o contrato de intercâmbio.
 
 ## Correções e validação em camadas
 

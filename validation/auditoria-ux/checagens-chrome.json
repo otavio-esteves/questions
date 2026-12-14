@@ -1,0 +1,661 @@
+{
+  "browser": "159.0.8154.58",
+  "captures": [
+    "atividade-visitante-390.png",
+    "catalogo-320.png",
+    "catalogo-vazio-390.png",
+    "configurar-simulado-390.png",
+    "desempenho-390.png",
+    "editorial-formulario-390.png",
+    "escolha-390.png",
+    "feedback-390.png",
+    "inicio-1440.png",
+    "menu-conta-390.png",
+    "pos-login-390.png",
+    "retomar-treino-390.png",
+    "simulado-confirmacao-390.png",
+    "simulado-mapa-390.png",
+    "treino-390.png"
+  ],
+  "checks": {
+    "theme-390": {
+      "osLight": true,
+      "scheme": "dark",
+      "background": "rgb(0, 0, 0)"
+    },
+    "guestMath-390": "/estudar/enem/atividade/matematica",
+    "practice-first-focus-390": "practice-heading",
+    "practice-feedback-focus-390": "practice-heading",
+    "resumeLinkFromSelection-390": 0,
+    "catalogInvalidPair": "area=matematica&discipline=quimica&topic=&type=&difficulty=&organization=&year=&role=",
+    "studentMath-390": "/simulados",
+    "practiceFromStudentMath-390": 0,
+    "dirtyJumpResponse-390": "1",
+    "dirtyReloadChecked-390": false,
+    "examMap-390": [
+      {
+        "label": "Questão 1 · Respondida",
+        "current": null,
+        "text": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(244, 244, 244)",
+        "border": "rgb(112, 112, 112)"
+      },
+      {
+        "label": "Questão 2 · Em branco",
+        "current": "step",
+        "text": "2",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(244, 244, 244)",
+        "border": "rgb(244, 244, 244)"
+      },
+      {
+        "label": "Questão 3 · Em branco",
+        "current": null,
+        "text": "3",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(244, 244, 244)",
+        "border": "rgb(112, 112, 112)"
+      }
+    ],
+    "examConfirmationFocus-390": {
+      "id": "exam-heading",
+      "top": 152
+    },
+    "firstTabAfterConfirmation-390": {
+      "elemento": "input",
+      "tipo": "radio",
+      "grupo": "exam-selection"
+    },
+    "theme-1440": {
+      "osLight": true,
+      "scheme": "dark",
+      "background": "rgb(0, 0, 0)"
+    },
+    "guestMath-1440": "/estudar/enem/atividade/matematica",
+    "practice-first-focus-1440": "practice-heading",
+    "practice-feedback-focus-1440": "practice-heading",
+    "resumeLinkFromSelection-1440": 0,
+    "studentMath-1440": "/simulados",
+    "practiceFromStudentMath-1440": 0,
+    "dirtyJumpResponse-1440": "1",
+    "dirtyReloadChecked-1440": false,
+    "examMap-1440": [
+      {
+        "label": "Questão 1 · Respondida",
+        "current": null,
+        "text": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(244, 244, 244)",
+        "border": "rgb(112, 112, 112)"
+      },
+      {
+        "label": "Questão 2 · Em branco",
+        "current": "step",
+        "text": "2",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(244, 244, 244)",
+        "border": "rgb(244, 244, 244)"
+      },
+      {
+        "label": "Questão 3 · Em branco",
+        "current": null,
+        "text": "3",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(244, 244, 244)",
+        "border": "rgb(112, 112, 112)"
+      }
+    ],
+    "examConfirmationFocus-1440": {
+      "id": "exam-heading",
+      "top": 206
+    },
+    "firstTabAfterConfirmation-1440": {
+      "elemento": "input",
+      "tipo": "radio",
+      "grupo": "exam-selection"
+    },
+    "theme-dark-390": {
+      "osDark": true,
+      "scheme": "dark",
+      "background": "rgb(0, 0, 0)"
+    },
+    "practice-unknown-vs-skip-390": {
+      "unknownOpensFeedback": true,
+      "skipAdvancesWithoutFeedback": true
+    },
+    "catalogPositions": [
+      {
+        "width": 320,
+        "viewportHeight": 844,
+        "countTop": 642,
+        "firstQuestionTop": 733,
+        "firstPracticeTop": 919
+      },
+      {
+        "width": 390,
+        "viewportHeight": 844,
+        "countTop": 642,
+        "firstQuestionTop": 733,
+        "firstPracticeTop": 840
+      },
+      {
+        "width": 768,
+        "viewportHeight": 844,
+        "countTop": 489,
+        "firstQuestionTop": 579,
+        "firstPracticeTop": 636
+      },
+      {
+        "width": 1440,
+        "viewportHeight": 900,
+        "countTop": 494,
+        "firstQuestionTop": 584,
+        "firstPracticeTop": 642
+      }
+    ]
+  },
+  "axe": {
+    "catalogo-filtros-390": [],
+    "favoritos-vazio-390": [],
+    "editorial-formulario-390": []
+  },
+  "layout": [
+    {
+      "name": "inicio",
+      "width": 320,
+      "scrollWidth": 320,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "38px",
+      "headingTop": 298
+    },
+    {
+      "name": "escolha",
+      "width": 320,
+      "scrollWidth": 320,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 127
+    },
+    {
+      "name": "catalogo",
+      "width": 320,
+      "scrollWidth": 320,
+      "scrollHeight": 6619,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "login",
+      "width": 320,
+      "scrollWidth": 320,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 127
+    },
+    {
+      "name": "inicio",
+      "width": 768,
+      "scrollWidth": 768,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "41.088px",
+      "headingTop": 328
+    },
+    {
+      "name": "escolha",
+      "width": 768,
+      "scrollWidth": 768,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32.256px",
+      "headingTop": 131
+    },
+    {
+      "name": "catalogo",
+      "width": 768,
+      "scrollWidth": 768,
+      "scrollHeight": 3589,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "38.4px",
+      "headingTop": 131
+    },
+    {
+      "name": "login",
+      "width": 768,
+      "scrollWidth": 768,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32.256px",
+      "headingTop": 131
+    },
+    {
+      "name": "inicio",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "38px",
+      "headingTop": 331
+    },
+    {
+      "name": "escolha",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 127
+    },
+    {
+      "name": "enem-visitante",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 127
+    },
+    {
+      "name": "atividade-visitante",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 157
+    },
+    {
+      "name": "login-exigido",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 127
+    },
+    {
+      "name": "abertura-treino",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 126
+    },
+    {
+      "name": "treino",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 0
+    },
+    {
+      "name": "feedback",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 0
+    },
+    {
+      "name": "retomar-treino",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "catalogo",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 4487,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "catalogo-filtros",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 4899,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "catalogo-vazio",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "pos-login",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 127
+    },
+    {
+      "name": "menu-conta",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 127
+    },
+    {
+      "name": "configurar-simulado",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 127
+    },
+    {
+      "name": "simulado",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 0
+    },
+    {
+      "name": "simulado-nao-salvo",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 0
+    },
+    {
+      "name": "simulado-mapa",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "23.2px",
+      "headingTop": 152
+    },
+    {
+      "name": "simulado-confirmacao",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "23.2px",
+      "headingTop": 152
+    },
+    {
+      "name": "simulado-resultado",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 116
+    },
+    {
+      "name": "simulado-correcao",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 152
+    },
+    {
+      "name": "historico",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 1842,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "favoritos",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "caderno",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "desempenho",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 894,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "revisoes",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "configuracoes",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "32px",
+      "headingTop": 127
+    },
+    {
+      "name": "inicio",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "64px",
+      "headingTop": 342
+    },
+    {
+      "name": "escolha",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 135
+    },
+    {
+      "name": "enem-visitante",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 135
+    },
+    {
+      "name": "atividade-visitante",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 165
+    },
+    {
+      "name": "abertura-treino",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 153
+    },
+    {
+      "name": "treino",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 0
+    },
+    {
+      "name": "feedback",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 0
+    },
+    {
+      "name": "retomar-treino",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "40px",
+      "headingTop": 135
+    },
+    {
+      "name": "catalogo",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 3595,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "40px",
+      "headingTop": 135
+    },
+    {
+      "name": "pos-login",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 135
+    },
+    {
+      "name": "menu-conta",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 135
+    },
+    {
+      "name": "configurar-simulado",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 135
+    },
+    {
+      "name": "simulado",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 0
+    },
+    {
+      "name": "simulado-nao-salvo",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 0
+    },
+    {
+      "name": "simulado-mapa",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 904,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "36px",
+      "headingTop": 206
+    },
+    {
+      "name": "simulado-confirmacao",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "36px",
+      "headingTop": 206
+    },
+    {
+      "name": "simulado-resultado",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 140
+    },
+    {
+      "name": "simulado-correcao",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "44px",
+      "headingTop": 206
+    },
+    {
+      "name": "editorial-lista",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 2586,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 127
+    },
+    {
+      "name": "editorial-formulario",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 2309,
+      "background": "rgb(0, 0, 0)",
+      "headingSize": "28px",
+      "headingTop": 166
+    }
+  ],
+  "errors": []
+}

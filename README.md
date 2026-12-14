@@ -77,7 +77,9 @@ Informe o ID de uma conta administrativa verificada com identidade editorial. O 
 docker compose run --rm --no-deps php php artisan questions:import content/examples/lote.json --actor=3 --dry-run --env=testing
 ```
 
-Substitua `3` pelo ID confirmado no banco de teste. Ao retirar `--dry-run`, o comando grava os rascunhos em uma transação. O resultado JSON indica o hash, as possíveis duplicatas de conteúdo e os conflitos. O importador trabalha com arquivos locais e preserva a exigência de verificação de direitos e revisão independente.
+Substitua `3` pelo ID confirmado no banco de teste. O resultado JSON indica o hash, as possíveis duplicatas de conteúdo e os conflitos. A opção `--publish` publica diretamente um lote com direitos verificados, sob responsabilidade administrativa. Para itens já cadastrados, use `questions:publish <ids> --actor=<id>`.
+
+Com `QUESTIONS_LOCAL_CONTENT=true` na instância local, o importador disponibiliza os itens no treino comum sem etapa de parecer. Use `--draft` para guardar o lote como rascunho. No comando `questions:publish`, a opção `--local` admite itens de prova oficial com direitos pendentes nesse ambiente. O lote local deve permanecer no banco de teste e fora de distribuições públicas.
 
 Para testar o catálogo, a paginação e as trilhas do guia de interface, use o seeder restrito ao ambiente de teste. Ele prepara 67 questões fictícias.
 
@@ -124,6 +126,7 @@ A revisão de 12/12/2026 está preservada em `docs/`, com os exemplos e esquemas
 | 15_RELATORIO_DE_REVISAO.md | achados, alterações e riscos restantes |
 | 16_CHECKLIST_DE_LANCAMENTO.md | bloqueios humanos e técnicos |
 | AUDITORIA_DO_PROJETO.md | avaliação por área, evidências e pendências do P0 |
+| AUDITORIA_VISUAL_UI_UX.md | auditoria dos percursos, interface, acessibilidade e prioridades de melhoria |
 | DECISOES_E_PROGRESSO.md | decisões e execução efetiva |
 
 `content/` usa contrato **1.1**, distinto da versão **0.2 do pacote**. A migração está em `content/README.md`. Os exemplos continuam com direitos `pending` e não autorizam publicação. `tooling/` verifica partes da especificação; Python não será dependência do runtime Laravel. Comandos e resultados realmente executados estão em `validation/RESULTADOS.md`.

@@ -24,7 +24,7 @@ Esse instante é o ponto de decisão: se anterior ao prazo, a gravação pode te
 | question.visibility | active ou withdrawn; withdrawn restringe todas as revisões daquela questão |
 | ponteiro current_revision_id | nova revisão publicada substitui o ponteiro; não anula automaticamente a anterior |
 
-Toda edição de rascunho usa draft_version e invalida aprovação. Publicação revalida reviewed_hash, pessoa revisora independente, rights verificados, referências, mídia, taxonomia e exatamente uma correta. Admin não ignora o gate. Importação nunca concede approved/published ou direito verificado.
+Toda edição de rascunho usa draft_version e invalida aprovação. A publicação valida hash, referências, mídia, taxonomia e exatamente uma alternativa correta. No fluxo de parecer, também revalida a decisão independente vinculada ao hash. A publicação direta é registrada com o ator responsável e não cria um parecer fictício. Direitos pendentes continuam bloqueando o catálogo fora da instância local de teste. A importação pode ativar o lote diretamente por opção do operador e não altera a classificação de direitos.
 
 Revisão antiga pinada é avaliável se published, valid e readable e questão active; revisão substantiva posterior não corrige nota automaticamente. Se a antiga estava errada/ambígua, a anulação é decisão explícita. Uma revisão anulada pode ser mostrada só no histórico com aviso; retirada restringe conteúdo mesmo ali. Reverter restrição exige nova decisão autorizada/auditada; não apagar eventos de retirada.
 
@@ -50,10 +50,12 @@ Itens, revisões e ordem são congelados na criação de um lote/exame. Não rep
 | CatalogSummary | IDs, resumo de enunciado, taxonomia, tipo/dificuldade editorial e origem pública | correção, explicações, evidência privada, mídia/URL de solução |
 | QuestionPrompt | item/revisão, enunciado, opções id/texto, recursos de prompt autorizados, tempo e estado | is_correct, correct_option_id, explicações, referências reveladoras, solução em alt/data/snapshot |
 | ExamState | prompts autorizados, seleções/marked/version e estado | qualquer feedback durante active |
-| Feedback | tentativa própria ou visitante proprietário, resultado, solução/referências/atribuição autorizadas | conteúdo restricted, evidência de direitos, PII de revisores/terceiros |
+| Feedback | sessão própria da conta ou do visitante, resultado, solução/referências/atribuição autorizadas | conteúdo restricted, evidência de direitos, PII de revisores/terceiros |
 | History/ExamResult | original, corrigido com as_of, versão respondida, feedback permitido | corpo/mídia retirada, estado privado de outros usuários |
 
 Exame ativo não libera feedback nem por endpoint/método diferente. Media route valida owner/contexto e o papel prompt/feedback a cada acesso. Asset retirado bloqueia todos os vínculos. URLs de solução não são públicas permanentes; cache/CDN não pula autorização. Restrição é verificada na projeção, não só na importação.
+
+No treino, a resposta libera o resultado textual. A solução fica disponível mediante solicitação para o item respondido. Para um item pulado, a solução fica disponível na revisão de um treino concluído. A mídia da explicação no treino requer URL assinada e a mesma autorização do item.
 
 Retirada impede novas respostas/projeções após sua decisão; não é possível apagar informação já entregue ou garantir cancelamento de toda resposta anteriormente autorizada em trânsito. Replay consulta estado atual, não devolve um JSON antigo armazenado com gabarito.
 

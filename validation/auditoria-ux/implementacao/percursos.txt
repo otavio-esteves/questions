@@ -1,0 +1,5 @@
+PASS em chromium a 320 px. Navegação, treino, simulado, conta e acessibilidade automatizada.
+PASS em chromium a 1280 px. Navegação, treino, simulado, conta e acessibilidade automatizada.
+PASS em firefox a 320 px. Navegação, treino, simulado, conta e acessibilidade automatizada.
+PASS em firefox a 1280 px. Navegação, treino, simulado, conta e acessibilidade automatizada.
+PASS no resumo da agenda e no atalho Revisar agora no Chrome a 390 px.

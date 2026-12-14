@@ -1,17 +1,18 @@
 # 07 — Experiência de uso e acessibilidade
 
-Identidade proposta: tipografia legível, visual editorial limpo, claro/escuro respeitando sistema, contraste suficiente, azul ou neutro como cor de ação (paleta final não decidida). Sem feed infinito, mascotes obrigatórios, anúncios, confete recorrente ou pop-ups de cadastro. Conteúdo é protagonista.
+O Questions retoma a abertura centrada do [guia navegável](references/guia-interface.html). A interface usa a tipografia sem serifa do sistema, superfícies neutras nos temas claro e escuro e uma única ação de maior contraste em cada etapa. O acento discreto indica foco e seleção. As áreas de estudo mantêm uma coluna de leitura. Na seleção de temas, cada opção ocupa um cartão separado por espaço. O botão Voltar usa um fundo neutro. Na abertura, Fazer login é contornado e Criar conta tem preenchimento suave.
 
 ## Mapa de telas (rotas web sugeridas)
 
 | Rota | Conteúdo |
 |---|---|
-| `/` | propósito, CTA praticar sem conta, assuntos disponíveis, limites de cobertura |
+| `/` | entrada centrada para começar a estudar, com acesso secundário ao catálogo e à conta |
+| `/estudar` e atividades | escolha de assunto, treino e simulado com destinos consistentes, retomada e revisões devidas |
 | `/questoes` | busca simples e filtros URL, contagem, paginação, iniciar treino; cards sem gabarito |
+| `/treinos` | sessões retomáveis do visitante ou da conta, posição e encerramento |
 | `/treino/{session}` | contexto/assunto, questão, alternativas, confirmar, não sei, pular; feedback e próxima |
 | `/simulados` | criar por filtros, quantidade e duração opcional; retomar/listar anteriores |
-| `/simulados/{session}` | progresso, timer, navegação por item, marcar para revisar, finalizar |
-| `/simulados/{session}/resultado` | nota, contagens, navegação e explicações após fim |
+| `/simulados/{session}` | progresso, timer, navegação por item, marcar para conferir, finalizar e consultar a correção após o encerramento |
 | `/revisoes` | itens devidos, suspensos, início do lote e motivo da revisão |
 | `/historico`, `/favoritos`, `/erros`, `/desempenho` | listagens paginadas e estatísticas com denominador |
 | `/conta`, `/privacidade`, `/termos` | sessão, dados e transparência |
@@ -29,7 +30,7 @@ Assunto > tópico                                Questão 3
 [Confirmar resposta]  [Não sei]  [Pular]
 ```
 
-Selecionar não dispara requisição. Confirmar desabilita enquanto pendente, preserva seleção se falha. Após confirmação: mensagem textual “Correta” / “Incorreta” / “Não sei”, identificar escolha e correta, explicação geral e cada opção, fonte/versão, favoritar/reportar, próxima questão. Feedback não depende de cor e não desaparece automaticamente. Foco direcionado ao título do feedback; anunciar status via live region sem duplicar leitura. Após próxima, foco ao título da questão. Não mostrar “tentar novamente” como se fosse primeira tentativa; nova sessão mantém histórico separado.
+Selecionar não dispara requisição. Confirmar desabilita enquanto pendente e preserva a seleção se houver falha. Após confirmar, o foco vai para o título com o resultado textual. **Ver explicação** abre a correção da questão respondida, com a escolha, a alternativa correta, a explicação e a fonte. **Ocultar explicação** devolve o foco ao controle. O resultado do treino agrega as explicações das questões respondidas e puladas e devolve o foco ao número selecionado quando a pessoa volta da leitura. As setas circulares permitem voltar a itens já visitados com rótulos acessíveis, e o foco acompanha o título da questão. Uma nova sessão mantém o histórico da tentativa anterior.
 
 ## Simulado
 
@@ -45,7 +46,7 @@ Testar desktop, Android navegador, 320/390/768/1440 px; teclado e leitor (NVDA o
 
 Treino com timeout indeterminado mantém seleção, payload e request_id. Mensagem: “Não foi possível confirmar o recebimento. Tente reenviar.” Reenviar reutiliza a mesma operação; antes de trocar resposta pendente, consultar o estado. Não tratar falha de rede como erro pedagógico.
 
-Autosave de simulado serializa requests por item; seleção e marcação compartilham expected_version. Não aplicar resposta antiga sobre escolha local mais nova. Conflito mostra versão atual e permite reaplicar explicitamente a escolha; sem last-write-wins. Ao finalizar, esperar saves ou avisar quais mudanças não chegaram; fechar o navegador/crash não garante persistência.
+No simulado, seleção e marcação ficam locais até **Salvar e avançar** ou **Salvar resposta**. As duas mudanças compartilham a versão esperada do item e seguem na mesma requisição. Sair com alterações locais pode acionar a confirmação nativa do navegador. Navegação e finalização pedem que a pessoa salve ou descarte alterações pendentes. Um conflito mostra a versão salva e permite reaplicar a escolha. A tela de confirmação recebe foco e **Revisar respostas** abre o mapa.
 
 Timer usa estimativa de server_time + relógio monotônico, ressincronizada ao retornar à aba. Sem polling por segundo e sem anúncios a cada segundo para leitor de tela. Zero visual não é confirmação de finalização; consultar servidor, manter erro recuperável. Tempo desligável antes do início permanece padrão.
 
@@ -55,9 +56,13 @@ Conteúdo retirado mostra marcador genérico e mantém navegação. Nenhuma expl
 
 Criar somente componentes com uso real: layouts público/conta/admin, filtros, questão, opções, feedback, progresso, mapa do simulado, status de salvamento, empty state, erro de formulário, confirmação e paginação. Tokens centrais de tipografia/espaço/cor/foco, leitura confortável e uma ação principal por estado. Claro/escuro exige contraste nos dois; não declarar conformidade por usar um componente pronto.
 
+A navegação principal dá acesso a Estudar, Questões, Treinos e, para a conta verificada, Meu estudo. O tema segue a preferência do sistema. A correção separa o raciocínio da análise das alternativas, e a denúncia usa a revisão autorizada para a sessão. No catálogo, a busca textual considera o enunciado publicado, e cada filtro aplicado pode ser retirado individualmente. O formulário editorial reúne os erros de validação em links para campos e seções. [Auditoria de referência](AUDITORIA_VISUAL_UI_UX.md)
+
+As opções de questão e de conta abrem junto ao controle de origem. Escape fecha o menu e devolve o foco ao controle. Busca, filtros e paginação do catálogo devolvem o foco à região de resultados. No simulado, desfazer um rascunho devolve o foco à alternativa salva ou à primeira alternativa disponível. As transições de 120 a 180 ms realçam as mudanças locais, com pequenos deslocamentos e desaceleração. Filtros e mapas usam a expansão nativa, com animação de altura onde há suporte e mudança imediata com movimento reduzido.
+
 ## Registro da reavaliação local
 
-A inspeção das cores CSS mediu contraste de 16,60:1 para texto em área elevada, 7,01:1 para texto secundário sobre o fundo de hover, 9,40:1 para erro e 11,16:1 para acerto sobre a área elevada. O contorno de foco sobre o fundo de hover mede 12,46:1. A borda interativa anterior media 2,92:1 sobre esse fundo. A cor de borda passou a `#707070`, com 3,29:1 na mesma combinação. [Tokens e estados](../resources/css/app.css)
+A inspeção anterior mediu contraste de 16,60:1 para texto em área elevada, 7,01:1 para texto secundário sobre o fundo de hover, 9,40:1 para erro e 11,16:1 para acerto sobre a área elevada. O contorno de foco sobre o fundo de hover media 12,46:1. A borda interativa passou de 2,92:1 para 3,29:1 naquele par de cores. [Tokens e estados atuais](../resources/css/app.css)
 
 O percurso automatizado cobre foco do menu, escolha de alternativa por teclado, foco no título após feedback e finalização, erros de rede recuperáveis e reflow em 320 e 1.280 CSS px. O cronômetro tem rótulo, valor textual e opção sem duração na criação. O teste observa o tempo mudar sem mutação de rede. Axe verifica os estados definidos na suíte. [Playwright](../tests/Browser/study-smoke.mjs)
 
