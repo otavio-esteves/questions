@@ -20,7 +20,7 @@ final class ReviewController
 
         $recalculating = $agenda->refresh($user);
 
-        return view('review.index', ['cards' => $agenda->queue($user), 'due' => $agenda->dueQuestions($user), 'recalculating' => $recalculating]);
+        return view('review.index', ['cards' => $agenda->queue($user), 'availability' => $agenda->availability($user), 'recalculating' => $recalculating]);
     }
 
     public function start(Request $request, ReviewAgenda $agenda, StartStudySession $start): RedirectResponse
@@ -37,7 +37,7 @@ final class ReviewController
             return to_route('practice.index')->withErrors($error->errors());
         }
 
-        return to_route('practice.show', $study->public_id)->with('study_entrance', $study->public_id);
+        return to_route('practice.show', $study->public_id);
     }
 
     public function suspend(Question $question, Request $request, ReviewAgenda $agenda): RedirectResponse

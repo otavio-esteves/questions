@@ -4,6 +4,7 @@ use App\Actions\Editorial\SaveQuestionDraft;
 use App\Actions\Exam\ExamSession;
 use App\Actions\Practice\PracticeItem;
 use App\Enums\UserRole;
+use App\Livewire\PracticeSession;
 use App\Models\LearningObjective;
 use App\Models\StudySession;
 use App\Models\User;
@@ -12,7 +13,9 @@ use Database\Seeders\EditorialLaboratorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
@@ -51,7 +54,9 @@ it('entrega imagens PNG somente no contexto e na fase autorizados', function ():
     $this->actingAs($student)->post(route('practice.start'), ['count' => 1])->assertRedirect();
     $study = StudySession::query()->sole();
     $promptRoute = route('study.media', ['treino', $study->public_id, 1, 'questao', $prompt]);
-    $feedbackRoute = route('study.media', ['treino', $study->public_id, 1, 'explicacao', $feedback]);
+    $feedbackParams = ['treino', $study->public_id, 1, 'explicacao', $feedback];
+    $feedbackRoute = route('study.media', $feedbackParams);
+    $signedFeedbackRoute = URL::signedRoute('study.media', $feedbackParams, absolute: false);
 
     $this->get(route('practice.show', $study->public_id))->assertOk()->assertSee($promptRoute, false)
         ->assertSee('alt="Ilustração da alternativa"', false)->assertDontSee($feedback)->assertDontSee('Descrição exclusiva da solução');
@@ -61,11 +66,16 @@ it('entrega imagens PNG somente no contexto e na fase autorizados', function ():
     $this->actingAs(User::factory()->create())->get($promptRoute)->assertNotFound();
 
     app(PracticeItem::class)->submit(StudyActor::forUser($student), $study->public_id, 1, (string) Str::uuid(), 'unknown', null);
-    $this->actingAs($student)->get($feedbackRoute)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+    $this->actingAs($student)->get($feedbackRoute)->assertNotFound();
+    $this->get(route('practice.show', $study->public_id))->assertOk()->assertDontSee($feedback);
+    Livewire::test(PracticeSession::class, ['publicId' => $study->public_id])
+        ->call('explain')->assertSee($signedFeedbackRoute)->assertSee('Descrição exclusiva da solução');
+    $this->get($signedFeedbackRoute)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+    $this->actingAs(User::factory()->create())->get($signedFeedbackRoute)->assertNotFound();
     $this->actingAs(catalogActor(UserRole::Admin))->post(route('editorial.media.withdraw', [$revision, $feedback]), ['reason' => 'Retirada de teste'])
         ->assertRedirect(route('editorial.show', $revision));
     Storage::disk('privacy')->assertExists('media-withdrawal-ledger/'.$feedback.'.json');
-    $this->actingAs($student)->get($feedbackRoute)->assertNotFound();
+    $this->actingAs($student)->get($signedFeedbackRoute)->assertNotFound();
     $this->get(route('practice.show', $study->public_id))->assertOk()->assertDontSee('Descrição exclusiva da solução');
     expect($revision->fresh()->validity)->toBe('valid');
 

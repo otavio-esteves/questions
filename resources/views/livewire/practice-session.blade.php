@@ -1,22 +1,23 @@
-<section @class(['screen study', 'result' => in_array($current['phase'], ['expired', 'finalized'], true)]) x-data="studySubmission" x-on:practice-updated.window="$refs.title.focus()" aria-labelledby="practice-heading">
+<section @class(['screen study', 'result' => in_array($current['phase'], ['expired', 'finalized'], true)])
+    x-data="studySubmission" x-on:practice-updated.window="$refs.title.focus()"
+    x-on:practice-explained.window="$refs.explanation.focus()"
+    x-on:practice-explanation-hidden.window="$refs.explanationTrigger.focus()"
+    x-on:practice-result-opened.window="focusPracticeResult($event.detail.position)"
+    aria-labelledby="practice-heading">
     @php
         $promptUrl = fn (string $id) => in_array($id, $current['prompt_media'] ?? [], true)
             ? route('study.media', ['treino', $publicId, $current['position'], 'questao', $id]) : null;
         $feedbackUrl = fn (string $id) => in_array($id, $current['feedback_media'] ?? [], true)
-            ? route('study.media', ['treino', $publicId, $current['position'], 'explicacao', $id]) : null;
+            ? \Illuminate\Support\Facades\URL::signedRoute('study.media', ['treino', $publicId, $current['position'], 'explicacao', $id], absolute: false) : null;
+        $advanceWithArrow = $current['position'] === $current['cursor'] && $current['position'] < $current['total']
+            && in_array($current['phase'], ['answered', 'unavailable'], true);
     @endphp
     @if (in_array($current['phase'], ['pending', 'answered', 'unavailable', 'skipped'], true))
         <x-question-context :title="$activityTitle ?? ($current['topic'] ?? __('Treino'))" :position="$current['position']" :total="$current['total']">
-                @if ($current['total'] > 1)
-                    <nav class="question-navigation" x-bind:inert="locked" aria-label="{{ __('Navegação entre questões') }}">
-                        <button class="question-arrow" type="button" aria-label="{{ __('Questão anterior') }}" wire:click="read({{ $current['position'] - 1 }})" @disabled($current['position'] <= 1)><span aria-hidden="true">‹</span></button>
-                        <button class="question-arrow" type="button" aria-label="{{ __('Próxima questão') }}"
-                            @if ($current['position'] < $current['cursor']) wire:click="read({{ $current['position'] + 1 }})" @else wire:click="next" @endif
-                            @disabled($current['position'] >= $current['total'] || ($current['position'] === $current['cursor'] && $current['phase'] === 'pending'))>
-                            <span aria-hidden="true">›</span>
-                        </button>
-                    </nav>
-                @endif
+            @unless ($current['completed'])
+                <x-question-navigation :position="$current['position']" :total="$current['total']" :next-through="$current['cursor']"
+                    :next-action="$advanceWithArrow ? 'next' : null" method="read" x-bind:inert="locked" />
+            @endunless
         </x-question-context>
     @endif
     @if (session('status'))
@@ -24,9 +25,17 @@
     @endif
 
     @if ($current['phase'] === 'pending')
-        <div class="markdown question-title" id="practice-heading" role="heading" aria-level="1" x-ref="title" tabindex="-1">
+        @isset($current['reference_locator'])
+            <p class="hint">{{ $current['reference_locator'] }}</p>
+        @endisset
+        <div class="markdown question-title" id="practice-heading" role="heading" aria-level="1" x-ref="title" tabindex="-1" wire:key="practice-prompt-{{ $current['position'] }}" data-study-change>
             {{ $markdown->render($current['stem'], $promptUrl) }}
         </div>
+        @if ($current['position'] === 1 && $current['repeated'] > 0)
+            <p class="hint">{{ $current['repeated'] === $current['total']
+                ? __('Você já viu todas as questões disponíveis para esta seleção.')
+                : __('As questões que você ainda não viu aparecem primeiro neste treino.') }}</p>
+        @endif
         <form class="editor-form" x-on:submit.prevent="send('submit')" wire:key="prompt-{{ $current['position'] }}">
             <fieldset class="practice-options" x-bind:disabled="locked" aria-describedby="practice-selection-error">
                 <legend class="sr-only">{{ __('Alternativas') }}</legend>
@@ -37,56 +46,74 @@
                     </label>
                 @endforeach
             </fieldset>
-            <div id="practice-selection-error">@error('selection')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+            <div class="selection-error" id="practice-selection-error">@error('selection')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
             <div class="actions question-actions">
                 <button type="submit" class="button" x-bind:disabled="locked">{{ __('Enviar resposta') }}</button>
-            </div>
-            <div class="actions">
-                <button type="button" class="button ghost" x-on:click="send('unknown')" x-bind:disabled="locked">{{ __('Não sei') }}</button>
-                <button type="button" class="button ghost" x-on:click="send('skip')" x-bind:disabled="locked">{{ __('Pular questão') }}</button>
+                <x-context-menu :label="__('Outras ações')" x-bind:inert="locked">
+                    <button type="button" class="nav-link explanatory-action" x-on:click="send('unknown')" x-bind:disabled="locked" aria-labelledby="unknown-label" aria-describedby="unknown-note">
+                        <span id="unknown-label">{{ __('Não sei') }}</span>
+                        <span class="hint" id="unknown-note">{{ __('Registra a tentativa. Você pode consultar a correção.') }}</span>
+                    </button>
+                    <button type="button" class="nav-link explanatory-action" x-on:click="send('skip')" x-bind:disabled="locked" aria-labelledby="skip-label" aria-describedby="skip-note">
+                        <span id="skip-label">{{ __('Pular questão') }}</span>
+                        <span class="hint" id="skip-note">{{ __('Avança sem registrar uma tentativa.') }}</span>
+                    </button>
+                </x-context-menu>
             </div>
             <x-study-submission-status />
         </form>
-    @elseif ($current['phase'] === 'answered')
-        <header class="lead"><h1 id="practice-heading" x-ref="title" tabindex="-1">{{ match ($current['kind']) { 'unknown' => __('Você respondeu “Não sei”'), default => $current['outcome'] === 'correct' ? __('Resposta correta') : __('Resposta incorreta') } }}</h1></header>
-        <div class="section explanation stack">
-            <div class="markdown explanation-prompt">{{ $markdown->render($current['stem'], $promptUrl) }}</div>
-            @foreach ($current['options'] as $option)
-                @if ($current['selected'] === $option['id'])
-                    <p class="hint">{{ __('Sua resposta') }} · {{ $markdown->render($option['text'], $promptUrl, inline: true) }}</p>
-                @endif
-                @if ($option['correct'])
-                    <p class="success">{{ __('Alternativa correta') }} · {{ $markdown->render($option['text'], $promptUrl, inline: true) }}</p>
-                @endif
-            @endforeach
-            <div class="markdown">{{ $markdown->render($current['explanation'], $feedbackUrl) }}</div>
-            <ul class="answers hint">
-            @foreach ($current['options'] as $option)
-                <li>
-                    <strong>{{ $markdown->render($option['text'], $promptUrl, inline: true) }}</strong> ·
-                    {{ $markdown->render($option['explanation'], $feedbackUrl, inline: true) }}
-                </li>
-            @endforeach
-            </ul>
-            <p class="hint">{{ $current['reference_title'] }} · {{ $current['reference_locator'] }} · {{ __('Revisão :number', ['number' => $current['revision']]) }}</p>
-        </div>
-        <div class="actions">
-            @if ($current['position'] === $current['cursor'])
+    @elseif ($current['phase'] === 'answered' || ($current['completed'] && $current['phase'] === 'skipped'))
+        @php
+            $officialKey = ($current['feedback_kind'] ?? null) === 'official_key';
+            $status = match (true) {
+                $current['phase'] === 'skipped' => __('Questão pulada'),
+                $current['kind'] === 'unknown' => __('Você respondeu “Não sei”'),
+                $current['outcome'] === 'correct' => __('Resposta correta'),
+                default => __('Resposta incorreta'),
+            };
+        @endphp
+        <header class="lead" wire:key="practice-feedback-{{ $current['position'] }}" data-study-change>
+            <h1 id="practice-heading" x-ref="title" tabindex="-1">{{ $status }}</h1>
+        </header>
+        <div class="markdown explanation-prompt">{{ $markdown->render($current['stem'], $promptUrl) }}</div>
+        <div class="actions question-actions">
+            @if ($current['completed'])
+                <button type="button" class="button secondary" wire:click="showResults">{{ __('Voltar ao resultado') }}</button>
+            @elseif ($current['position'] === $current['cursor'])
                 <button type="button" class="button" wire:click="next" wire:loading.attr="disabled" wire:target="next">
-                    {{ $current['position'] === $current['total'] ? __('Ver resultado') : __('Continuar') }}
+                    {{ $current['position'] === $current['total'] ? __('Ver resultado') : __('Próxima questão') }}
                 </button>
             @endif
-            @if (auth()->user()?->hasVerifiedEmail())
-                <form action="{{ route('study.bookmarks.store', $current['question_id']) }}" method="post">
-                    @csrf
-                    <button class="nav-link" type="submit">{{ __('Salvar nos favoritos') }}</button>
-                </form>
-            @endif
+            <button type="button" class="button secondary" x-ref="explanationTrigger"
+                @if (isset($current['explanation'])) wire:click="hideExplanation" aria-expanded="true" aria-controls="practice-explanation"
+                @else wire:click="explain" aria-expanded="false" @endif>
+                @if ($officialKey)
+                    {{ isset($current['explanation']) ? __('Ocultar gabarito') : __('Ver gabarito') }}
+                @else
+                    {{ isset($current['explanation']) ? __('Ocultar explicação') : __('Ver explicação') }}
+                @endif
+            </button>
+            <x-context-menu :label="__('Opções da questão')">
+                @if (auth()->user()?->hasVerifiedEmail())
+                    <form action="{{ route('study.bookmarks.store', $current['question_id']) }}" method="post">
+                        @csrf
+                        <button class="nav-link" type="submit">{{ __('Salvar nos favoritos') }}</button>
+                    </form>
+                @endif
+                <a class="nav-link" href="{{ route('study.report', ['mode' => 'treino', 'session' => $publicId, 'position' => $current['position']]) }}">{{ __('Denunciar questão') }}</a>
+            </x-context-menu>
         </div>
+        @if (isset($current['explanation']))
+            <div class="explanation-reveal" id="practice-explanation" role="region" x-ref="explanation" tabindex="-1" aria-label="{{ $officialKey ? __('Gabarito oficial') : __('Explicação') }}" data-study-change>
+                <x-question-feedback :question="$current" :markdown="$markdown" :prompt-url="$promptUrl" :feedback-url="$feedbackUrl" :selection="$current['selected']" :show-prompt="false" />
+            </div>
+        @endif
     @elseif ($current['phase'] === 'unavailable')
         <h1 id="practice-heading" x-ref="title" tabindex="-1">{{ __('Questão indisponível') }}</h1>
-        <p>{{ __('Você pode continuar o treino.') }}</p>
-        @if ($current['position'] === $current['cursor'])
+        <p>{{ $current['completed'] ? __('A explicação desta questão está indisponível.') : __('Você pode continuar o treino.') }}</p>
+        @if ($current['completed'])
+            <div class="actions"><button type="button" class="button secondary" wire:click="showResults">{{ __('Voltar ao resultado') }}</button></div>
+        @elseif ($current['position'] === $current['cursor'])
             <div class="catalog-actions">
                 <button type="button" class="button" wire:click="next" wire:loading.attr="disabled" wire:target="next">{{ __('Continuar') }}</button>
             </div>
@@ -107,6 +134,17 @@
                 }
             @endphp
             <x-study-score :correct="$current['score']['correct']" :total="$current['total']" :stats="$stats" />
+        @endif
+        @if ($current['review_positions'] ?? [])
+            <section class="practice-review" aria-labelledby="practice-review-title">
+                <h2 id="practice-review-title">{{ __('Correção das questões') }}</h2>
+                <div class="actions">
+                    @foreach ($current['review_positions'] as $position)
+                        <button type="button" class="question-arrow" id="practice-review-{{ $position }}" wire:click="explain({{ $position }})"
+                            aria-label="{{ __('Ver correção da questão :number', ['number' => $position]) }}">{{ $position }}</button>
+                    @endforeach
+                </div>
+            </section>
         @endif
         <div class="actions">
             <a class="button" href="{{ route('study.selection') }}">{{ __('Escolher outra atividade') }}</a>

@@ -39,7 +39,7 @@ final class StudyActorFromRequest
         return $session;
     }
 
-    private static function existingActor(Request $request): ?StudyActor
+    public static function existingActor(Request $request): ?StudyActor
     {
         $user = $request->user();
         if ($user instanceof User && $user->hasVerifiedEmail()) {

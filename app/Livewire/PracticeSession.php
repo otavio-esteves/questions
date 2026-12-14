@@ -23,6 +23,9 @@ final class PracticeSession extends Component
     public ?int $readingPosition = null;
 
     #[Locked]
+    public bool $explanationVisible = false;
+
+    #[Locked]
     public string $intentId;
 
     public ?string $selection = null;
@@ -33,13 +36,27 @@ final class PracticeSession extends Component
     /** @var PracticeView|null */
     private ?array $initial = null;
 
-    public function mount(string $publicId, PracticeItem $action, ?string $activityTitle = null): void
+    public function mount(string $publicId, PracticeItem $action, ?string $activityTitle = null, int $questionPosition = 0): void
     {
         $this->publicId = $publicId;
         $this->activityTitle = $activityTitle;
-        $this->initial = $action->view(StudyActorFromRequest::resolve(request()), $publicId);
+        $actor = StudyActorFromRequest::resolve(request());
+        $this->initial = $action->view($actor, $publicId);
         $this->position = $this->initial['position'];
         $this->intentId = (string) Str::uuid();
+        if ($this->initial['completed'] && $questionPosition >= 1 && $questionPosition <= $this->initial['cursor']) {
+            $this->initial = $action->view($actor, $publicId, $questionPosition, explain: true);
+            $this->readingPosition = $questionPosition;
+            $this->explanationVisible = isset($this->initial['explanation']);
+
+            return;
+        }
+
+        if ($questionPosition >= 1 && $questionPosition < $this->initial['cursor']
+            && in_array($this->initial['phase'], ['pending', 'answered', 'unavailable', 'skipped'], true)) {
+            $this->initial = $action->view($actor, $publicId, $questionPosition);
+            $this->readingPosition = $questionPosition;
+        }
     }
 
     public function submit(PracticeItem $action): void
@@ -65,13 +82,41 @@ final class PracticeSession extends Component
     public function read(int $position, PracticeItem $action): void
     {
         $this->initial = $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $position);
-        $this->readingPosition = $position === $this->initial['cursor'] ? null : $position;
+        $this->readingPosition = ! $this->initial['completed'] && $position === $this->initial['cursor'] ? null : $position;
+        $this->explanationVisible = false;
         $this->dispatch('practice-updated');
+    }
+
+    public function explain(PracticeItem $action, ?int $completedPosition = null): void
+    {
+        $view = $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $completedPosition ?? $this->readingPosition, explain: true);
+        abort_unless(($completedPosition === null || $view['completed'])
+            && (isset($view['explanation']) || ($view['completed'] && $view['phase'] === 'unavailable')), 404);
+        $this->initial = $view;
+        if ($completedPosition !== null) {
+            $this->readingPosition = $completedPosition;
+        }
+        $this->explanationVisible = isset($view['explanation']);
+        $this->dispatch($this->explanationVisible ? 'practice-explained' : 'practice-updated');
+    }
+
+    public function hideExplanation(): void
+    {
+        $this->explanationVisible = false;
+        $this->dispatch('practice-explanation-hidden');
+    }
+
+    public function showResults(): void
+    {
+        $position = $this->readingPosition;
+        $this->readingPosition = null;
+        $this->explanationVisible = false;
+        $this->dispatch('practice-result-opened', position: $position);
     }
 
     public function render(PracticeItem $action, EditorialMarkdown $markdown): View
     {
-        $current = $this->initial ?? $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $this->readingPosition);
+        $current = $this->initial ?? $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $this->readingPosition, $this->explanationVisible);
 
         return view('livewire.practice-session', ['current' => $current, 'markdown' => $markdown]);
     }
@@ -93,6 +138,7 @@ final class PracticeSession extends Component
     private function afterMutation(): void
     {
         $this->selection = null;
+        $this->explanationVisible = false;
         $this->intentId = (string) Str::uuid();
         $this->dispatch('practice-updated');
     }

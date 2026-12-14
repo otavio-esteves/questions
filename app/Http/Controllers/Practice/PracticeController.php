@@ -35,13 +35,14 @@ final class PracticeController
             return to_route('practice.index')->withErrors($error->errors());
         }
 
-        return to_route('practice.show', ['session' => $session->public_id] + ($path['context'] ?? []))
-            ->with('study_entrance', $session->public_id);
+        return to_route('practice.show', ['session' => $session->public_id] + ($path['context'] ?? []));
     }
 
     public function index(Request $request, PracticeItem $action): View
     {
-        return view('practice.index', ['sessions' => $action->activeSessions(StudyActorFromRequest::resolve($request))]);
+        $actor = StudyActorFromRequest::existingActor($request);
+
+        return view('practice.index', ['sessions' => $actor === null ? [] : $action->activeSessions($actor)]);
     }
 
     public function abandon(string $session, Request $request, PracticeItem $action): RedirectResponse

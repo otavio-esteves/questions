@@ -19,7 +19,7 @@
                     @foreach ($revisions as $revision)
                         <li>
                             <a class="text-link" href="{{ route('editorial.show', $revision) }}">{{ \Illuminate\Support\Str::limit(strip_tags($revision->stem_md), 100) }}</a>
-                            <p class="hint">{{ __('Revisão :number', ['number' => $revision->revision_no]) }} · {{ __('editorial.status.'.$revision->status) }}</p>
+                            <p class="hint">{{ $revision->reference_locator }} · {{ __('editorial.status.'.$revision->status) }}</p>
                         </li>
                     @endforeach
                 </ul>

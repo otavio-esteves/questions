@@ -23,7 +23,7 @@ use stdClass;
 /**
  * @phpstan-type Counts array{total:int,correct:int,incorrect:int,blank:int,invalid:int}
  * @phpstan-type Context array{StudySession, Collection<int, SessionItem>, Collection<int, Question>, Collection<int, QuestionRevision>, CarbonImmutable}
- * @phpstan-type ExamView array{phase:string,position:int,total:int,items:list<array{position:int,answered:bool,marked:bool}>,remaining_ms?:?int,version?:int,marked?:bool,selection?:?string,stem?:string,options?:list<array{id:string,text:string,correct?:bool,explanation?:string}>,original?:Counts,current?:Counts,as_of?:CarbonImmutable,outcome?:string,explanation?:string,revision?:int,reference_title?:string,reference_locator?:string,prompt_media?:list<string>,feedback_media?:list<string>}
+ * @phpstan-type ExamView array{phase:string,position:int,total:int,items:list<array{position:int,state:string,marked:bool,outcome?:string}>,remaining_ms?:?int,version?:int,marked?:bool,selection?:?string,stem?:string,options?:list<array{id:string,text:string,correct?:bool,explanation?:string}>,original?:Counts,current?:Counts,as_of?:CarbonImmutable,outcome?:string,question_id?:string,explanation?:string,revision?:int,reference_title?:string,reference_locator?:string,prompt_media?:list<string>,feedback_media?:list<string>,feedback_kind?:string}
  */
 final class ExamSession
 {
@@ -48,11 +48,15 @@ final class ExamSession
             $question = $questions->get($item->question_id) ?? throw new \LogicException('Questão pinada ausente.');
             $available = $this->available($question, $revision);
             $base = ['position' => $position, 'total' => $session->item_count, 'items' => array_values($items->map(fn (SessionItem $entry): array => [
-                'position' => $entry->position, 'answered' => $entry->selected_option_id !== null, 'marked' => $entry->marked,
+                'position' => $entry->position, 'state' => $this->answerState($entry, $questions, $revisions), 'marked' => $entry->marked,
             ])->all())];
 
             if ($session->status !== 'active') {
-                $scores = $this->scores($session, $items, $questions, $revisions) + ['as_of' => $now];
+                [$scores, $outcomes] = $this->scores($session, $items, $questions, $revisions);
+                $scores['as_of'] = $now;
+                $base['items'] = array_map(fn (array $entry): array => $entry + [
+                    'outcome' => $outcomes[$entry['position']] ?? 'invalid',
+                ], $base['items']);
                 if (! $correction) {
                     return $base + ['phase' => 'result'] + $scores;
                 }
@@ -66,11 +70,12 @@ final class ExamSession
 
                 return $base + [
                     'phase' => 'correction', 'outcome' => $attempt->outcome, 'stem' => $revision->stem_md,
-                    'revision' => $revision->revision_no, 'reference_title' => $revision->reference_title,
+                    'revision' => $revision->revision_no, 'question_id' => $question->public_id, 'reference_title' => $revision->reference_title,
                     'reference_locator' => $revision->reference_locator,
                     'selection' => $options->firstWhere('id', $attempt->option_id)?->public_id,
                     'prompt_media' => EditorialMedia::available($revision->media_bindings['prompt'] ?? []),
                     'feedback_media' => EditorialMedia::available($revision->media_bindings['feedback'] ?? []),
+                    'feedback_kind' => $revision->feedbackKind(),
                     'explanation' => $revision->explanation_md, 'options' => array_values($options->map(fn (Option $option): array => [
                         'id' => $option->public_id, 'text' => $option->text_md, 'correct' => $option->is_correct, 'explanation' => $option->explanation_md,
                     ])->all()),
@@ -94,7 +99,7 @@ final class ExamSession
                 'options' => array_values($options->map(fn (Option $option): array => [
                     'id' => $option->public_id, 'text' => $option->text_md,
                 ])->all()),
-            ];
+            ] + ($revision->origin === 'official_exam' ? ['reference_locator' => $revision->reference_locator] : []);
         }, 3);
     }
 
@@ -166,12 +171,12 @@ final class ExamSession
         return DB::transaction(function () use ($actor, $id, $confirmBlanks): string {
             $actor->lock();
             $context = $this->context($this->session($actor, $id));
-            [$session, $items] = $context;
+            [$session, $items, $questions, $revisions] = $context;
             if ($this->expire($context) || $session->status !== 'active') {
                 return 'result';
             }
 
-            if (! $confirmBlanks && $items->contains(fn (SessionItem $item): bool => $item->selected_option_id === null)) {
+            if (! $confirmBlanks && $items->contains(fn (SessionItem $item): bool => $this->answerState($item, $questions, $revisions) === 'blank')) {
                 return 'confirm';
             }
 
@@ -252,7 +257,7 @@ final class ExamSession
      * @param  Collection<int, SessionItem>  $items
      * @param  Collection<int, Question>  $questions
      * @param  Collection<int, QuestionRevision>  $revisions
-     * @return array{original: Counts, current: Counts}
+     * @return array{array{original: Counts, current: Counts}, array<int, string>}
      */
     private function scores(StudySession $session, Collection $items, Collection $questions, Collection $revisions): array
     {
@@ -265,16 +270,18 @@ final class ExamSession
 
         $attempts = DB::table('attempts')->whereIn('session_item_id', $items->modelKeys())->pluck('outcome', 'session_item_id');
         $current = $this->emptyCounts($session->item_count);
+        $outcomes = [];
         foreach ($items as $item) {
             $question = $questions->get($item->question_id) ?? throw new \LogicException('Questão pinada ausente.');
             $revision = $revisions->get($item->revision_id) ?? throw new \LogicException('Revisão pinada ausente.');
             $outcome = $this->available($question, $revision) ? $attempts->get($item->id) : 'invalid';
             if (in_array($outcome, ['correct', 'incorrect', 'blank', 'invalid'], true)) {
                 $current[$outcome]++;
+                $outcomes[$item->position] = $outcome;
             }
         }
 
-        return ['original' => $original, 'current' => $current];
+        return [['original' => $original, 'current' => $current], $outcomes];
     }
 
     /** @return Counts */
@@ -309,6 +316,22 @@ final class ExamSession
     private function available(Question $question, QuestionRevision $revision): bool
     {
         return $question->visibility === 'active' && $revision->status === 'published'
-            && $revision->validity === 'valid' && $revision->access === 'readable';
+            && $revision->validity === 'valid' && $revision->access === 'readable' && $revision->availableForStudy();
+    }
+
+    /**
+     * @param  Collection<int, Question>  $questions
+     * @param  Collection<int, QuestionRevision>  $revisions
+     */
+    private function answerState(SessionItem $item, Collection $questions, Collection $revisions): string
+    {
+        $question = $questions->get($item->question_id) ?? throw new \LogicException('Questão pinada ausente.');
+        $revision = $revisions->get($item->revision_id) ?? throw new \LogicException('Revisão pinada ausente.');
+
+        return match (true) {
+            ! $this->available($question, $revision) => 'invalid',
+            $item->selected_option_id === null => 'blank',
+            default => 'answered',
+        };
     }
 }

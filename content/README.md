@@ -20,6 +20,8 @@ PHP 8.3+ é usado pelo teste opcional de paridade de hash. A suíte informa SKIP
 
 Validação cobre estrutura, formatos, invariantes puras, taxonomia local e identidade dentro do lote. Não prova existência de URL, licença, revisão humana, sanitização, segurança do servidor ou invariantes de banco. O programa sempre informa `publication_authorized=false`.
 
+`feedback_kind` é opcional para questões de prova oficial. Use `official_key` quando a fonte oferece somente o gabarito e `official_comment` quando há um comentário oficial sem análise individual das alternativas. Os dois formatos seguem os mesmos momentos de liberação da correção. Sem esse campo, a correção mostra a explicação completa.
+
 ## Mudanças incompatíveis de 1.0
 
 | Mudança | Tratamento |

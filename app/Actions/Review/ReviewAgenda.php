@@ -4,6 +4,7 @@ namespace App\Actions\Review;
 
 use App\Models\Attempt;
 use App\Models\Question;
+use App\Models\QuestionRevision;
 use App\Models\User;
 use App\Study\ReviewSchedule;
 use Carbon\CarbonImmutable;
@@ -47,27 +48,44 @@ final class ReviewAgenda
     /** @return LengthAwarePaginator<int, stdClass> */
     public function queue(User $user): LengthAwarePaginator
     {
-        return DB::table('review_cards')->where('review_cards.user_id', $user->id)
-            ->join('questions', 'questions.id', '=', 'review_cards.question_id')
-            ->join('question_revisions', 'question_revisions.id', '=', 'questions.current_revision_id')
-            ->whereColumn('review_cards.reconciled_state_version', 'questions.content_state_version')
-            ->where('questions.visibility', 'active')->where('question_revisions.validity', 'valid')
-            ->where('question_revisions.access', 'readable')->whereNotNull('review_cards.due_at')
+        return $this->currentCards($user)
             ->select('questions.public_id', 'question_revisions.stem_md as prompt', 'review_cards.due_at', 'review_cards.stage', 'review_cards.suspended_at')
+            ->selectRaw('review_cards.due_at <= ? as is_due', [now()])
             ->orderByRaw('review_cards.suspended_at IS NOT NULL')->orderBy('review_cards.due_at')->orderBy('questions.id')->paginate(20);
     }
 
     /** @return list<int> */
     public function dueQuestions(User $user): array
     {
-        return array_values(DB::table('review_cards')->where('user_id', $user->id)
+        return array_values($this->currentCards($user)->whereNull('review_cards.suspended_at')
+            ->where('review_cards.due_at', '<=', now())->orderBy('review_cards.due_at')
+            ->orderBy('questions.id')->limit(10)->pluck('review_cards.question_id')->map(fn ($id): int => (int) $id)->all());
+    }
+
+    /** @return array{due: int, next: ?CarbonImmutable} */
+    public function availability(User $user): array
+    {
+        $now = now();
+        $summary = $this->currentCards($user)->whereNull('review_cards.suspended_at')->selectRaw(
+            'count(*) filter (where review_cards.due_at <= ?) as due, min(review_cards.due_at) filter (where review_cards.due_at > ?) as next',
+            [$now, $now],
+        )->first();
+
+        return [
+            'due' => (int) ($summary->due ?? 0),
+            'next' => isset($summary->next) ? CarbonImmutable::parse($summary->next)->setTimezone($user->timezone) : null,
+        ];
+    }
+
+    private function currentCards(User $user): Builder
+    {
+        return DB::table('review_cards')->where('review_cards.user_id', $user->id)
             ->join('questions', 'questions.id', '=', 'review_cards.question_id')
             ->join('question_revisions', 'question_revisions.id', '=', 'questions.current_revision_id')
             ->whereColumn('review_cards.reconciled_state_version', 'questions.content_state_version')
-            ->where('questions.visibility', 'active')->whereNull('review_cards.suspended_at')
-            ->where('question_revisions.validity', 'valid')->where('question_revisions.access', 'readable')
-            ->where('review_cards.due_at', '<=', now())->orderBy('review_cards.due_at')
-            ->orderBy('questions.id')->limit(10)->pluck('review_cards.question_id')->map(fn ($id): int => (int) $id)->all());
+            ->where('questions.visibility', 'active')->where('question_revisions.validity', 'valid')
+            ->when(! QuestionRevision::allowsLocalContent(), fn (Builder $query) => $query->where('question_revisions.license_code', '<>', 'pending'))
+            ->where('question_revisions.access', 'readable')->whereNotNull('review_cards.due_at');
     }
 
     public function suspend(User $user, Question $question, bool $suspend): void

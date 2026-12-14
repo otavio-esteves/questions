@@ -16,6 +16,10 @@ use Illuminate\Validation\ValidationException;
 
 final class StartStudySession
 {
+    public const EXAM_MAX_ITEMS = 90;
+
+    public const EXAM_MAX_MINUTES = 330;
+
     public function __construct(private readonly ListEligibleQuestions $catalog) {}
 
     /**
@@ -26,8 +30,8 @@ final class StartStudySession
     {
         abort_unless(in_array($mode, ['practice', 'exam', 'review'], true) && ($mode === 'practice' || $actor->userId !== null), 403);
         $data = Validator::make($input, [
-            'count' => ['sometimes', 'required', 'integer', 'between:1,50'],
-            'duration' => ['nullable', 'integer', 'between:5,180'],
+            'count' => ['sometimes', 'required', 'integer', 'between:1,'.($mode === 'exam' ? self::EXAM_MAX_ITEMS : 50)],
+            'duration' => ['nullable', 'integer', 'between:5,'.($mode === 'exam' ? self::EXAM_MAX_MINUTES : 180)],
             'question' => $mode === 'practice' ? ['sometimes', 'required', 'uuid'] : ['prohibited'],
         ])->validate();
         $count = isset($data['question']) ? 1 : (int) ($data['count'] ?? 10);
@@ -53,7 +57,31 @@ final class StartStudySession
                     : ['sessions' => __('Você atingiu o limite de sessões em andamento desta modalidade. Retome ou encerre uma delas para iniciar outra.')]);
             }
 
-            $candidates = $query->orderByDesc('id')->limit($count)->get(['id', 'question_id']);
+            $candidatesQuery = (clone $query)->select('question_revisions.id', 'question_revisions.question_id');
+            $prioritizeUnseen = $mode === 'practice' && ! isset($data['question']);
+            if ($prioritizeUnseen) {
+                $seen = DB::table('study_sessions')
+                    ->where('user_id', $actor->userId)->where('guest_actor_id', $actor->guestId)
+                    ->whereIn('mode', ['practice', 'review'])
+                    ->join('session_items', 'session_items.session_id', '=', 'study_sessions.id')
+                    ->whereColumn('session_items.position', '<=', 'study_sessions.cursor')
+                    ->where('session_items.state', '<>', 'unavailable')
+                    ->groupBy('session_items.question_id')
+                    ->selectRaw('session_items.question_id, max(session_items.id) as last_seen');
+
+                $candidatesQuery->leftJoinSub($seen, 'seen', 'seen.question_id', '=', 'question_revisions.question_id')
+                    ->addSelect('seen.last_seen')->orderByRaw('seen.last_seen ASC NULLS FIRST');
+            }
+
+            if ($mode === 'exam' && ($filters['exam'] ?? null) === ListEligibleQuestions::CNH_BANK) {
+                $candidatesQuery->orderByRaw("row_number() OVER (
+                    PARTITION BY taxonomy_snapshot->'topic'->>'key' ORDER BY random()
+                ), random()");
+            } elseif ($mode === 'exam' && isset($filters['exam'])) {
+                $candidatesQuery->orderByRaw("CASE WHEN import_metadata->'source'->>'number' ~ '^[0-9]{1,3}$'
+                    THEN (import_metadata->'source'->>'number')::integer END ASC NULLS LAST");
+            }
+            $candidates = $candidatesQuery->orderByDesc('question_revisions.id')->limit($count)->get();
             Question::query()->whereKey($candidates->pluck('question_id')->all())->orderBy('id')->lock('FOR SHARE')->get(['id']);
             $eligible = QuestionRevision::query()->eligible()->whereKey($candidates->modelKeys())
                 ->orderBy('id')->lock('FOR SHARE')->pluck('id')->all();
@@ -82,6 +110,7 @@ final class StartStudySession
             $session->forceFill([
                 'public_id' => (string) Str::uuid(), 'user_id' => $actor->userId, 'guest_actor_id' => $actor->guestId,
                 'mode' => $mode, 'status' => 'active', 'cursor' => 1, 'item_count' => $selected->count(),
+                'repeated_item_count' => $prioritizeUnseen ? $selected->whereNotNull('last_seen')->count() : 0,
                 'filters' => $filters, 'started_at' => $time, 'expires_at' => $expiresAt,
             ])->save();
             $items = [];

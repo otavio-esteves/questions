@@ -1,6 +1,7 @@
 <x-layout :title="__('Desempenho')">
     <section class="editor" aria-labelledby="performance-title">
         <header><h1 id="performance-title">{{ __('Desempenho') }}</h1></header>
+        <x-personal-study-nav />
         <x-editorial-errors />
         <form class="catalog-filters" method="get" action="{{ route('study.performance') }}">
             <div class="catalog-filter-grid">
@@ -9,9 +10,15 @@
             </div>
             <div class="catalog-actions"><button type="submit" class="button">{{ __('Aplicar período') }}</button></div>
         </form>
-        @foreach ([__('Primeira tentativa respondida registrada') => $first, __('Todas as tentativas respondidas') => $overall] as $label => $subjects)
-            <section class="editor-form">
-                <h2>{{ $label }}</h2>
+        @foreach (['first' => $first, 'overall' => $overall] as $indicator => $subjects)
+            <section @class(['editor-card performance-indicator', 'performance-first' => $indicator === 'first'])>
+                @if ($indicator === 'first')
+                    <h2>{{ __('Primeira resposta por questão') }}</h2>
+                    <p class="hint">{{ __('Conta a primeira tentativa respondida registrada para cada questão quando ela caiu no período selecionado.') }}</p>
+                @else
+                    <h2>{{ __('Todas as respostas') }}</h2>
+                    <p class="hint">{{ __('Inclui novas tentativas da mesma questão no período.') }}</p>
+                @endif
                 <ul class="catalog-list">
                     @forelse ($subjects as $subject)
                         <li>
@@ -26,7 +33,12 @@
                             @if ($subject->blank !== null)<p class="hint">{{ __(':count em branco', ['count' => $subject->blank]) }}</p>@endif
                         </li>
                     @empty
-                        <li>{{ __('Sem dados neste período.') }}</li>
+                        <li>
+                            <p>{{ __('Sem dados neste período.') }}</p>
+                            @if ($indicator === 'overall')
+                                <a class="button secondary" href="{{ route('study.selection') }}">{{ __('Escolher um treino') }}</a>
+                            @endif
+                        </li>
                     @endforelse
                 </ul>
             </section>

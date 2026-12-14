@@ -3,6 +3,7 @@
         <header>
             <h1 id="history-title">{{ __('Histórico') }}</h1>
         </header>
+        <x-personal-study-nav />
         <x-editorial-errors />
         <form class="catalog-filters" method="get" action="{{ route('study.history') }}">
             <div class="catalog-filter-grid">
@@ -31,9 +32,15 @@
                     @if ($entry->annulled)
                         <p class="hint">{{ __('Revisão anulada') }}</p>
                     @endif
+                    @if ($entry->prompt !== null && $entry->can_practice)
+                        <x-practice-question :question="$entry->question_id" :label="__('Praticar versão atual')" />
+                    @endif
                 </li>
             @empty
-                <li>{{ __('Nenhuma tentativa registrada para este filtro.') }}</li>
+                <li>
+                    <p>{{ __('Nenhuma tentativa registrada para este filtro.') }}</p>
+                    <div class="actions"><a class="button secondary" href="{{ route('study.selection') }}">{{ __('Escolher um treino') }}</a></div>
+                </li>
             @endforelse
         </ul>
         <x-page-nav :page="$entries" />

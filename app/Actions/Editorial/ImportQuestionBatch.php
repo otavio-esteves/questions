@@ -24,21 +24,27 @@ use LogicException;
  */
 final class ImportQuestionBatch
 {
-    public function __construct(private readonly EditorialMedia $media) {}
+    public function __construct(private readonly EditorialMedia $media, private readonly PublishQuestionRevision $publisher) {}
 
     /** @return list<ReportItem> */
-    public function handle(User $actor, string $path, bool $dryRun): array
+    public function handle(User $actor, string $path, bool $dryRun, bool $publish = false, bool $local = false): array
     {
         Gate::forUser($actor)->authorize('import', QuestionRevision::class);
+        if ($local && (! $publish || ! QuestionRevision::allowsLocalContent())) {
+            throw new ImportRejected('uso_local_indisponivel', 'publication');
+        }
         $entries = QuestionBatch::read($path);
 
         for ($attempt = 0; ; $attempt++) {
             try {
-                return DB::transaction(function () use ($actor, $entries, $dryRun): array {
+                return DB::transaction(function () use ($actor, $entries, $dryRun, $publish, $local): array {
                     $currentActor = EditorialRevision::lockActor($actor);
                     Gate::forUser($currentActor)->authorize('import', QuestionRevision::class);
+                    if ($publish && ! $dryRun) {
+                        EditorialMedia::serializePublication();
+                    }
 
-                    return $this->process($currentActor, $entries, $dryRun);
+                    return $this->process($currentActor, $entries, $dryRun, $publish, $local);
                 }, 3);
             } catch (ImportRejected $error) {
                 if ($error->codeName !== 'identidade_criada_em_paralelo' || $attempt === 2) {
@@ -53,7 +59,7 @@ final class ImportQuestionBatch
     /** @param non-empty-list<Entry> $entries
      * @return list<ReportItem>
      */
-    private function process(User $actor, array $entries, bool $dryRun): array
+    private function process(User $actor, array $entries, bool $dryRun, bool $publish, bool $local): array
     {
         $documents = array_column($entries, 'document');
         $uuids = array_unique(array_map(fn ($document): string => $document->id, $documents));
@@ -95,6 +101,7 @@ final class ImportQuestionBatch
         $plan = [];
         $report = [];
         $next = [];
+        $toPublish = [];
         foreach ($entries as $entry) {
             $document = $entry['document'];
             $question = $questions->get($document->id);
@@ -108,6 +115,11 @@ final class ImportQuestionBatch
             if ($question?->visibility === 'withdrawn') {
                 throw new ImportRejected('questao_retirada', $entry['path'], $document->id);
             }
+            $activate = $publish && $revision?->status !== 'published';
+            if ($activate && $document->rights->license === 'pending'
+                && (! $local || $document->source->kind !== 'official_exam')) {
+                throw new ImportRejected('direitos_pendentes', $entry['path'].'.rights.license', $document->id);
+            }
 
             if ($revision !== null) {
                 $record = $records->get($revision->id);
@@ -115,6 +127,9 @@ final class ImportQuestionBatch
                     || $record->imported_hash !== $entry['hash'] || (int) $record->draft_version !== $revision->draft_version
                     || $record->editorial_hash !== $revision->content_hash || $record->editorial_hash !== EditorialRevision::hash($revision)) {
                     throw new ImportRejected('conflito_de_revisao', $entry['path'], $document->id);
+                }
+                if ($activate) {
+                    $toPublish[] = $revision;
                 }
             } else {
                 $expected = $next[$document->id] ?? ($question === null ? 1 : ($latest[$question->id] ?? 0) + 1);
@@ -150,12 +165,16 @@ final class ImportQuestionBatch
 
             $report[] = [
                 'id' => $document->id, 'revision' => $document->revision, 'sha256' => $entry['hash'],
-                'result' => $revision !== null ? 'sem_mudanca' : ($dryRun ? 'criaria_rascunho' : 'rascunho_criado'),
+                'result' => match (true) {
+                    $activate => $dryRun ? 'publicaria' : 'publicada',
+                    $revision !== null => 'sem_mudanca',
+                    default => $dryRun ? 'criaria_rascunho' : 'rascunho_criado',
+                },
                 'duplicate_content' => $duplicate,
             ];
         }
 
-        if ($dryRun || $plan === []) {
+        if ($dryRun || ($plan === [] && $toPublish === [])) {
             return $report;
         }
 
@@ -172,7 +191,15 @@ final class ImportQuestionBatch
         foreach ($plan as $item) {
             $question = $questions->get($item['entry']['document']->id)
                 ?? throw new LogicException('Questão do plano de importação ausente.');
-            $this->persist($actor, $question, $item['entry'], $item['snapshot'], $item['fingerprint'], $item['bindings']);
+            $revision = $this->persist($actor, $question, $item['entry'], $item['snapshot'], $item['fingerprint'], $item['bindings']);
+            if ($publish) {
+                $toPublish[] = $revision;
+            }
+        }
+
+        usort($toPublish, fn (QuestionRevision $left, QuestionRevision $right): int => [$left->question_id, $left->revision_no] <=> [$right->question_id, $right->revision_no]);
+        foreach ($toPublish as $revision) {
+            $this->publisher->direct($actor, $revision, $revision->content_hash, $local);
         }
 
         return $report;
@@ -202,7 +229,7 @@ final class ImportQuestionBatch
      * @param  array{objective_id: int, taxonomy: array<string, array{key: string, label: string}>}  $snapshot
      * @param  array{}|array{prompt: list<string>, feedback: list<string>}  $bindings
      */
-    private function persist(User $actor, Question $question, array $entry, array $snapshot, string $fingerprint, array $bindings): void
+    private function persist(User $actor, Question $question, array $entry, array $snapshot, string $fingerprint, array $bindings): QuestionRevision
     {
         $document = $entry['document'];
         $revision = new QuestionRevision;
@@ -229,10 +256,10 @@ final class ImportQuestionBatch
             'draft_version' => 1,
             'content_hash' => str_repeat('0', 64),
             'media_bindings' => $bindings,
-            'import_metadata' => (object) [
+            'import_metadata' => (object) ([
                 'objective' => $document->objective, 'source' => $document->source,
                 'references' => $document->references, 'provenance' => $document->provenance,
-            ],
+            ] + (isset($document->feedback_kind) ? ['feedback_kind' => $document->feedback_kind] : [])),
         ])->save();
         $revision->setRelation('question', $question);
 
@@ -253,5 +280,7 @@ final class ImportQuestionBatch
             'fingerprint' => $fingerprint, 'created_at' => now(),
         ]);
         EditorialRevision::event($revision, $actor, 'draft_imported');
+
+        return $revision;
     }
 }

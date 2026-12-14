@@ -102,6 +102,11 @@ class EditorialRevision
             throw ValidationException::withMessages(['editorial' => __('Informe a licença, a evidência dos direitos e a atribuição.')]);
         }
 
+        self::assertMediaAvailable($revision);
+    }
+
+    public static function assertMediaAvailable(QuestionRevision $revision): void
+    {
         if (! empty($revision->media_bindings)) {
             $ids = EditorialMedia::ids($revision->media_bindings);
             if (! EditorialMedia::lockAvailable($ids)) {

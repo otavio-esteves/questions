@@ -15,9 +15,10 @@ use App\Http\Middleware\EditorialLaboratory;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
-Route::get('/estudar/{objetivo}/atividade/{atividade}', [StudySelectionController::class, 'activity'])->name('study.activity');
-Route::get('/estudar/{objetivo?}/{profissao?}', [StudySelectionController::class, 'index'])->name('study.selection');
-Route::get('/questoes', CatalogController::class)->name('catalog.index');
+Route::get('/estudar/{objetivo}/atividade/{atividade}', [StudySelectionController::class, 'activity'])
+    ->middleware('cache.headers:private;no_store')->name('study.activity');
+Route::get('/estudar/{objetivo?}/{profissao?}', [StudySelectionController::class, 'index'])->middleware('cache.headers:private;no_store')->name('study.selection');
+Route::get('/questoes', CatalogController::class)->middleware('cache.headers:private;no_store')->name('catalog.index');
 Route::get('/questoes/{question:public_id}/denunciar', [QuestionReportController::class, 'create'])
     ->whereUuid('question')->name('catalog.report');
 Route::post('/questoes/{question:public_id}/denunciar', [QuestionReportController::class, 'store'])
@@ -27,6 +28,12 @@ Route::get('/treinos', [PracticeController::class, 'index'])->middleware('cache.
 Route::get('/treino/{session}', [PracticeController::class, 'show'])->whereUuid('session')
     ->middleware('cache.headers:private;no_store')->name('practice.show');
 Route::post('/treino/{session}/encerrar', [PracticeController::class, 'abandon'])->whereUuid('session')->name('practice.abandon');
+Route::get('/estudo/{mode}/{session}/questoes/{position}/denunciar', [QuestionReportController::class, 'studyCreate'])
+    ->whereIn('mode', ['treino', 'simulado'])->whereUuid('session')->where('position', '[1-9][0-9]?')
+    ->middleware('cache.headers:private;no_store')->name('study.report');
+Route::post('/estudo/{mode}/{session}/questoes/{position}/denunciar', [QuestionReportController::class, 'studyStore'])
+    ->whereIn('mode', ['treino', 'simulado'])->whereUuid('session')->where('position', '[1-9][0-9]?')
+    ->middleware('throttle:question-reports')->name('study.report.store');
 Route::get('/midia/{mode}/{session}/{position}/{scope}/{asset}', StudyMediaController::class)
     ->whereIn('mode', ['treino', 'simulado'])->whereUuid(['session', 'asset'])->where('position', '[1-9][0-9]?')
     ->whereIn('scope', ['questao', 'explicacao'])->middleware('cache.headers:private;no_store')->name('study.media');

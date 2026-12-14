@@ -1,5 +1,6 @@
 <x-layout :title="__('Prévia editorial')">
     @vite('resources/js/study-math.js')
+    @php($direct = \App\Models\QuestionRevision::allowsLocalContent())
     <section class="editor" aria-labelledby="preview-heading">
         <header>
             <a class="text-link" href="{{ route('editorial.index') }}">{{ __('Voltar ao editorial') }}</a>
@@ -117,7 +118,7 @@
                 @if (in_array($revision->status, ['draft', 'rejected', 'approved'], true))
                     <a class="button secondary" href="{{ route('editorial.edit', $revision) }}">{{ __('Editar questão') }}</a>
                 @endif
-                @if ($revision->status === 'draft')
+                @if ($revision->status === 'draft' && ! $direct)
                     <form method="post" action="{{ route('editorial.submit', $revision) }}">
                         @csrf
                         <input type="hidden" name="draft_version" value="{{ $revision->draft_version }}">
@@ -125,15 +126,14 @@
                     </form>
                 @endif
             @endcan
-            @can('publish', $revision)
-                @if ($revision->status === 'approved')
-                    <form method="post" action="{{ route('editorial.publish', $revision) }}">
-                        @csrf
-                        <input type="hidden" name="reviewed_hash" value="{{ $revision->content_hash }}">
-                        <button type="submit" class="button">{{ __('Publicar no laboratório') }}</button>
-                    </form>
-                @endif
-            @endcan
+            @if (($direct && in_array($revision->status, ['draft', 'in_review', 'approved'], true) && (auth()->user()?->can('update', $revision) || auth()->user()?->can('publish', $revision)))
+                || (! $direct && $revision->status === 'approved' && auth()->user()?->can('publish', $revision)))
+                <form method="post" action="{{ route('editorial.publish', $revision) }}">
+                    @csrf
+                    <input type="hidden" name="reviewed_hash" value="{{ $revision->content_hash }}">
+                    <button type="submit" class="button">{{ __('Adicionar ao treino') }}</button>
+                </form>
+            @endif
         </div>
 
         @can('restrict', $revision)
@@ -153,7 +153,7 @@
         @endcan
 
         @can('review', $revision)
-            @if ($revision->status === 'in_review')
+            @if ($revision->status === 'in_review' && ! $direct)
                 <form class="editor-card" method="post" action="{{ route('editorial.review', $revision) }}">
                     @csrf
                     <input type="hidden" name="reviewed_hash" value="{{ $revision->content_hash }}">

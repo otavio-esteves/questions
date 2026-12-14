@@ -40,7 +40,9 @@ class QuestionController
             UserRole::Student => abort(403),
         };
 
-        return view('editorial.index', ['revisions' => $revisions->latest('id')->paginate(20, ['id', 'stem_md', 'revision_no', 'status'])]);
+        return view('editorial.index', ['revisions' => $revisions->latest('id')->paginate(20, [
+            'id', 'stem_md', 'revision_no', 'status', 'validity', 'reference_locator',
+        ])]);
     }
 
     public function create(): View
@@ -139,11 +141,15 @@ class QuestionController
 
     public function publish(Request $request, QuestionRevision $revision, PublishQuestionRevision $action): RedirectResponse
     {
-        Gate::authorize('publish', $revision);
         $data = $request->validate(['reviewed_hash' => ['required', 'string', 'size:64']]);
-        $action->handle($this->actor($request), $revision, $data['reviewed_hash']);
+        $actor = $this->actor($request);
+        if (QuestionRevision::allowsLocalContent()) {
+            $action->direct($actor, $revision, $data['reviewed_hash'], local: true);
+        } else {
+            $action->handle($actor, $revision, $data['reviewed_hash']);
+        }
 
-        return to_route('editorial.show', $revision)->with('status', __('Questão publicada no laboratório.'));
+        return to_route('editorial.show', $revision)->with('status', __('Questão disponível no treino.'));
     }
 
     private function actor(Request $request): User

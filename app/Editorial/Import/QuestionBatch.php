@@ -10,7 +10,7 @@ use stdClass;
 /**
  * @phpstan-type Alternative object{id: string, text_md: string, explanation_md: string, is_correct: bool, truth_value?: bool}
  * @phpstan-type Reference object{title: string, locator: string, kind: string, url?: string, accessed_on?: string}
- * @phpstan-type QuestionDocument object{id: string, revision: int, type: string, locale: string, stem_md: string, explanation_md: string, objective: string, objective_key: string, taxonomy: object{area: string, discipline: string, topic: string}, difficulty: string, change_kind: string, options: list<Alternative>, source: object{kind: string, exam?: string, organization?: string, year?: int, role?: string, exam_url?: string, answer_key_url?: string}, rights: object{license: string, evidence: string, attribution: string}, references: non-empty-list<Reference>, media_ids: list<string>, provenance: object{method: string, notes: string, created_on: string}}
+ * @phpstan-type QuestionDocument object{id: string, revision: int, type: string, locale: string, stem_md: string, explanation_md: string, feedback_kind?: string, objective: string, objective_key: string, taxonomy: object{area: string, discipline: string, topic: string}, difficulty: string, change_kind: string, options: list<Alternative>, source: object{kind: string, exam?: string, organizer?: string, year?: int, role?: string, source_url?: string, official_key_url?: string, number?: string}, rights: object{license: string, evidence: string, attribution: string}, references: non-empty-list<Reference>, media_ids: list<string>, provenance: object{method: string, notes: string, created_on: string}}
  * @phpstan-type Entry array{document: QuestionDocument, hash: string, path: string}
  */
 final class QuestionBatch
@@ -53,6 +53,9 @@ final class QuestionBatch
             }
 
             /** @var QuestionDocument $item */
+            if (isset($item->feedback_kind) && $item->source->kind !== 'official_exam') {
+                throw new ImportRejected('formato_de_correcao_exige_fonte_oficial', $prefix.'.feedback_kind', $item->id);
+            }
             $encoded = CanonicalQuestionJson::encode($item);
             if (self::containsNullByte($item)) {
                 throw new ImportRejected('controle_nulo_incompativel_com_banco', $prefix, $item->id);

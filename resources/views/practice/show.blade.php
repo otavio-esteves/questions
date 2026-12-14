@@ -4,6 +4,5 @@
 @endphp
 <x-layout :title="__('Treino')" :back="\App\Study\StudyPaths::back($context)" mode="study">
     @vite('resources/js/study-math.js')
-    <x-study-entrance :session-id="$publicId" :title="$activityTitle ?? __('Treino')" />
-    <div data-study-room><livewire:practice-session :public-id="$publicId" :activity-title="$activityTitle" /></div>
+    <div data-study-room><livewire:practice-session :public-id="$publicId" :activity-title="$activityTitle" :question-position="request()->integer('questao')" /></div>
 </x-layout>

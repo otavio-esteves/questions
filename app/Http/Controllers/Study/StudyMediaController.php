@@ -15,9 +15,10 @@ final class StudyMediaController
     public function __invoke(string $mode, string $session, int $position, string $scope, string $asset, Request $request, PracticeItem $practice, ExamSession $exam): Response
     {
         $actor = StudyActorFromRequest::resolve($request);
-        $image = DB::transaction(function () use ($mode, $session, $position, $scope, $asset, $actor, $practice, $exam): ?Response {
+        $explain = $scope === 'explicacao' && $mode === 'treino' && $request->hasValidSignature(false);
+        $image = DB::transaction(function () use ($mode, $session, $position, $scope, $asset, $actor, $practice, $exam, $explain): ?Response {
             $page = $mode === 'treino'
-                ? $practice->view($actor, $session, $position)
+                ? $practice->view($actor, $session, $position, $explain)
                 : $exam->view($actor, $session, $position, true);
             $allowed = $scope === 'questao' ? ($page['prompt_media'] ?? []) : ($page['feedback_media'] ?? []);
 

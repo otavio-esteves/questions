@@ -1,36 +1,62 @@
 <x-layout :title="$title" :back="\App\Study\StudyPaths::back($context)" mode="selection">
-    <section class="screen selection reveal" aria-labelledby="activity-heading">
+    <section class="screen selection" aria-labelledby="activity-heading">
         <header class="lead">
             <p class="hint">{{ $subtitle }}</p>
             <h1 id="activity-heading" tabindex="-1">{{ $title }}</h1>
             @if ($count > 0)
-                <p class="hint">{{ trans_choice(':count questão de prática|:count questões de prática', $count) }}</p>
+                <p class="hint">{{ trans_choice(':count questão disponível|:count questões disponíveis', $count) }}</p>
             @endif
         </header>
         @if ($count > 0)
-            <div class="choice-list">
-                @unless ($isInterview)
-                    <a class="choice" href="{{ route('exam.index', $filters + $context) }}">
-                        <span class="choice-copy">
-                            <strong>{{ __('Montar simulado') }}</strong>
-                            <span class="hint">{{ auth()->user()?->hasVerifiedEmail() ? __('Escolha a quantidade e o tempo') : __('Disponível com uma conta verificada') }}</span>
-                        </span>
-                        <span class="choice-arrow" aria-hidden="true">→</span>
-                    </a>
-                @endunless
-                <form method="post" action="{{ route('practice.start') }}">
+            <div class="activity-mode">
+                <form method="post" action="{{ route('practice.start') }}" class="editor-card">
                     @csrf
                     @foreach ($filters + $context as $field => $value)
                         <input type="hidden" name="{{ $field }}" value="{{ $value }}">
                     @endforeach
-                    <button class="choice" type="submit">
-                        <span class="choice-copy"><strong>{{ __('Começar treino') }}</strong><span class="hint">{{ __('Receba a correção após cada resposta') }}</span></span>
-                        <span class="choice-arrow" aria-hidden="true">→</span>
-                    </button>
+                    <input type="hidden" name="count" value="{{ min(10, $count) }}">
+                    <h2>{{ __('Treino') }}</h2>
+                    <p>{{ trans_choice(':count questão com correção sob demanda.|:count questões com correção sob demanda e no final.', min(10, $count)) }}</p>
+                    <button class="button" type="submit">{{ __('Começar treino') }}</button>
                 </form>
+                @unless ($isInterview)
+                    <section class="editor-card">
+                        <h2>{{ __('Simulado') }}</h2>
+                        <p>{{ __('Escolha a quantidade de questões e veja a correção no final.') }}</p>
+                        @unless (auth()->user()?->hasVerifiedEmail())
+                            <p class="hint">{{ __('É preciso entrar com uma conta verificada.') }}</p>
+                        @endunless
+                        <a class="button secondary" href="{{ route('exam.index', $filters + $context) }}">{{ __('Montar simulado') }}</a>
+                    </section>
+                @endunless
             </div>
-        @else
-            <p class="section hint">{{ __('Nenhuma questão disponível para esta atividade.') }}</p>
+            <div class="actions">
+                <a class="button secondary" href="{{ route('catalog.index', $filters) }}">{{ __('Ver todas as questões') }}</a>
+            </div>
+        @endif
+        @if ($count === 0 && ! $isInterview)
+            <div class="editor-card">
+                <p>{{ __('As questões desta atividade estão em preparação para o treino.') }}</p>
+            </div>
+        @endif
+        @if ($sources !== [] && $isInterview)
+            <section class="study-sources" aria-labelledby="sources-heading">
+                <h2 id="sources-heading">{{ __('Preparação para entrevista') }}</h2>
+                <ul>
+                    @foreach ($sources as $source)
+                        @continue(isset($source['key_url']))
+                        <li class="editor-card">
+                            <h3>{{ __($source['title']) }}</h3>
+                            <p class="hint">{{ __($source['description']) }}</p>
+                            <div class="actions source-actions">
+                                <a class="button secondary" href="{{ $source['url'] }}" aria-label="{{ __('Abrir fonte de :title', ['title' => __($source['title'])]) }}">{{ __('Abrir fonte') }} <span aria-hidden="true">↗</span></a>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @elseif ($count === 0 && $isInterview)
+            <div class="actions"><a class="button secondary" href="{{ route('catalog.index') }}">{{ __('Explorar catálogo') }}</a></div>
         @endif
     </section>
 </x-layout>

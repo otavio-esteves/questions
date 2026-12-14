@@ -20,10 +20,16 @@ final class ExamController
         $path = StudyPaths::activity($input);
         [$questions, $filters] = $catalog->filtered(($path['activity']['filter'] ?? []) + $input);
 
+        $available = $questions->count();
+
         return view('exam.index', [
             'filters' => $filters,
             'context' => $path['context'] ?? [],
-            'defaultCount' => $path !== null ? max(1, min(10, $questions->count())) : 10,
+            'available' => $available,
+            'defaultCount' => max(1, min($path['activity']['exam_count'] ?? 10, $available)),
+            'defaultDuration' => $path['activity']['exam_duration'] ?? null,
+            'maxCount' => min(StartStudySession::EXAM_MAX_ITEMS, $available),
+            'maxMinutes' => StartStudySession::EXAM_MAX_MINUTES,
             'sessions' => StudySession::query()->where('user_id', $actor->userId)->where('mode', 'exam')->latest('id')->paginate(20),
         ]);
     }
@@ -34,8 +40,7 @@ final class ExamController
         $path = StudyPaths::activity($input);
         $session = $action->handle(StudyActorFromRequest::resolve($request), ($path['activity']['filter'] ?? []) + $input, 'exam');
 
-        return to_route('exam.show', ['session' => $session->public_id] + ($path['context'] ?? []))
-            ->with('study_entrance', $session->public_id);
+        return to_route('exam.show', ['session' => $session->public_id] + ($path['context'] ?? []));
     }
 
     public function show(string $session): View

@@ -15,6 +15,16 @@ use stdClass;
 
 final class PersonalStudyRecords
 {
+    private const PRACTICE_AVAILABLE = <<<'SQL'
+        questions.visibility = 'active' AND EXISTS (
+            SELECT 1 FROM question_revisions AS current_revision
+            WHERE current_revision.id = questions.current_revision_id
+                AND current_revision.status = 'published'
+                AND current_revision.validity = 'valid' AND current_revision.access = 'readable'
+                AND (cast(? as boolean) OR current_revision.license_code <> 'pending')
+        ) AS can_practice
+        SQL;
+
     /** @return LengthAwarePaginator<int, stdClass> */
     public function history(User $actor, mixed $outcome = null, mixed $from = null, mixed $through = null): LengthAwarePaginator
     {
@@ -45,8 +55,13 @@ final class PersonalStudyRecords
             ->join('questions', 'questions.id', '=', 'attempts.question_id')
             ->select('attempts.public_id', 'attempts.kind', 'attempts.outcome', 'attempts.effective_at',
                 'question_revisions.revision_no', 'study_sessions.mode', 'questions.public_id as question_id')
-            ->selectRaw("CASE WHEN question_revisions.access = 'readable' AND questions.visibility = 'active' THEN question_revisions.stem_md END AS prompt")
-            ->selectRaw("question_revisions.validity = 'annulled' as annulled");
+            ->selectRaw(<<<'SQL'
+                CASE WHEN question_revisions.access = 'readable' AND questions.visibility = 'active'
+                    AND (cast(? as boolean) OR question_revisions.license_code <> 'pending')
+                    THEN question_revisions.stem_md END AS prompt
+                SQL, [QuestionRevision::allowsLocalContent()])
+            ->selectRaw("question_revisions.validity = 'annulled' as annulled")
+            ->selectRaw(self::PRACTICE_AVAILABLE, [QuestionRevision::allowsLocalContent()]);
 
         return $query->orderByDesc('attempts.effective_at')->orderByDesc('attempts.id')->paginate(20, total: fn () => $attempts->count())
             ->appends(array_filter($data, fn ($value) => $value !== null));
@@ -64,8 +79,9 @@ final class PersonalStudyRecords
             ->selectRaw(<<<'SQL'
                 CASE WHEN questions.visibility = 'active' AND question_revisions.access = 'readable'
                     AND question_revisions.validity = 'valid' AND question_revisions.status = 'published'
+                    AND (cast(? as boolean) OR question_revisions.license_code <> 'pending')
                     THEN question_revisions.stem_md END AS prompt
-                SQL)
+                SQL, [QuestionRevision::allowsLocalContent()])
             ->orderByDesc('bookmarks.created_at')->orderByDesc('bookmarks.question_id')->paginate(20);
     }
 
@@ -109,6 +125,7 @@ final class PersonalStudyRecords
             ->leftJoinSub($manual, 'manual', fn ($join) => $join->on('manual.question_id', '=', 'counts.question_id')
                 ->on('manual.learning_generation', '=', 'counts.learning_generation'))
             ->select('questions.public_id as question_id', 'counts.error_count', 'latest_error.effective_at', 'question_revisions.stem_md as prompt')
+            ->selectRaw(self::PRACTICE_AVAILABLE, [QuestionRevision::allowsLocalContent()])
             ->selectRaw(<<<'SQL'
                 CASE WHEN greatest(coalesce(counts.last_correct_id, 0), coalesce(manual.last_resolved, 0)) >= counts.last_error_id
                     THEN 'resolved' ELSE 'open' END AS status
@@ -144,6 +161,7 @@ final class PersonalStudyRecords
     {
         return $this->attempts($actor)->where('questions.visibility', 'active')
             ->where('question_revisions.access', 'readable')->where('question_revisions.validity', 'valid')
+            ->when(! QuestionRevision::allowsLocalContent(), fn (Builder $query) => $query->where('question_revisions.license_code', '<>', 'pending'))
             ->whereColumn('attempts.learning_generation', 'questions.learning_generation');
     }
 

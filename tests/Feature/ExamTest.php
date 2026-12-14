@@ -35,7 +35,7 @@ it('oferece simulado opcional sem tempo, fixa itens e protege a sessão e a corr
     Livewire::test(ExamRoom::class, ['publicId' => $session->public_id])->call('seeCorrection')->assertForbidden();
     Livewire::test(ExamRoom::class, ['publicId' => $session->public_id])
         ->set('selection', $correct->public_id)->set('marked', true)
-        ->call('save', true)->assertSee('Resposta salva.')->assertSet('position', 2)->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+        ->call('save', true)->assertSee('Questão 1 salva.')->assertSet('position', 2)->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
     expect($session->fresh()->cursor)->toBe(2);
     $this->assertDatabaseHas('session_items', ['id' => $first->id, 'marked' => true, 'version' => 1, 'selected_option_id' => $correct->id]);
     $this->assertDatabaseCount('attempts', 0);
@@ -61,6 +61,50 @@ it('trata reenvio e versão de abas diferentes antes do fechamento atômico', fu
     expect($exam->finalize($this->actor, $session->public_id, true))->toBe('result');
     $this->assertDatabaseCount('attempts', 2);
     $this->assertDatabaseHas('exam_results', ['session_id' => $session->id, 'correct' => 1, 'blank' => 1]);
+});
+
+it('mostra indisponibilidade no mapa e confirma apenas quando há branco válido', function (bool $withdrawn): void {
+    $this->actingAs($this->student)->post(route('exam.start'), ['count' => 2])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $first = $session->items()->where('position', 1)->sole();
+    $second = $session->items()->where('position', 2)->sole();
+    $option = $first->revision->options()->where('is_correct', true)->sole();
+    if ($withdrawn) {
+        DB::table('questions')->where('id', $second->question_id)->update(['visibility' => 'withdrawn']);
+    } else {
+        DB::table('question_revisions')->where('id', $second->revision_id)->update(['validity' => 'annulled']);
+    }
+
+    $exam = app(ExamSession::class);
+    expect($exam->finalize($this->actor, $session->public_id, false))->toBe('confirm');
+    expect($exam->save($this->actor, $session->public_id, 1, 0, $option->public_id, false, (string) Str::uuid(), true))->toBe('saved');
+    Livewire::test(ExamRoom::class, ['publicId' => $session->public_id])
+        ->assertSee('Questão indisponível')->assertSee('Questão 2 · Indisponível')->assertSee('0 em branco')
+        ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')
+        ->call('finish')->assertSee('Resultado do simulado')->assertDontSee('Finalizar com questões em branco?');
+    $this->assertDatabaseHas('exam_results', ['session_id' => $session->id, 'correct' => 1, 'blank' => 0, 'invalid' => 1]);
+})->with(['anulada' => false, 'retirada' => true]);
+
+it('retoma a correção da questão denunciada apenas para o dono após o fechamento', function (): void {
+    $this->actingAs($this->student)->post(route('exam.start'), ['count' => 2])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $item = $session->items()->where('position', 2)->sole();
+    $params = ['mode' => 'simulado', 'session' => $session->public_id, 'position' => 2];
+    $back = route('exam.show', ['session' => $session->public_id, 'questao' => 2]);
+
+    $this->get($back)->assertOk()->assertSee('data-question-position="1"', false)->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+    $this->get(route('study.report', $params))->assertNotFound();
+    expect(app(ExamSession::class)->finalize($this->actor, $session->public_id, true))->toBe('result');
+    $this->get(route('study.report', $params))->assertOk()->assertSee($back)->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+    $this->post(route('study.report.store', $params), [
+        'revision' => 1, 'category' => 'error', 'description' => 'Conferir questão do simulado.',
+    ])->assertRedirect($back);
+    $this->get($back)->assertOk()->assertSee('data-question-position="2"', false)
+        ->assertSeeText($item->revision->stem_md)->assertSeeText('Denúncia enviada para análise.');
+
+    DB::table('questions')->where('id', $item->question_id)->update(['visibility' => 'withdrawn']);
+    $this->get($back)->assertOk()->assertSeeText('Questão indisponível')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+    $this->actingAs(User::factory()->create())->get($back)->assertNotFound();
 });
 
 it('confirma a expiração antes de responder ao save tardio e mantém a correção reautorizada', function (): void {

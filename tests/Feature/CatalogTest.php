@@ -3,13 +3,16 @@
 use App\Actions\Editorial\ManageQuestionReview;
 use App\Actions\Editorial\PublishQuestionRevision;
 use App\Actions\Editorial\SaveQuestionDraft;
+use App\Editorial\EditorialRevision;
 use App\Enums\UserRole;
+use App\Livewire\PracticeSession;
 use App\Models\LearningObjective;
 use App\Models\QuestionRevision;
 use App\Models\User;
 use Database\Seeders\EditorialLaboratorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
@@ -46,6 +49,67 @@ function publishCatalogDraft(QuestionRevision $draft): void
 
 beforeEach(fn () => $this->seed(EditorialLaboratorySeeder::class));
 
+it('mantém a seleção de temas sem trocar um treino indisponível por um PDF', function (): void {
+    config(['questions.official_catalog_only' => true]);
+    $draft = catalogDraft('Questão criada para o laboratório');
+    publishCatalogDraft($draft);
+
+    $this->get(route('study.selection'))->assertOk()->assertSee('id="choice-enem"', false);
+    $this->get(route('study.selection', ['objetivo' => 'enem']))
+        ->assertOk()->assertSee('id="choice-matematica"', false);
+    $this->get(route('study.activity', ['objetivo' => 'enem', 'atividade' => 'matematica']))
+        ->assertOk()->assertSeeText('As questões desta atividade estão em preparação para o treino.')
+        ->assertDontSeeText('Abrir prova')->assertDontSeeText('Gabarito oficial')
+        ->assertDontSeeText('Começar treino');
+    $this->get(route('study.activity', [
+        'objetivo' => 'entrevista', 'profissao' => 'desenvolvimento-de-software', 'atividade' => 'entrevista-comportamental',
+    ]))->assertOk()->assertSeeText('O que você busca na próxima vaga?')->assertDontSeeText('Gabarito oficial');
+    $this->get(route('catalog.index'))->assertOk()->assertDontSeeText($draft->stem_md);
+    $this->from(route('catalog.index'))->post(route('practice.start'), ['question' => $draft->question->public_id])
+        ->assertRedirect(route('catalog.index'))->assertSessionHasErrors('practice');
+});
+
+it('ativa uma questão oficial no treino comum sem parecer e limita direitos pendentes ao ambiente local', function (): void {
+    config(['questions.official_catalog_only' => true]);
+    $draft = catalogDraft('Questão oficial de teste');
+    $draft->forceFill(['origin' => 'official_exam', 'license_code' => 'pending'])->save();
+    $draft->forceFill(['content_hash' => EditorialRevision::hash($draft->refresh())])->save();
+    $args = ['revisions' => [$draft->id], '--actor' => $draft->author_id, '--local' => true];
+
+    $this->artisan('questions:publish', $args)->assertFailed();
+    $this->get(route('catalog.index'))->assertDontSeeText($draft->stem_md);
+
+    config(['questions.local_content' => true]);
+    $this->artisan('questions:publish', $args)->assertSuccessful();
+    $this->artisan('questions:publish', $args)->assertSuccessful();
+    expect($draft->fresh()->status)->toBe('published')->and($draft->fresh()->license_code)->toBe('pending');
+    expect($draft->question->fresh()->current_revision_id)->toBe($draft->id);
+    $this->assertDatabaseCount('revision_reviews', 0);
+    expect(DB::table('revision_events')->where('revision_id', $draft->id)->where('kind', 'published')->count())->toBe(1);
+
+    $topic = ['objetivo' => 'enem', 'atividade' => 'matematica'];
+    $this->get(route('study.activity', $topic))->assertOk()
+        ->assertSeeText('1 questão disponível')->assertSeeText('Começar treino')->assertDontSeeText('Prévia local');
+    $this->get(route('catalog.index'))->assertSeeText($draft->stem_md);
+    $response = $this->post(route('practice.start'), $topic + ['count' => 1])->assertRedirect();
+    $id = basename((string) parse_url($response->headers->get('Location'), PHP_URL_PATH));
+    $this->get(route('practice.show', $id))->assertOk()->assertSeeText($draft->stem_md)
+        ->assertDontSeeText('MARCADOR_PRIVADO_EXPLICACAO');
+    $response = $this->actingAs(User::factory()->create())
+        ->post(route('practice.start'), $topic + ['count' => 1])->assertRedirect();
+    $id = basename((string) parse_url($response->headers->get('Location'), PHP_URL_PATH));
+    $option = $draft->options()->where('is_correct', true)->sole();
+    Livewire::test(PracticeSession::class, ['publicId' => $id])
+        ->set('selection', $option->public_id)->call('submit')->assertSeeText('Resposta correta')
+        ->call('explain')->assertSeeText('MARCADOR_PRIVADO_EXPLICACAO');
+    $this->assertDatabaseCount('attempts', 1);
+
+    config(['questions.local_content' => false]);
+    $this->get(route('catalog.index'))->assertDontSeeText($draft->stem_md);
+    $this->get(route('practice.show', $id))->assertDontSeeText($draft->stem_md)
+        ->assertDontSeeText('MARCADOR_PRIVADO_EXPLICACAO');
+});
+
 it('lista somente revisões correntes elegíveis e não expõe soluções', function (): void {
     $active = catalogDraft('Questão ativa sobre múltiplos');
     publishCatalogDraft($active);
@@ -71,6 +135,7 @@ it('combina filtros, mantém os filtros nas páginas e aceita metadados declarad
         $draft = catalogDraft('Amostra paginada número '.$count);
         publishCatalogDraft($draft);
     }
+    $lastSample = $draft;
 
     // This fixture verifies the filter against the same metadata shape used by the importer.
     $draft = catalogDraft('Questão com filtros por metadados');
@@ -91,6 +156,15 @@ it('combina filtros, mantém os filtros nas páginas e aceita metadados declarad
     $this->get(route('catalog.index', $filters + ['page' => 2]))->assertOk()->assertSeeText('Amostra paginada número 1');
     $this->get(route('catalog.index', $filters + ['organization' => 'banca fictícia', 'year' => 2025, 'role' => 'Analista']))
         ->assertOk()->assertSeeText($draft->stem_md)->assertDontSeeText('Amostra paginada');
+
+    $search = ['q' => 'Amostra paginada'] + $filters;
+    $lastPage = route('catalog.index', $search + ['page' => 2]);
+    $this->get(route('catalog.index', $filters + ['page' => 99] + $search))->assertRedirect($lastPage);
+    $this->get($lastPage)->assertOk()->assertSeeText('Página 2 de 2');
+    DB::table('questions')->where('id', $lastSample->question_id)->update(['visibility' => 'withdrawn']);
+    $this->get($lastPage)->assertRedirect(route('catalog.index', $search));
+    $this->get(route('catalog.index', $search))->assertOk()->assertSeeText('20 questões disponíveis')
+        ->assertDontSeeText('Nenhuma questão disponível com esses filtros.');
 });
 
 it('permite denunciar como visitante com limite e mantém triagem privada', function (): void {
@@ -120,4 +194,22 @@ it('permite denunciar como visitante com limite e mantém triagem privada', func
     $this->post(route('editorial.reports.resolve', $id), ['resolution' => 'Triagem fictícia concluída.'])->assertRedirect();
     $this->assertDatabaseHas('question_reports', ['id' => $id, 'status' => 'resolved', 'resolved_by' => $reviewer->id]);
     $this->post(route('editorial.reports.resolve', $id), ['resolution' => 'Segunda resolução.'])->assertConflict();
+});
+
+it('busca somente no enunciado publicado e aplica a busca ao treino', function (): void {
+    $matched = catalogDraft('Um múltiplo de cem');
+    publishCatalogDraft($matched);
+    publishCatalogDraft(catalogDraft('Outro exercício publicado'));
+    catalogDraft('Múltiplo ainda em rascunho');
+
+    $this->get(route('catalog.index', ['q' => 'MÚLTIPLO']))->assertOk()
+        ->assertSeeText($matched->stem_md)
+        ->assertDontSeeText('Outro exercício publicado')
+        ->assertDontSeeText('Múltiplo ainda em rascunho');
+    $this->get(route('catalog.index', ['q' => 'MARCADOR_PRIVADO_EXPLICACAO']))->assertOk()
+        ->assertSeeText('Nenhuma questão disponível');
+    $this->get(route('catalog.index', ['q' => '%']))->assertOk()->assertSeeText('Nenhuma questão disponível');
+
+    $this->post(route('practice.start'), ['q' => 'múltiplo', 'count' => 1])->assertRedirect();
+    $this->assertDatabaseHas('session_items', ['revision_id' => $matched->id]);
 });

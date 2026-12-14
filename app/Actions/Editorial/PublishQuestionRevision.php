@@ -13,34 +13,51 @@ class PublishQuestionRevision
 {
     public function handle(User $actor, QuestionRevision $candidate, string $expectedHash): void
     {
-        DB::transaction(function () use ($actor, $candidate, $expectedHash): void {
+        $this->publish($actor, $candidate, $expectedHash, direct: false, local: false);
+    }
+
+    public function direct(User $actor, QuestionRevision $candidate, string $expectedHash, bool $local = false): void
+    {
+        abort_if($local && ! QuestionRevision::allowsLocalContent(), 403);
+        $this->publish($actor, $candidate, $expectedHash, direct: true, local: $local);
+    }
+
+    private function publish(User $actor, QuestionRevision $candidate, string $expectedHash, bool $direct, bool $local): void
+    {
+        DB::transaction(function () use ($actor, $candidate, $expectedHash, $direct, $local): void {
             $actor = EditorialRevision::lockActor($actor);
             EditorialMedia::serializePublication();
             $revision = EditorialRevision::lock($candidate);
-            Gate::forUser($actor)->authorize('publish', $revision);
+            $gate = Gate::forUser($actor);
+            if (! $local || ! $gate->allows('update', $revision)) {
+                $gate->authorize('publish', $revision);
+            }
 
             $question = $revision->question;
             abort_unless($question !== null && hash_equals($revision->content_hash, $expectedHash), 409,
                 __('O conteúdo mudou. Reabra a prévia antes de publicar.'));
 
             if ($revision->status === 'published' && $question->current_revision_id === $revision->id) {
+                abort_if(! $local && $revision->license_code === 'pending', 409);
+
                 return;
             }
 
-            $review = DB::table('revision_reviews')->where('revision_id', $revision->id)->latest('id')->first();
             $hash = EditorialRevision::hash($revision);
-
-            abort_unless($revision->status === 'approved'
-                && $review !== null
-                && $review->verdict === 'approved'
-                && $review->reviewer_id !== $revision->author_id
-                && $review->reviewer_identity !== $revision->author_identity
-                && hash_equals($revision->content_hash, $hash)
-                && hash_equals($review->reviewed_hash, $hash), 409,
-                __('A publicação exige a aprovação independente desta versão.'));
+            abort_unless(hash_equals($revision->content_hash, $hash), 409);
+            if ($direct) {
+                abort_unless(in_array($revision->status, ['draft', 'in_review', 'approved'], true), 409);
+            } else {
+                $this->assertApproved($revision, $hash);
+            }
 
             EditorialRevision::assertReviewable($revision);
-            EditorialRevision::assertRights($revision);
+            if ($local && $revision->license_code === 'pending') {
+                abort_unless($revision->origin === 'official_exam' && filled($revision->attribution), 409);
+                EditorialRevision::assertMediaAvailable($revision);
+            } else {
+                EditorialRevision::assertRights($revision);
+            }
 
             $previous = $question->current_revision_id === null ? null
                 : $question->revisions()->whereKey($question->current_revision_id)->firstOrFail();
@@ -59,10 +76,27 @@ class PublishQuestionRevision
                 'content_state_version' => $question->content_state_version + 1,
             ])->save();
 
-            EditorialRevision::event($revision, $actor, 'published');
+            $reason = match (true) {
+                $local && $revision->license_code === 'pending' => 'Ativação direta para uso local. Direitos pendentes.',
+                $direct => 'Publicação direta por operador autorizado.',
+                default => null,
+            };
+            EditorialRevision::event($revision, $actor, 'published', $reason);
             if ($previous !== null) {
                 EditorialRevision::event($previous, $actor, 'superseded');
             }
         }, 3);
+    }
+
+    private function assertApproved(QuestionRevision $revision, string $hash): void
+    {
+        $review = DB::table('revision_reviews')->where('revision_id', $revision->id)->latest('id')->first();
+        abort_unless($revision->status === 'approved'
+            && $review !== null
+            && $review->verdict === 'approved'
+            && $review->reviewer_id !== $revision->author_id
+            && $review->reviewer_identity !== $revision->author_identity
+            && hash_equals($review->reviewed_hash, $hash), 409,
+            __('A publicação exige a aprovação independente desta versão.'));
     }
 }

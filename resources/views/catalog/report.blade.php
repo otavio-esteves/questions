@@ -1,12 +1,12 @@
 <x-layout :title="__('Denunciar questão')">
     <section class="editor catalog" aria-labelledby="report-title">
         <header>
-            <a class="text-link" href="{{ route('catalog.index') }}">{{ __('Voltar ao catálogo') }}</a>
+            <a class="text-link" href="{{ $back ?? route('catalog.index') }}">{{ isset($back) ? __('Voltar à sessão') : __('Voltar ao catálogo') }}</a>
             <h1 id="report-title">{{ __('Denunciar questão') }}</h1>
             <p>{{ $item['prompt'] }}</p>
         </header>
         <x-editorial-errors />
-        <form class="editor-form" method="post" action="{{ route('catalog.report.store', ['question' => $item['id']]) }}">
+        <form class="editor-form" method="post" action="{{ $action ?? route('catalog.report.store', ['question' => $item['id']]) }}">
             @csrf
             <input type="hidden" name="revision" value="{{ $item['revision'] }}">
             <div class="field">

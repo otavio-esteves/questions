@@ -1,6 +1,7 @@
 <x-layout :title="__('Minha conta')" :back="route('study.selection')" mode="account">
-    <section class="screen account-screen reveal" aria-labelledby="account-heading">
+    <section class="screen account-screen" aria-labelledby="account-heading">
         <header class="lead"><h1 id="account-heading">{{ __('Minha conta') }}</h1></header>
+        <div class="actions"><a class="button" href="{{ route('study.selection') }}">{{ __('Ir para o estudo') }}</a></div>
         <dl class="account-details">
             <div>
                 <dt>{{ __('Nome') }}</dt>

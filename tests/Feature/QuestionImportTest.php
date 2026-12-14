@@ -1,8 +1,11 @@
 <?php
 
 use App\Actions\Editorial\StoreEditorialMedia;
+use App\Actions\Exam\ExamSession;
 use App\Enums\UserRole;
+use App\Livewire\PracticeSession;
 use App\Models\QuestionRevision;
+use App\Models\StudySession;
 use App\Models\User;
 use Database\Seeders\EditorialLaboratorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -10,6 +13,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
@@ -60,11 +64,109 @@ it('valida sem gravação, importa os dois formatos e repete sem duplicar', func
     $this->actingAs($this->administrator)->get(route('editorial.index'))->assertOk()->assertSee('Rascunho');
 });
 
+it('publica direto na importação sem criar parecer e rejeita licença pendente para o catálogo externo', function (): void {
+    $question = importExample();
+    $actor = $this->administrator->id;
+    $arguments = ['--actor' => $actor, '--publish' => true];
+    importWithFile($question, function (string $path) use ($arguments): void {
+        $this->artisan('questions:import', ['path' => $path] + $arguments)
+            ->expectsOutputToContain('direitos_pendentes')->assertFailed();
+    });
+    $this->assertDatabaseEmpty('question_revisions');
+
+    $question->rights->license = 'CC0-1.0';
+    importWithFile($question, function (string $path) use ($arguments): void {
+        $this->artisan('questions:import', ['path' => $path, '--dry-run' => true] + $arguments)
+            ->expectsOutputToContain('publicaria')->assertSuccessful();
+        $this->assertDatabaseEmpty('question_revisions');
+        $this->artisan('questions:import', ['path' => $path] + $arguments)
+            ->expectsOutputToContain('publicada')->assertSuccessful();
+        $this->artisan('questions:import', ['path' => $path] + $arguments)
+            ->expectsOutputToContain('sem_mudanca')->assertSuccessful();
+    });
+    $revision = QuestionRevision::query()->sole();
+    expect($revision->status)->toBe('published')->and($revision->question->current_revision_id)->toBe($revision->id);
+    $this->assertDatabaseEmpty('revision_reviews');
+    $this->assertDatabaseCount('revision_events', 2);
+});
+
 it('rejeita ator ausente ou sem autorização antes de abrir o arquivo', function (): void {
     $author = User::query()->where('role', UserRole::Author->value)->sole();
     $this->artisan('questions:import', ['path' => 'inexistente'])->expectsOutputToContain('ator_explicito_invalido')->assertFailed();
     $this->artisan('questions:import', ['path' => 'inexistente', '--actor' => $author->id])
         ->expectsOutputToContain('ator_sem_permissao')->assertFailed();
+});
+
+it('filtra por prova e libera somente o gabarito solicitado depois de responder', function (): void {
+    $question = importExample();
+    $question->feedback_kind = 'official_key';
+    $question->explanation_md = 'MARCADOR_PRIVADO_DO_GABARITO';
+    $actor = $this->administrator->id;
+
+    importWithFile($question, fn ($path) => $this->artisan('questions:import', ['path' => $path, '--actor' => $actor])
+        ->expectsOutputToContain('formato_de_correcao_exige_fonte_oficial')->assertFailed()->run());
+
+    $question->source = (object) [
+        'kind' => 'official_exam', 'organizer' => 'Banca fictícia', 'exam' => 'Prova de teste',
+        'year' => 2025, 'number' => '1', 'locator' => 'Caderno 1, página 2',
+        'source_url' => 'https://example.test/prova', 'official_key_url' => 'https://example.test/gabarito',
+    ];
+    $question->rights->license = 'CC0-1.0';
+    importWithFile($question, fn ($path) => $this->artisan('questions:import', [
+        'path' => $path, '--actor' => $actor, '--publish' => true,
+    ])->assertSuccessful()->run());
+
+    $this->get(route('catalog.index', ['exam' => 'Prova de teste', 'organization' => 'banca fictícia']))
+        ->assertOk()->assertSee('1 questão disponível')->assertDontSee('MARCADOR_PRIVADO_DO_GABARITO');
+    $this->get(route('catalog.index', ['exam' => 'Outra prova']))->assertOk()->assertSee('Nenhuma questão disponível com esses filtros.');
+    $this->actingAs(User::factory()->create())->post(route('practice.start'), ['count' => 1, 'exam' => 'Prova de teste'])->assertRedirect();
+
+    $session = StudySession::query()->sole();
+    Livewire::test(PracticeSession::class, ['publicId' => $session->public_id])
+        ->assertDontSee('MARCADOR_PRIVADO_DO_GABARITO')
+        ->assertDontSee('Alternativa correta')
+        ->set('selection', $question->options[0]->id)
+        ->call('submit')
+        ->assertSee('Ver gabarito')
+        ->assertDontSee('Alternativa correta')
+        ->call('explain')
+        ->assertSee('Gabarito oficial')
+        ->assertSee('Alternativa correta')
+        ->assertDontSee('Análise das alternativas');
+});
+
+it('encerra uma prova completa de 80 questões na ordem do caderno', function (): void {
+    $batch = [];
+    foreach (range(1, 80) as $number) {
+        $question = importExample();
+        $question->id = (string) Str::uuid();
+        $question->stem_md = "Questão fictícia de número {$number}. ".$question->stem_md;
+        foreach ($question->options as $option) {
+            $option->id = (string) Str::uuid();
+        }
+        $question->source = (object) [
+            'kind' => 'official_exam', 'organizer' => 'Banca fictícia', 'exam' => '44º Exame de Ordem Unificado',
+            'year' => 2025, 'number' => (string) $number, 'locator' => "Questão {$number}",
+            'source_url' => 'https://example.test/prova', 'official_key_url' => 'https://example.test/gabarito',
+        ];
+        $question->rights->license = 'CC0-1.0';
+        $batch[] = $question;
+    }
+    importWithFile($batch, fn ($path) => $this->artisan('questions:import', [
+        'path' => $path, '--actor' => $this->administrator->id, '--publish' => true,
+    ])->assertSuccessful()->run());
+
+    $student = User::factory()->create();
+    $path = ['objetivo' => 'oab', 'atividade' => '44-exame'];
+    $this->actingAs($student)->post(route('exam.start'), $path + ['count' => 91])->assertSessionHasErrors('count');
+    $this->post(route('exam.start'), $path + ['count' => 80, 'duration' => 300])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $first = $session->items()->where('position', 1)->sole();
+    $last = $session->items()->where('position', 80)->sole();
+    expect($first->revision->stem_md)->toStartWith('Questão fictícia de número 1.')
+        ->and($last->revision->stem_md)->toStartWith('Questão fictícia de número 80.');
+    expect(app(ExamSession::class)->finalize(practiceActor($student), $session->public_id, true))->toBe('result');
+    $this->assertDatabaseHas('exam_results', ['session_id' => $session->id, 'total' => 80, 'blank' => 80]);
 });
 
 it('rejeita 1.0, formato de data inválido e obtenção externa de mídia', function (): void {

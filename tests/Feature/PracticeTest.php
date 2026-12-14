@@ -1,6 +1,8 @@
 <?php
 
+use App\Actions\Editorial\CreateQuestionRevision;
 use App\Actions\Practice\PracticeItem;
+use App\Enums\UserRole;
 use App\Http\StudyActorFromRequest;
 use App\Livewire\PracticeSession;
 use App\Models\StudySession;
@@ -130,7 +132,40 @@ it('exige confirmação antes de criar um treino com menos questões que o solic
     $this->assertDatabaseCount('guest_actors', 1);
 });
 
-it('usa o PostgreSQL e o Livewire para liberar a explicação apenas após confirmar', function (): void {
+it('prioriza questões diferentes no mesmo recorte e avisa quando há repetição', function (bool $signedIn): void {
+    if ($signedIn) {
+        $this->actingAs(User::factory()->create());
+    }
+
+    $newer = catalogDraft('Outra pergunta de treino do mesmo objetivo');
+    publishCatalogDraft($newer);
+    $filters = ['q' => 'de treino', 'count' => 2];
+
+    $this->post(route('practice.start'), $filters)->assertRedirect();
+    $first = StudySession::query()->sole();
+    $this->get(route('practice.show', $first->public_id))->assertSeeText($newer->stem_md)->assertDontSeeText('questões que você ainda não viu');
+    $this->post(route('practice.abandon', $first->public_id))->assertRedirect();
+
+    $this->post(route('practice.start'), $filters)->assertRedirect();
+    $second = StudySession::query()->latest('id')->firstOrFail();
+    expect($second->items()->orderBy('position')->pluck('question_id')->all())
+        ->toBe([$this->visibleRevision->question_id, $newer->question_id])
+        ->and($second->repeated_item_count)->toBe(1);
+    $this->get(route('practice.show', $second->public_id))->assertSeeText('As questões que você ainda não viu aparecem primeiro neste treino.');
+    $this->post(route('practice.abandon', $second->public_id))->assertRedirect();
+
+    $this->post(route('practice.start'), $filters)->assertRedirect();
+    $third = StudySession::query()->latest('id')->firstOrFail();
+    $this->get(route('practice.show', $third->public_id))->assertSeeText('Você já viu todas as questões disponíveis para esta seleção.');
+    expect($third->repeated_item_count)->toBe(2);
+
+    $this->post(route('practice.start'), ['question' => $newer->question->public_id])->assertRedirect();
+    $specific = StudySession::query()->latest('id')->firstOrFail();
+    expect($specific->items()->sole()->question_id)->toBe($newer->question_id)
+        ->and($specific->repeated_item_count)->toBe(0);
+})->with(['conta verificada' => true, 'visitante' => false]);
+
+it('libera a explicação sob demanda depois da tentativa e permite revisá-la no resultado', function (): void {
     $another = catalogDraft('Outra pergunta mais recente no catálogo');
     publishCatalogDraft($another);
     $student = User::factory()->create();
@@ -145,13 +180,23 @@ it('usa o PostgreSQL e o Livewire para liberar a explicação apenas após confi
         ->assertDontSeeText('Explicação privada A')->assertSeeText('Pergunta de treino publicada');
     expect($page->baseResponse->headers->hasCacheControlDirective('no-store'))->toBeTrue();
 
+    Livewire::test(PracticeSession::class, ['publicId' => $session->public_id])->call('explain')->assertNotFound();
+    Livewire::test(PracticeSession::class, ['publicId' => $session->public_id])->call('explain', 1)->assertNotFound();
+
     Livewire::test(PracticeSession::class, ['publicId' => $session->public_id])
         ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')
         ->set('selection', $correct->public_id)
         ->call('submit')
+        ->assertSee('Resposta correta')->assertSee('Ver explicação')
+        ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')->assertDontSee('Alternativa correta')
+        ->call('explain')
         ->assertSee('MARCADOR_PRIVADO_EXPLICACAO')
         ->assertDontSee('MARCADOR_PRIVADO_DIREITOS')
-        ->call('next')->assertSee('Treino concluído');
+        ->call('hideExplanation')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')
+        ->call('next')->assertSee('Treino concluído')->assertSee('Correção das questões')
+        ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')
+        ->call('explain', 1)->assertSee('MARCADOR_PRIVADO_EXPLICACAO')
+        ->call('showResults')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')->assertSee('Treino concluído');
 
     $this->assertDatabaseHas('attempts', ['option_id' => $correct->id, 'outcome' => 'correct']);
     $this->actingAs(User::factory()->create())->get(route('practice.show', $session->public_id))->assertNotFound();
@@ -195,6 +240,11 @@ it('reexecuta a mesma intenção sem duplicar e recusa uma alternativa de outra 
     $action->advance($actor, $session->public_id, 1, (string) Str::uuid());
     $action->advance($actor, $session->public_id, 2, (string) Str::uuid(), true);
     $this->assertDatabaseHas('session_items', ['session_id' => $session->id, 'position' => 2, 'state' => 'skipped']);
+    Livewire::test(PracticeSession::class, ['publicId' => $session->public_id])
+        ->assertSee('Ver correção da questão 2')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')
+        ->call('explain', 2)->assertSee('Questão pulada')->assertSee('MARCADOR_PRIVADO_EXPLICACAO');
+    $this->get(route('study.report', ['treino', $session->public_id, 2]))
+        ->assertOk()->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
     $this->assertDatabaseCount('attempts', 1);
 });
 
@@ -215,4 +265,34 @@ it('reautoriza conteúdo retirado no reenvio e grava a expiração de uma sessã
     $action->advance($actor, $session->public_id, 1, (string) Str::uuid());
     $this->assertDatabaseHas('study_sessions', ['id' => $session->id, 'status' => 'expired']);
     $this->assertDatabaseCount('attempts', 1);
+});
+
+it('permite denunciar somente o feedback autorizado e vincula a revisão respondida', function (): void {
+    $student = User::factory()->create();
+    $old = catalogDraft('Questão mais recente com denúncia no treino');
+    publishCatalogDraft($old);
+    $this->actingAs($student)->post(route('practice.start'), ['count' => 2])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $params = ['mode' => 'treino', 'session' => $session->public_id, 'position' => 1];
+    $back = route('practice.show', ['session' => $session->public_id, 'questao' => 1]);
+    $payload = ['revision' => 1, 'category' => 'error', 'description' => 'Conferir este enunciado.'];
+
+    $this->get(route('study.report', $params))->assertNotFound();
+
+    app(PracticeItem::class)->submit(practiceActor($student), $session->public_id, 1, (string) Str::uuid(), 'unknown', null);
+    app(PracticeItem::class)->advance(practiceActor($student), $session->public_id, 1, (string) Str::uuid());
+    $later = app(CreateQuestionRevision::class)->handle(catalogActor(UserRole::Author), $old);
+    $later->forceFill(['stem_md' => 'Revisão publicada depois da resposta'])->save();
+    publishCatalogDraft($later);
+
+    $this->get(route('study.report', $params))->assertOk()->assertSeeText($old->stem_md)
+        ->assertDontSeeText($later->stem_md)->assertDontSeeText($old->explanation_md)->assertSee($back);
+    $this->post(route('study.report.store', $params), ['revision' => 2] + $payload)->assertConflict();
+    $this->post(route('study.report.store', $params), $payload)->assertRedirect($back);
+    $this->get($back)->assertOk()->assertDontSeeText($old->explanation_md)->assertSeeText('Ver explicação')
+        ->assertSee('data-question-position="1"', false);
+    expect($session->fresh()->cursor)->toBe(2);
+    $this->assertDatabaseHas('question_reports', ['revision_id' => $old->id, 'reporter_id' => $student->id]);
+    $this->actingAs(User::factory()->create())->get(route('study.report', $params))->assertNotFound();
+    $this->get($back)->assertNotFound();
 });

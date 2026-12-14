@@ -12,38 +12,38 @@
     <a class="skip-link" href="#conteudo">{{ __('Pular para o conteúdo') }}</a>
     <header class="site-header">
         <div class="page-width header-inner">
-            @if (request()->routeIs('home'))
+            @if ($mode === 'home')
                 <span class="brand">Questions</span>
-                @guest
-                    <nav class="account-nav" aria-label="{{ __('Acesso à conta') }}">
-                        <a class="button header-action" href="{{ route('login') }}">{{ __('Fazer login') }}</a>
-                        <a class="button header-action register-action" href="{{ route('register') }}">{{ __('Criar conta') }}</a>
-                    </nav>
-                @endguest
+            @else
+                <a class="brand" href="{{ route('home') }}">Questions</a>
             @endif
-
-            @if (! request()->routeIs('home') || auth()->check())
-                @php
-                    $displayName = auth()->user()?->name ?? __('Visitante');
-                @endphp
-                <details class="profile">
+            @if ($mode !== 'home')
+                <nav class="study-nav" aria-label="{{ __('Estudo') }}">
+                    <a href="{{ route('study.selection') }}" @if (request()->routeIs('study.selection', 'study.activity')) aria-current="page" @endif>{{ __('Estudar') }}</a>
+                    <a href="{{ route('catalog.index') }}" @if (request()->routeIs('catalog.*')) aria-current="page" @endif>{{ __('Questões') }}</a>
+                    <a href="{{ route('practice.index') }}" @if (request()->routeIs('practice.*')) aria-current="page" @endif>{{ __('Treinos') }}</a>
+                    @if (auth()->user()?->hasVerifiedEmail())
+                        <a href="{{ route('study.history') }}" @if (request()->routeIs('study.history', 'study.bookmarks', 'study.errors', 'study.performance', 'review.*', 'exam.*')) aria-current="page" @endif>{{ __('Meu estudo') }}</a>
+                    @endif
+                </nav>
+            @endif
+            @if ($mode === 'home' && auth()->guest())
+                <nav class="account-nav" aria-label="{{ __('Acesso à conta') }}">
+                    <a class="button compact-button login-link" href="{{ route('login') }}">{{ __('Fazer login') }}</a>
+                    <a class="button compact-button register-link" href="{{ route('register') }}">{{ __('Criar conta') }}</a>
+                </nav>
+            @else
+                @php($displayName = auth()->user()?->name ?? __('Visitante'))
+                <details class="profile popover" x-data="popover" x-on:click.outside="close()" x-on:keydown.escape="escape($event)" x-on:focusout="leave($event)">
                     <summary class="profile-trigger">
                         <span class="profile-initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($displayName, 0, 1)) }}</span>
                         <span class="profile-name">{{ $displayName }}</span>
                         <span class="profile-chevron" aria-hidden="true"></span>
                     </summary>
-                    <div class="profile-options">
+                    <div class="profile-options popover-options">
                         @auth
                             <a class="nav-link" href="{{ route('account') }}">{{ __('Minha conta') }}</a>
                             <a class="nav-link" href="{{ route('account.settings') }}">{{ __('Configurações') }}</a>
-                            @if (auth()->user()->hasVerifiedEmail())
-                                <a class="nav-link" href="{{ route('study.history') }}">{{ __('Histórico') }}</a>
-                                <a class="nav-link" href="{{ route('study.bookmarks') }}">{{ __('Favoritos') }}</a>
-                                <a class="nav-link" href="{{ route('study.errors') }}">{{ __('Caderno de erros') }}</a>
-                                <a class="nav-link" href="{{ route('exam.index') }}">{{ __('Simulados') }}</a>
-                                <a class="nav-link" href="{{ route('review.index') }}">{{ __('Revisões') }}</a>
-                                <a class="nav-link" href="{{ route('study.performance') }}">{{ __('Desempenho') }}</a>
-                            @endif
                             @if (\App\Http\Middleware\EditorialLaboratory::enabled())
                                 @can('viewAny', \App\Models\QuestionRevision::class)
                                     <a class="nav-link" href="{{ route('editorial.index') }}">{{ __('Editorial') }}</a>
@@ -63,21 +63,19 @@
                     </div>
                 </details>
             @endif
-
-            @php
-                $back ??= match (true) {
-                    request()->routeIs('catalog.index') => route('study.selection'),
-                    request()->routeIs('editorial.index') => route('home'),
-                    default => null,
-                };
-            @endphp
-            @if ($back)
-                <a class="button header-action header-back" href="{{ $back }}"><span aria-hidden="true">←</span> {{ __('Voltar') }}</a>
-            @endif
         </div>
     </header>
     <main id="conteudo" class="page-width content" tabindex="-1">
+        @php($back ??= request()->routeIs('editorial.index') ? route('home') : null)
+        @if ($back)
+            <div class="context-back">
+                <a class="button compact-button back-link" href="{{ $back }}"><span aria-hidden="true">←</span> {{ __('Voltar') }}</a>
+            </div>
+        @endif
         {{ $slot }}
     </main>
+    @unless ($mode === 'home' && auth()->guest())
+        @livewireScripts
+    @endunless
 </body>
 </html>

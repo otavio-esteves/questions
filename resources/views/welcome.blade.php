@@ -1,9 +1,14 @@
 <x-layout mode="home">
-    <section class="screen entry-screen reveal" aria-labelledby="inicio">
+    <section class="entry-screen" aria-labelledby="inicio">
         <header class="lead">
             <h1 id="inicio">{{ __('Estude no seu ritmo.') }}</h1>
-            <p class="hint"><span>{{ __('Pratique as questões,') }}</span> <span>{{ __('entenda as respostas.') }}</span> <span>{{ __('Crie conhecimento.') }}</span></p>
+            <p>{{ __('Pratique questões e entenda o raciocínio por trás de cada resposta.') }}</p>
         </header>
-        <a id="start-study" class="button entry-start" href="{{ route('study.selection') }}">{{ __('Começar a estudar') }} <span class="entry-arrow" aria-hidden="true">→</span></a>
+        <div class="entry-actions">
+            <a id="start-study" class="button entry-start" href="{{ route('study.selection') }}">
+                {{ __('Começar a estudar') }} <span class="choice-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="button ghost entry-catalog" href="{{ route('catalog.index') }}">{{ __('Explorar catálogo') }}</a>
+        </div>
     </section>
 </x-layout>

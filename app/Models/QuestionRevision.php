@@ -10,7 +10,7 @@ use stdClass;
 
 /**
  * @property array<string, array{key: string, label: string}> $taxonomy_snapshot
- * @property ?object{objective: string, source: stdClass, references: non-empty-list<stdClass>, provenance: stdClass} $import_metadata
+ * @property ?object{objective: string, source: stdClass, references: non-empty-list<stdClass>, provenance: stdClass, feedback_kind?: string} $import_metadata
  * @property array{}|array{prompt: list<string>, feedback: list<string>} $media_bindings
  */
 class QuestionRevision extends Model
@@ -23,10 +23,27 @@ class QuestionRevision extends Model
         return ['taxonomy_snapshot' => 'array', 'published_at' => 'immutable_datetime', 'import_metadata' => 'object', 'media_bindings' => 'array'];
     }
 
+    public static function allowsLocalContent(): bool
+    {
+        return app()->environment(['local', 'testing']) && config('questions.local_content') === true;
+    }
+
+    public function availableForStudy(): bool
+    {
+        return $this->license_code !== 'pending' || self::allowsLocalContent();
+    }
+
+    public function feedbackKind(): string
+    {
+        return $this->import_metadata->feedback_kind ?? 'analysis';
+    }
+
     /** @param Builder<QuestionRevision> $query */
     public function scopeEligible(Builder $query): void
     {
         $query->where('status', 'published')->where('validity', 'valid')->where('access', 'readable')
+            ->when(! self::allowsLocalContent(), fn (Builder $revisions) => $revisions->where('license_code', '<>', 'pending'))
+            ->when(config('questions.official_catalog_only'), fn (Builder $revisions) => $revisions->where('origin', 'official_exam'))
             ->whereExists(fn ($questions) => $questions->selectRaw('1')->from('questions')
                 ->whereColumn('questions.current_revision_id', 'question_revisions.id')->where('questions.visibility', 'active'));
     }

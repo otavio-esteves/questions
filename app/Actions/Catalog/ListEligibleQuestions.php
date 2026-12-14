@@ -9,9 +9,13 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** @phpstan-type Summary array{id: string, revision: int, prompt: string, discipline: string, topic: string, type: string, difficulty: string, origin: string} */
+/** @phpstan-type Summary array{id: string, revision: int, prompt: string, discipline: string, topic: string, type: string, difficulty: string, origin: string, exam: ?string} */
 final class ListEligibleQuestions
 {
+    public const EXAM_EXPRESSION = "import_metadata->'source'->>'exam'";
+
+    public const CNH_BANK = 'Banco Nacional de Questões da CNH';
+
     /** @param array<string, mixed> $input
      * @return array{questions: LengthAwarePaginator<int, Summary>, filters: array<string, string|int>}
      */
@@ -19,7 +23,7 @@ final class ListEligibleQuestions
     {
         [$query, $filters] = $this->filtered($input);
         $questions = $query->with('question:id,public_id')->orderByDesc('id')->paginate(20, [
-            'id', 'question_id', 'revision_no', 'stem_md', 'taxonomy_snapshot', 'type', 'difficulty', 'origin',
+            'id', 'question_id', 'revision_no', 'stem_md', 'taxonomy_snapshot', 'type', 'difficulty', 'origin', 'import_metadata',
         ])->appends($filters)->through(self::summary(...));
 
         return ['questions' => $questions, 'filters' => $filters];
@@ -34,15 +38,20 @@ final class ListEligibleQuestions
         $slug = ['nullable', 'string', 'max:100', 'regex:/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/D'];
         /** @var array<string, string|int|null> $valid */
         $valid = Validator::make($input, [
+            'q' => ['nullable', 'string', 'max:200', 'not_regex:/\x00/'],
             'area' => $slug, 'discipline' => $slug, 'topic' => $slug,
             'type' => ['nullable', Rule::in(['single_choice', 'true_false'])],
             'difficulty' => ['nullable', Rule::in(['easy', 'medium', 'hard'])],
             'organization' => ['nullable', 'string', 'max:200'],
+            'exam' => ['nullable', 'string', 'max:300', 'not_regex:/\x00/'],
             'year' => ['nullable', 'integer', 'between:1900,2100'],
             'role' => ['nullable', 'string', 'max:200'],
         ])->validate();
         $filters = array_filter($valid, static fn (string|int|null $value): bool => $value !== null);
         $query = QuestionRevision::query()->eligible();
+        if (isset($filters['q'])) {
+            $query->whereRaw('strpos(lower(stem_md), lower(?)) > 0', [$filters['q']]);
+        }
 
         foreach (['area', 'discipline', 'topic'] as $name) {
             if (isset($filters[$name])) {
@@ -56,10 +65,14 @@ final class ListEligibleQuestions
             }
         }
 
-        foreach (['organization', 'role'] as $name) {
-            if (isset($filters[$name])) {
-                $query->whereRaw("lower(import_metadata->'source'->>?::text) = lower(?)", [$name, $filters[$name]]);
-            }
+        if (isset($filters['organization'])) {
+            $query->whereRaw("lower(coalesce(import_metadata->'source'->>'organizer', import_metadata->'source'->>'organization')) = lower(?)", [$filters['organization']]);
+        }
+        if (isset($filters['role'])) {
+            $query->whereRaw("lower(import_metadata->'source'->>'role') = lower(?)", [$filters['role']]);
+        }
+        if (isset($filters['exam'])) {
+            $query->whereRaw(self::EXAM_EXPRESSION.' = ?', [$filters['exam']]);
         }
 
         if (isset($filters['year'])) {
@@ -81,6 +94,7 @@ final class ListEligibleQuestions
             'type' => $revision->type,
             'difficulty' => $revision->difficulty,
             'origin' => $revision->origin,
+            'exam' => $revision->import_metadata?->source->exam ?? null,
         ];
     }
 }

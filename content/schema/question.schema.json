@@ -134,6 +134,10 @@
       "maxLength": 30000,
       "pattern": "\\S"
     },
+    "feedback_kind": {
+      "enum": ["official_key", "official_comment"],
+      "description": "Apresenta o gabarito publicado ou o comentário oficial sem análise explícita de cada alternativa. A ausência preserva a explicação detalhada."
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,

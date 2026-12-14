@@ -3,9 +3,7 @@
 namespace App\Actions\Practice;
 
 use App\Actions\Review\ReviewAgenda;
-use App\Editorial\EditorialMedia;
 use App\Models\Attempt;
-use App\Models\Option;
 use App\Models\Question;
 use App\Models\QuestionRevision;
 use App\Models\SessionItem;
@@ -23,7 +21,7 @@ use stdClass;
 
 /**
  * @phpstan-type OptionView array{id: string, text: string, correct?: bool, explanation?: string}
- * @phpstan-type PracticeView array{phase: string, position: int, total: int, cursor: int, type?: string, stem?: string, topic?: string, options?: list<OptionView>, revision?: int, kind?: string, outcome?: string, explanation?: string, reference_title?: string, reference_locator?: string, selected?: ?string, question_id?: string, prompt_media?: list<string>, feedback_media?: list<string>, score?: array{correct: int, answered: int, blank: int, unavailable: int}}
+ * @phpstan-type PracticeView array{phase: string, position: int, total: int, cursor: int, repeated: int, completed: bool, type?: string, stem?: string, topic?: string, options?: list<OptionView>, revision?: int, kind?: string, outcome?: string, explanation?: string, reference_title?: string, reference_locator?: string, selected?: ?string, question_id?: string, prompt_media?: list<string>, feedback_media?: list<string>, feedback_kind?: string, score?: array{correct: int, answered: int, blank: int, unavailable: int}, review_positions?: list<int>}
  */
 final class PracticeItem
 {
@@ -52,20 +50,25 @@ final class PracticeItem
     }
 
     /** @return PracticeView */
-    public function view(StudyActor $actor, string $publicId, ?int $position = null): array
+    public function view(StudyActor $actor, string $publicId, ?int $position = null, bool $explain = false): array
     {
-        return DB::transaction(function () use ($actor, $publicId, $position): array {
+        return DB::transaction(function () use ($actor, $publicId, $position, $explain): array {
             $actor->lock();
             $session = $this->session($publicId, $actor);
+            $completed = $session->status === 'finalized';
+            $reviewing = $completed && $position !== null;
             $position ??= $session->cursor;
             abort_unless($position >= 1 && $position <= $session->cursor, 404);
-            $base = ['position' => $position, 'total' => $session->item_count, 'cursor' => $session->cursor];
-            if ($session->status !== 'active') {
-                return ['phase' => $session->status] + $base + ($session->status === 'finalized' ? ['score' => $this->score($session)] : []);
+            $base = [
+                'position' => $position, 'total' => $session->item_count, 'cursor' => $session->cursor,
+                'repeated' => $session->repeated_item_count, 'completed' => $completed,
+            ];
+            if ($session->status !== 'active' && ! $reviewing) {
+                return ['phase' => $session->status] + $base + ($completed ? $this->results($session) : []);
             }
 
             [$session, $item, $question, $revision, $now] = $this->lockedContext($session, $position);
-            if ($session->expires_at !== null && $now->gte($session->expires_at)) {
+            if (! $completed && $session->expires_at !== null && $now->gte($session->expires_at)) {
                 return ['phase' => 'expired'] + $base;
             }
 
@@ -73,59 +76,51 @@ final class PracticeItem
                 return ['phase' => 'unavailable'] + $base;
             }
 
-            $prompt = $base + [
-                'type' => $revision->type, 'stem' => $revision->stem_md,
-                'topic' => $revision->taxonomy_snapshot['topic']['label'], 'revision' => $revision->revision_no,
-                'prompt_media' => EditorialMedia::available($revision->media_bindings['prompt'] ?? []),
-            ];
+            $prompt = $base + PracticeQuestionView::prompt($revision);
 
-            if ($item->state === 'skipped') {
-                return ['phase' => 'skipped'] + $prompt;
+            if (! in_array($item->state, ['answered', 'skipped'], true)) {
+                return ['phase' => 'pending', 'options' => PracticeQuestionView::options($revision)] + $prompt;
             }
 
-            if ($item->state !== 'answered') {
-                $options = $revision->options()->get(['public_id', 'text_md'])
-                    ->map(fn (Option $option): array => ['id' => $option->public_id, 'text' => $option->text_md])->all();
-
-                return ['phase' => 'pending', 'options' => array_values($options)] + $prompt;
+            $attempt = $item->state === 'answered' ? $item->attempt()->firstOrFail() : null;
+            $answer = ['phase' => $item->state, 'question_id' => $question->public_id] + $prompt;
+            if ($attempt !== null) {
+                $answer += ['kind' => $attempt->kind, 'outcome' => $attempt->outcome];
+            }
+            if (! $explain || ($attempt === null && ! $completed)) {
+                return $answer;
             }
 
-            $attempt = $item->attempt()->firstOrFail();
-            $options = $revision->options()->get();
-            $chosen = $options->firstWhere('id', $attempt->option_id);
-
-            return [
-                'phase' => 'answered', 'kind' => $attempt->kind, 'outcome' => $attempt->outcome, 'selected' => $chosen?->public_id,
-                'feedback_media' => EditorialMedia::available($revision->media_bindings['feedback'] ?? []),
-                'question_id' => $question->public_id,
-                'explanation' => $revision->explanation_md, 'reference_title' => $revision->reference_title,
-                'reference_locator' => $revision->reference_locator,
-                'options' => array_values($options->map(fn (Option $option): array => [
-                    'id' => $option->public_id, 'text' => $option->text_md,
-                    'correct' => $option->is_correct, 'explanation' => $option->explanation_md,
-                ])->all()),
-            ] + $prompt;
+            return $answer + PracticeQuestionView::feedback($revision, $attempt?->option_id);
         }, 3);
     }
 
-    /** @return array{correct: int, answered: int, blank: int, unavailable: int} */
-    private function score(StudySession $session): array
+    /** @return array{score: array{correct: int, answered: int, blank: int, unavailable: int}, review_positions: list<int>} */
+    private function results(StudySession $session): array
     {
         $items = DB::table('session_items')->where('session_items.session_id', $session->id)
             ->join('questions', 'questions.id', '=', 'session_items.question_id')
             ->join('question_revisions', 'question_revisions.id', '=', 'session_items.revision_id')
             ->leftJoin('attempts', 'attempts.session_item_id', '=', 'session_items.id')
+            ->select('session_items.position', 'session_items.state')
             ->selectRaw(<<<'SQL'
                 case when questions.visibility <> 'active' or question_revisions.validity <> 'valid'
-                    or question_revisions.access <> 'readable' or session_items.state = 'unavailable' then 'unavailable'
+                    or question_revisions.access <> 'readable' or session_items.state = 'unavailable'
+                    or (not cast(? as boolean) and question_revisions.license_code = 'pending') then 'unavailable'
                     when attempts.outcome is null then 'blank' else attempts.outcome end as outcome
-                SQL);
-        $counts = DB::query()->fromSub($items, 'items')->selectRaw('outcome, count(*) as total')->groupBy('outcome')->pluck('total', 'outcome');
-        $correct = (int) $counts->get('correct', 0);
+                SQL, [QuestionRevision::allowsLocalContent()])
+            ->orderBy('session_items.position')->get();
+        $counts = $items->countBy('outcome');
+        $correct = $counts->get('correct', 0);
+        $answered = $items->whereIn('outcome', ['correct', 'incorrect']);
 
         return [
-            'correct' => $correct, 'answered' => $correct + (int) $counts->get('incorrect', 0),
-            'blank' => (int) $counts->get('blank', 0), 'unavailable' => (int) $counts->get('unavailable', 0),
+            'score' => [
+                'correct' => $correct, 'answered' => $answered->count(),
+                'blank' => $counts->get('blank', 0), 'unavailable' => $counts->get('unavailable', 0),
+            ],
+            'review_positions' => array_values($items->whereIn('state', ['answered', 'skipped'])->where('outcome', '<>', 'unavailable')
+                ->pluck('position')->map(fn ($position): int => (int) $position)->all()),
         ];
     }
 
@@ -254,6 +249,6 @@ final class PracticeItem
     private function available(Question $question, QuestionRevision $revision): bool
     {
         return $question->visibility === 'active' && $revision->status === 'published'
-            && $revision->validity === 'valid' && $revision->access === 'readable';
+            && $revision->validity === 'valid' && $revision->access === 'readable' && $revision->availableForStudy();
     }
 }

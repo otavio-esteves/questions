@@ -1,36 +1,70 @@
-const profile = document.querySelector('.profile');
-if (profile) {
-    document.addEventListener('click', event => {
-        if (profile.open && !profile.contains(event.target)) profile.open = false;
-    });
-    profile.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && profile.open) {
-            profile.open = false;
-            profile.querySelector('summary').focus();
-            event.preventDefault();
-        }
-    });
+function focusFragment() {
+    const id = window.location.hash.slice(1);
+    const target = document.getElementById(id);
+    if (target && (id === 'start-study' || id.startsWith('choice-') || target.hasAttribute('data-return-focus'))) {
+        target.focus({ preventScroll: true });
+    }
 }
 
-const returnFocus = window.location.hash.slice(1);
-if (returnFocus === 'start-study' || returnFocus.startsWith('choice-')) {
-    document.getElementById(returnFocus)?.focus({ preventScroll: true });
-}
-
-const entrance = document.querySelector('[data-study-entrance]');
-if (entrance) {
-    const room = document.querySelector('[data-study-room]');
-    room.hidden = true;
-    entrance.show();
-    const end = setTimeout(() => entrance.close(), 1500);
-    entrance.addEventListener('close', () => {
-        clearTimeout(end);
-        room.hidden = false;
-        room.querySelector('h1, [role="heading"][aria-level="1"]')?.focus();
-    }, { once: true });
-}
+focusFragment();
+window.addEventListener('hashchange', focusFragment);
+const studyHeading = document.querySelector('[data-study-room] [tabindex="-1"]');
+if (studyHeading && !window.location.hash) studyHeading.focus({ preventScroll: true });
+document.querySelector('[data-form-error-summary]')?.focus();
 
 document.addEventListener('alpine:init', () => {
+    window.Alpine.data('popover', () => ({
+        close() {
+            this.$root.open = false;
+        },
+
+        escape(event) {
+            if (!this.$root.open) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            this.close();
+            this.$root.querySelector('summary').focus();
+        },
+
+        leave(event) {
+            if (event.relatedTarget && !this.$root.contains(event.relatedTarget)) this.close();
+        },
+    }));
+
+    window.Alpine.data('catalogFilters', () => ({
+        adjusted: false,
+
+        init() {
+            this.$nextTick(() => this.update(true));
+        },
+
+        update(preserveSelection = false) {
+            const { area, discipline, topic } = this.$refs;
+            const adjust = (select, compatible) => {
+                let removed = false;
+                for (const option of select.options) {
+                    if (!option.value) continue;
+                    const valid = option.dataset.parents.split(' ').some(compatible);
+                    if (!valid && option.selected) {
+                        if (preserveSelection) continue;
+                        select.value = '';
+                        removed = true;
+                    }
+                    option.hidden = option.disabled = !valid;
+                }
+                return removed;
+            };
+
+            const removedDiscipline = adjust(discipline, parent => !area.value || parent === area.value);
+            const removedTopic = adjust(topic, parent => {
+                const [topicArea, topicDiscipline] = parent.split('/');
+                return (!area.value || topicArea === area.value) && (!discipline.value || topicDiscipline === discipline.value);
+            });
+            this.adjusted = removedDiscipline || removedTopic;
+        },
+    }));
+
     window.Alpine.data('studySubmission', () => ({
         pending: null,
         sending: false,
@@ -89,6 +123,31 @@ document.addEventListener('alpine:init', () => {
             } finally {
                 this.sending = false;
                 if (!this.pending) this.$dispatch('study-submission-settled');
+            }
+        },
+
+        focusPracticeResult(position) {
+            const question = this.$root.querySelector('#practice-review-' + position);
+            (question ?? this.$refs.title)?.focus();
+        },
+
+        focusExamReview() {
+            this.$refs.map.open = true;
+            this.$refs.mapTitle.focus();
+        },
+
+        focusExamAnswer() {
+            const options = this.$refs.examOptions;
+            const answer = options?.querySelector('input[name="exam-selection"]:checked')
+                ?? options?.querySelector('input[name="exam-selection"]');
+            (answer ?? this.$refs.title)?.focus();
+        },
+
+        warnAboutExamDraft(event) {
+            const selection = this.$wire.selection || null;
+            if (selection !== this.$wire.savedSelection || this.$wire.marked !== this.$wire.savedMark) {
+                event.preventDefault();
+                event.returnValue = '';
             }
         },
 

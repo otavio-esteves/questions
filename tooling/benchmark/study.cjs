@@ -112,7 +112,7 @@ async function iteration(send) {
 
     const { body: answer } = await send(updateUrl, 'submit', livewireUpdate(token, decodeAttribute(snapshot), 'submit', { selection: option }));
     const component = JSON.parse(answer).components[0];
-    assert.match(component.effects.html, /Alternativa correta/);
+    assert.match(component.effects.html, /Resposta (correta|incorreta)/);
     submitted++;
 
     await send(updateUrl, 'finish', livewireUpdate(token, component.snapshot, 'next', {}));
