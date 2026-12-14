@@ -18,6 +18,9 @@
                         @if ($export->status === 'ready' && $export->expires_at->isFuture())
                             <a class="text-link" href="{{ route('privacy.download', $export->public_id) }}">{{ __('Baixar meus dados') }}</a>
                             <p class="hint">{{ __('Disponível por até 24 horas após o pedido.') }}</p>
+                            @if ($export->format_version < \App\Models\DataExport::FORMAT_VERSION)
+                                <p class="hint">{{ __('Arquivo em formato anterior. Solicite um novo para incluir sessões e resultados dos simulados.') }}</p>
+                            @endif
                         @elseif ($export->status === 'pending' && $export->expires_at->isFuture())
                             <p>{{ __('Arquivo em preparação. Volte a esta página mais tarde.') }}</p>
                         @elseif ($export->status === 'failed')

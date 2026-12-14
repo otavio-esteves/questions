@@ -22,9 +22,11 @@ final class AccountPrivacy
         DB::transaction(function () use ($actor): void {
             $user = User::query()->whereKey($actor->id)->lockForUpdate()->firstOrFail();
             abort_unless($user->isActive() && $user->hasVerifiedEmail(), 403);
-            $existing = DataExport::query()->where('user_id', $user->id)->whereIn('status', ['pending', 'ready'])
-                ->where('expires_at', '>', now())->first();
-            if ($existing !== null) {
+            $existing = DataExport::query()->where('user_id', $user->id)->where('expires_at', '>', now())
+                ->where(fn ($query) => $query->where('status', 'pending')->orWhere(
+                    fn ($ready) => $ready->where('status', 'ready')->where('format_version', DataExport::FORMAT_VERSION),
+                ))->exists();
+            if ($existing) {
                 return;
             }
 
@@ -32,6 +34,7 @@ final class AccountPrivacy
             $export->forceFill([
                 'public_id' => (string) Str::uuid(), 'user_id' => $user->id,
                 'status' => 'pending', 'created_at' => now(), 'expires_at' => now()->addHours(24),
+                'format_version' => DataExport::FORMAT_VERSION,
             ])->save();
             ExportStudyData::dispatch($export->id)->afterCommit();
         }, 3);

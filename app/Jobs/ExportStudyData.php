@@ -43,7 +43,7 @@ final class ExportStudyData implements ShouldQueue
                 if (! Storage::disk('privacy')->put($export->file(), $stream)) {
                     throw new RuntimeException('Exportação privada indisponível.');
                 }
-                $export->forceFill(['status' => 'ready'])->save();
+                $export->forceFill(['status' => 'ready', 'format_version' => DataExport::FORMAT_VERSION])->save();
             } finally {
                 fclose($stream);
             }
@@ -63,15 +63,31 @@ final class ExportStudyData implements ShouldQueue
                 throw new RuntimeException('Não foi possível completar a exportação.');
             }
         };
-        $write('{"account":'.json_encode($owner->only(['name', 'email', 'locale', 'timezone', 'created_at']), JSON_THROW_ON_ERROR));
+        $write('{"format_version":'.DataExport::FORMAT_VERSION.',"account":'.json_encode(
+            $owner->only(['name', 'email', 'locale', 'timezone', 'created_at']), JSON_THROW_ON_ERROR,
+        ));
         $collections = [
+            'study_sessions' => [DB::table('study_sessions')->where('user_id', $owner->id)
+                ->select('public_id', 'mode', 'status', 'cursor', 'item_count', 'filters', 'started_at', 'expires_at', 'finalized_at'), 'id'],
+            'session_items' => [DB::table('session_items')->join('study_sessions', 'study_sessions.id', '=', 'session_items.session_id')
+                ->where('study_sessions.user_id', $owner->id)->join('questions', 'questions.id', '=', 'session_items.question_id')
+                ->join('question_revisions', 'question_revisions.id', '=', 'session_items.revision_id')
+                ->leftJoin('options', 'options.id', '=', 'session_items.selected_option_id')
+                ->select('study_sessions.public_id as session_id', 'session_items.position', 'questions.public_id as question_id',
+                    'question_revisions.revision_no', 'session_items.state', 'options.public_id as selected_option_id',
+                    'session_items.marked', 'session_items.saved_at'), 'session_items.id'],
+            'exam_results' => [DB::table('exam_results')->join('study_sessions', 'study_sessions.id', '=', 'exam_results.session_id')
+                ->where('study_sessions.user_id', $owner->id)
+                ->select('study_sessions.public_id as session_id', 'exam_results.total', 'exam_results.correct', 'exam_results.incorrect',
+                    'exam_results.blank', 'exam_results.invalid', 'exam_results.finalized_at'), 'exam_results.session_id'],
             'attempts' => [DB::table('attempts')->join('session_items', 'session_items.id', '=', 'attempts.session_item_id')
                 ->join('study_sessions', 'study_sessions.id', '=', 'session_items.session_id')->where('attempts.user_id', $owner->id)
                 ->join('questions', 'questions.id', '=', 'attempts.question_id')
                 ->join('question_revisions', 'question_revisions.id', '=', 'attempts.revision_id')
                 ->leftJoin('options', 'options.id', '=', 'attempts.option_id')
                 ->select('attempts.public_id', 'questions.public_id as question_id', 'question_revisions.revision_no', 'options.public_id as selected_option_id',
-                    'attempts.kind', 'attempts.outcome', 'attempts.effective_at', 'study_sessions.mode'), 'attempts.id'],
+                    'attempts.kind', 'attempts.outcome', 'attempts.effective_at', 'study_sessions.mode',
+                    'study_sessions.public_id as session_id', 'session_items.position'), 'attempts.id'],
             'favorites' => [DB::table('bookmarks')->join('questions', 'questions.id', '=', 'bookmarks.question_id')
                 ->where('bookmarks.user_id', $owner->id)->select('questions.public_id', 'bookmarks.created_at'), 'bookmarks.question_id'],
             'review_actions' => [DB::table('review_actions')->join('questions', 'questions.id', '=', 'review_actions.question_id')
@@ -90,6 +106,9 @@ final class ExportStudyData implements ShouldQueue
             foreach ($query->addSelect($key.' as export_cursor')->lazyById(500, $key, 'export_cursor') as $row) {
                 $fields = (array) $row;
                 unset($fields['export_cursor']);
+                if ($name === 'study_sessions') {
+                    $fields['filters'] = json_decode($row->filters, flags: JSON_THROW_ON_ERROR);
+                }
                 $write($separator.json_encode($fields, JSON_THROW_ON_ERROR));
                 $separator = ',';
             }

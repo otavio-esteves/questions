@@ -42,6 +42,8 @@ Definir com avaliação competente o enquadramento e os controles proporcionais 
 
 JSON é o formato inicial de exportação; se CSV existir, neutralizar fórmulas perigosas sem alterar dados armazenados. Excluir senha/hash, tokens, MFA, dados de terceiros, evidências privadas e corpos retirados. Storage privado, TTL proposto 24h, autenticação e ownership em cada download; URL assinada sozinha não basta.
 
+O JSON tem uma projeção explícita. A versão 2 inclui preferências de conta, sessões próprias com filtros e datas, itens com alternativa persistida e marcação, resultado original do simulado, tentativas, favoritos, ações de revisão e de caderno de erros e denúncias próprias. As seleções são identificadores públicos de alternativas escolhidas. Tentativas e resultados aparecem quando registrados pelo fluxo de estudo. Arquivos no formato anterior continuam disponíveis até o prazo original e o titular pode pedir um novo.
+
 Ao confirmar eliminação: deletion_pending, revogar sessões/tokens/exportações e bloquear novas mutações; apagar dados pessoais de estudo e derivados em job idempotente com progresso, sem falsa anonimização. Exceção de retenção precisa de finalidade/base documentada. Processo interrompido retoma, não reativa conta.
 
 Registro mínimo de eliminações/retiradas deve sobreviver ao backup restaurado por mecanismo separado e proporcional. Antes de reabrir tráfego após restore, reaplicar eliminações/retiradas, expirar exportações e revogar acessos antigos quando necessário. Backup não pode ressuscitar conta ou conteúdo removido.
@@ -93,6 +95,8 @@ Antes de trocar uma versão, guarde o artefato da aplicação anterior e confirm
 O início de treino admite 12 pedidos por minuto por conta verificada. Para visitantes e contas sem verificação, os limites são 6 por minuto por sessão, 30 por minuto e 120 por hora por IP. O limite aplica-se ao POST, inclusive às requisições com filtros inválidos. Use o IP reconhecido pelo Laravel e valide a configuração de proxy no destino antes de ajustar limites para redes compartilhadas. [Configuração](../app/Providers/AppServiceProvider.php)
 
 A confirmação de exclusão revoga sessões PostgreSQL, acesso lembrado, MFA, tokens de redefinição e exportações. Mantenha as sessões na mesma base PostgreSQL que contém as contas. O processamento de expiração limita cada execução a cem simulados elegíveis. Monitore o tamanho da fila, o prazo mais antigo e o código de retorno. Uma falha registra o identificador do simulado e o tipo da exceção. A rodada seguinte tenta novamente o que permaneceu ativo.
+
+Na manutenção de privacidade, cada exportação vencida é limpa em uma transação independente. Se a remoção falhar, o comando registra o identificador da exportação e o tipo da falha, continua o lote e o expurgo de visitantes, e retorna código de falha após processá-los. O registro da exportação que falhou permanece para nova tentativa.
 
 | Dado | Tratamento técnico | Evidência ainda exigida no lançamento |
 |---|---|---|

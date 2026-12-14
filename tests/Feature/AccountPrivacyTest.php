@@ -1,6 +1,8 @@
 <?php
 
+use App\Actions\Exam\ExamSession;
 use App\Actions\Practice\PracticeItem;
+use App\Actions\Practice\StartStudySession;
 use App\Actions\Privacy\AccountPrivacy;
 use App\Enums\UserRole;
 use App\Jobs\ExportStudyData;
@@ -10,6 +12,7 @@ use App\Models\QuestionReport;
 use App\Models\StudySession;
 use App\Models\User;
 use Database\Seeders\EditorialLaboratorySeeder;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -97,6 +100,85 @@ it('marca falhas definitivas de exportação e aceita que o dono peça outro arq
     $this->artisan('questions:resume-privacy')->assertSuccessful();
     Queue::assertPushed(ExportStudyData::class, fn (ExportStudyData $job): bool => $job->exportId === $replacement->id);
     Queue::assertPushed(ExportStudyData::class, 3);
+});
+
+it('continua o expurgo quando um arquivo falha e o remove na execução seguinte', function (): void {
+    $owner = User::factory()->create();
+    $expired = collect(range(1, 2))->map(function () use ($owner): DataExport {
+        $export = new DataExport;
+        $export->forceFill([
+            'public_id' => (string) Str::uuid(), 'user_id' => $owner->id, 'status' => 'ready',
+            'created_at' => now()->subDays(2), 'expires_at' => now()->subDay(),
+        ])->save();
+
+        return $export;
+    });
+    [$first, $second] = $expired->all();
+    $guest = DB::table('guest_actors')->insertGetId(['secret_hash' => hash('sha256', 'visitante-expirado'), 'expires_at' => now()->subDay()]);
+    $disk = Storage::disk('privacy');
+    $disk->put($first->file(), '{}');
+    $disk->put($second->file(), '{}');
+    $interrupted = $this->createMock(Filesystem::class);
+    $interrupted->expects($this->exactly(2))->method('delete')
+        ->willReturnCallback(fn (string $path): bool => $path !== $first->file() && $disk->delete($path));
+    Storage::set('privacy', $interrupted);
+
+    $this->artisan('questions:resume-privacy')->expectsOutput('Falhas na limpeza de exportações neste lote: 1.')->assertFailed();
+    $this->assertDatabaseHas('data_exports', ['id' => $first->id]);
+    $this->assertDatabaseMissing('data_exports', ['id' => $second->id]);
+    $this->assertDatabaseMissing('guest_actors', ['id' => $guest]);
+    expect($disk->exists($first->file()))->toBeTrue()->and($disk->exists($second->file()))->toBeFalse();
+
+    Storage::set('privacy', $disk);
+    $this->artisan('questions:resume-privacy')->assertSuccessful();
+    $this->assertDatabaseMissing('data_exports', ['id' => $first->id]);
+    expect($disk->exists($first->file()))->toBeFalse();
+});
+
+it('inclui simulado ativo e concluído do titular e permite substituir um arquivo anterior', function (): void {
+    $this->seed(EditorialLaboratorySeeder::class);
+    $revision = catalogDraft('Questão de simulado para exportação');
+    publishCatalogDraft($revision);
+    $owner = User::factory()->create();
+    $actor = practiceActor($owner);
+    $starter = app(StartStudySession::class);
+    $exam = app(ExamSession::class);
+    $active = $starter->handle($actor, ['count' => 1, 'q' => 'exportação'], 'exam');
+    $completed = $starter->handle($actor, ['count' => 1], 'exam');
+    $other = $starter->handle(practiceActor(User::factory()->create()), ['count' => 1], 'exam');
+    $option = $revision->options()->where('is_correct', true)->sole();
+    expect($exam->save($actor, $active->public_id, 1, 0, $option->public_id, true, (string) Str::uuid()))->toBe('saved')
+        ->and($exam->finalize($actor, $completed->public_id, true))->toBe('result');
+
+    $legacy = new DataExport;
+    $legacy->forceFill([
+        'user_id' => $owner->id, 'public_id' => (string) Str::uuid(), 'status' => 'ready',
+        'created_at' => now(), 'expires_at' => now()->addHour(),
+    ])->save();
+    Storage::disk('privacy')->put($legacy->file(), '{}');
+    $this->actingAs($owner)->withSession(['auth.password_confirmed_at' => time()])
+        ->get(route('privacy.index'))->assertSeeText('Arquivo em formato anterior.');
+    $this->get(route('privacy.download', $legacy->public_id))->assertOk();
+    $this->post(route('privacy.export'))->assertRedirect();
+    $this->post(route('privacy.export'))->assertRedirect();
+    $export = DataExport::query()->where('status', 'pending')->sole();
+    Queue::assertPushed(ExportStudyData::class, 1);
+    (new ExportStudyData($export->id))->handle();
+    $this->post(route('privacy.export'))->assertRedirect();
+    $this->assertDatabaseCount('data_exports', 2);
+
+    $json = (string) Storage::disk('privacy')->get($export->file());
+    $data = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+    expect($data['format_version'])->toBe(2)
+        ->and(array_column($data['study_sessions'], 'public_id'))->toBe([$active->public_id, $completed->public_id])
+        ->and($data['study_sessions'][0]['filters'])->toBe(['q' => 'exportação'])
+        ->and($data['session_items'][0])->toMatchArray([
+            'session_id' => $active->public_id, 'selected_option_id' => $option->public_id, 'marked' => true,
+        ])
+        ->and($data['exam_results'])->toHaveCount(1)
+        ->and($data['exam_results'][0])->toMatchArray(['session_id' => $completed->public_id, 'blank' => 1])
+        ->and($data['attempts'][0])->toMatchArray(['session_id' => $completed->public_id, 'position' => 1, 'kind' => 'blank'])
+        ->and($json)->not->toContain($other->public_id, 'MARCADOR_PRIVADO_EXPLICACAO', 'MARCADOR_PRIVADO_DIREITOS', 'is_correct', 'export_cursor');
 });
 
 it('revoga sessão, token de redefinição e MFA já na confirmação da exclusão', function (): void {
