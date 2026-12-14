@@ -441,6 +441,16 @@ button, summary { cursor: pointer; }
 .catalog-prompt { font-size: 1.04rem; font-weight: 575; line-height: 1.5; }
 .catalog-empty .button { margin-top: .65rem; }
 
+@media (max-width: 460px) {
+    .editor.catalog { gap: 1rem; }
+    .catalog-prompt {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+        overflow: hidden;
+    }
+}
+
 .exam-save { display: grid; gap: .35rem; padding-block-start: .65rem; border-top: 1px solid var(--border); }
 .exam-save .actions { margin: 0; }
 .exam-navigation { justify-content: flex-start; }
