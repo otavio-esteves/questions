@@ -15,7 +15,7 @@ final class PublishQuestions extends Command
 {
     protected $signature = 'questions:publish {revisions* : IDs das revisões} {--actor= : ID do responsável} {--local : Autorizar uso local com direitos pendentes}';
 
-    protected $description = 'Coloca revisões diretamente no catálogo e no treino';
+    protected $description = 'Publica revisões elegíveis no catálogo e no treino';
 
     public function handle(PublishQuestionRevision $action): int
     {

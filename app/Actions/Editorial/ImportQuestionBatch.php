@@ -12,10 +12,13 @@ use App\Models\Option;
 use App\Models\Question;
 use App\Models\QuestionRevision;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use LogicException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * @phpstan-import-type Entry from QuestionBatch
@@ -40,7 +43,7 @@ final class ImportQuestionBatch
                 return DB::transaction(function () use ($actor, $entries, $dryRun, $publish, $local): array {
                     $currentActor = EditorialRevision::lockActor($actor);
                     Gate::forUser($currentActor)->authorize('import', QuestionRevision::class);
-                    if ($publish && ! $dryRun) {
+                    if ($publish) {
                         EditorialMedia::serializePublication();
                     }
 
@@ -70,6 +73,7 @@ final class ImportQuestionBatch
         $existing = QuestionRevision::query()->whereIn('question_id', $questions->modelKeys())
             ->orderBy('id')->lockForUpdate()->get();
         $existing->load('options');
+        $existingById = $existing->keyBy('id');
         $questionMap = $questions->keyBy('id');
         $revisions = [];
         $latest = [];
@@ -102,6 +106,7 @@ final class ImportQuestionBatch
         $report = [];
         $next = [];
         $toPublish = [];
+        $plannedCurrent = [];
         foreach ($entries as $entry) {
             $document = $entry['document'];
             $question = $questions->get($document->id);
@@ -128,9 +133,7 @@ final class ImportQuestionBatch
                     || $record->editorial_hash !== $revision->content_hash || $record->editorial_hash !== EditorialRevision::hash($revision)) {
                     throw new ImportRejected('conflito_de_revisao', $entry['path'], $document->id);
                 }
-                if ($activate) {
-                    $toPublish[] = $revision;
-                }
+                $candidate = $revision;
             } else {
                 $expected = $next[$document->id] ?? ($question === null ? 1 : ($latest[$question->id] ?? 0) + 1);
                 if ($document->revision !== $expected) {
@@ -160,7 +163,31 @@ final class ImportQuestionBatch
                 if ($used !== $declared) {
                     throw new ImportRejected('midia_nao_autorizada', $entry['path'].'.media_ids', $document->id);
                 }
-                $plan[] = ['entry' => $entry, 'snapshot' => $snapshot, 'fingerprint' => $fingerprint, 'bindings' => $used === [] ? [] : $bindings];
+                $candidate = $this->draft($actor, $question ?? (new Question)->forceFill(['public_id' => $document->id, 'visibility' => 'active']),
+                    $entry, $snapshot, $used === [] ? [] : $bindings);
+                $plan[] = ['entry' => $entry, 'revision' => $candidate, 'fingerprint' => $fingerprint];
+            }
+
+            if ($activate) {
+                $current = $question?->current_revision_id;
+                $previous = $plannedCurrent[$document->id] ?? ($current === null ? null : $existingById->get($current));
+                try {
+                    $this->publisher->validateImportPublication($actor, $candidate, $previous, $local);
+                } catch (ValidationException $error) {
+                    $field = array_key_first($error->errors());
+                    $suffix = match ($field) {
+                        'revision', 'change_kind' => $field,
+                        'media' => 'media_ids',
+                        default => 'publication',
+                    };
+                    throw new ImportRejected('publicacao_recusada', $entry['path'].'.'.$suffix, $document->id);
+                } catch (AuthorizationException|HttpException) {
+                    throw new ImportRejected('publicacao_recusada', $entry['path'].'.publication', $document->id);
+                }
+                $plannedCurrent[$document->id] = $candidate;
+                if ($revision !== null) {
+                    $toPublish[] = $candidate;
+                }
             }
 
             $report[] = [
@@ -191,7 +218,8 @@ final class ImportQuestionBatch
         foreach ($plan as $item) {
             $question = $questions->get($item['entry']['document']->id)
                 ?? throw new LogicException('Questão do plano de importação ausente.');
-            $revision = $this->persist($actor, $question, $item['entry'], $item['snapshot'], $item['fingerprint'], $item['bindings']);
+            $revision = $item['revision'];
+            $this->persist($actor, $question, $revision, $item['entry'], $item['fingerprint']);
             if ($publish) {
                 $toPublish[] = $revision;
             }
@@ -229,12 +257,11 @@ final class ImportQuestionBatch
      * @param  array{objective_id: int, taxonomy: array<string, array{key: string, label: string}>}  $snapshot
      * @param  array{}|array{prompt: list<string>, feedback: list<string>}  $bindings
      */
-    private function persist(User $actor, Question $question, array $entry, array $snapshot, string $fingerprint, array $bindings): QuestionRevision
+    private function draft(User $actor, Question $question, array $entry, array $snapshot, array $bindings): QuestionRevision
     {
         $document = $entry['document'];
         $revision = new QuestionRevision;
         $revision->forceFill([
-            'question_id' => $question->id,
             'revision_no' => $document->revision,
             'author_id' => $actor->id,
             'author_identity' => $actor->editorial_identity,
@@ -253,34 +280,42 @@ final class ImportQuestionBatch
             'attribution' => $document->rights->attribution,
             'change_kind' => $document->change_kind,
             'status' => 'draft',
+            'validity' => 'valid',
+            'access' => 'readable',
             'draft_version' => 1,
-            'content_hash' => str_repeat('0', 64),
             'media_bindings' => $bindings,
             'import_metadata' => (object) ([
                 'objective' => $document->objective, 'source' => $document->source,
                 'references' => $document->references, 'provenance' => $document->provenance,
             ] + (isset($document->feedback_kind) ? ['feedback_kind' => $document->feedback_kind] : [])),
-        ])->save();
+        ]);
         $revision->setRelation('question', $question);
 
         $options = [];
         foreach ($document->options as $index => $option) {
-            $options[] = [
-                'revision_id' => $revision->id, 'public_id' => $option->id, 'position' => $index + 1,
+            $options[] = (new Option)->forceFill([
+                'public_id' => $option->id, 'position' => $index + 1,
                 'text_md' => $option->text_md, 'explanation_md' => $option->explanation_md,
                 'is_correct' => $option->is_correct, 'truth_value' => $option->truth_value ?? null,
-            ];
+            ]);
         }
-        DB::table('options')->insert($options);
+        $revision->setRelation('options', new Collection($options));
 
-        $revision->forceFill(['content_hash' => EditorialRevision::hash($revision)])->save();
+        return $revision->forceFill(['content_hash' => EditorialRevision::hash($revision)]);
+    }
+
+    /** @param Entry $entry */
+    private function persist(User $actor, Question $question, QuestionRevision $revision, array $entry, string $fingerprint): void
+    {
+        $revision->forceFill(['question_id' => $question->id])->save();
+        DB::table('options')->insert($revision->options->map(fn (Option $option): array => [
+            'revision_id' => $revision->id,
+        ] + $option->getAttributes())->all());
         DB::table('import_records')->insert([
             'revision_id' => $revision->id, 'actor_id' => $actor->id, 'hash_algorithm' => CanonicalQuestionJson::ALGORITHM,
             'imported_hash' => $entry['hash'], 'editorial_hash' => $revision->content_hash, 'draft_version' => 1,
             'fingerprint' => $fingerprint, 'created_at' => now(),
         ]);
         EditorialRevision::event($revision, $actor, 'draft_imported');
-
-        return $revision;
     }
 }

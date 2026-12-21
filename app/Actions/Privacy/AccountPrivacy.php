@@ -102,7 +102,7 @@ final class AccountPrivacy
                 }
             }
 
-            DB::table('privacy_erasures')->where('privacy_key', $key)->update(['finished_at' => now()]);
+            DB::table('privacy_erasures')->where('privacy_key', $key)->update(['finished_at' => now(), 'retry_at' => null]);
         }, 3);
     }
 

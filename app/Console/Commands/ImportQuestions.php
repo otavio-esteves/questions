@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 final class ImportQuestions extends Command
 {
     protected $signature = 'questions:import {path : Arquivo JSON local} {--actor= : ID do administrador}
-        {--dry-run : Validar sem gravações} {--publish : Publicar diretamente}
+        {--dry-run : Validar sem gravações} {--publish : Publicar as revisões elegíveis}
         {--draft : Guardar como rascunho, inclusive no ambiente local}';
 
     protected $description = 'Valida e importa questões no formato 1.1';

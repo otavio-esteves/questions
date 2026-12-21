@@ -131,8 +131,34 @@ it('continua o expurgo quando um arquivo falha e o remove na execução seguinte
 
     Storage::set('privacy', $disk);
     $this->artisan('questions:resume-privacy')->assertSuccessful();
+    $disk->assertExists($first->file());
+    $this->travel(61)->minutes();
+    $this->artisan('questions:resume-privacy')->assertSuccessful();
     $this->assertDatabaseMissing('data_exports', ['id' => $first->id]);
     expect($disk->exists($first->file()))->toBeFalse();
+});
+
+it('faz a limpeza avançar mesmo com cem falhas persistentes de armazenamento', function (): void {
+    $owner = User::factory()->create();
+    DB::table('data_exports')->insert(array_map(fn (int $number): array => [
+        'public_id' => (string) Str::uuid(), 'user_id' => $owner->id, 'status' => 'ready',
+        'created_at' => now()->subDays(2), 'expires_at' => now()->subDay(),
+    ], range(1, 101)));
+    $last = DataExport::query()->latest('id')->firstOrFail();
+    $disk = Storage::disk('privacy');
+    $disk->put($last->file(), '{}');
+    $interrupted = $this->createMock(Filesystem::class);
+    $interrupted->expects($this->exactly(101))->method('delete')
+        ->willReturnCallback(fn (string $path): bool => $path === $last->file() && $disk->delete($path));
+    Storage::set('privacy', $interrupted);
+
+    $this->artisan('questions:resume-privacy')->expectsOutput('Falhas na limpeza de exportações neste lote: 100.')->assertFailed();
+    $this->assertDatabaseHas('data_exports', ['id' => $last->id, 'cleanup_retry_at' => null]);
+    expect(DataExport::query()->where('cleanup_retry_at', '>', now())->count())->toBe(100);
+    $this->artisan('questions:resume-privacy')->assertSuccessful();
+    $disk->assertMissing($last->file());
+    $this->assertDatabaseMissing('data_exports', ['id' => $last->id]);
+    $this->assertDatabaseCount('data_exports', 100);
 });
 
 it('inclui simulado ativo e concluído do titular e permite substituir um arquivo anterior', function (): void {
@@ -291,6 +317,32 @@ it('retoma a exclusão interrompida mesmo quando o arquivo já foi removido', fu
     $this->assertDatabaseMissing('data_exports', ['id' => $export->id]);
     expect($finished)->not->toBeNull();
     $this->assertDatabaseHas('privacy_erasures', ['privacy_key' => $owner->privacy_key, 'finished_at' => $finished]);
+});
+
+it('retoma a próxima exclusão enquanto cem pedidos pendentes aguardam nova tentativa', function (): void {
+    DB::statement(<<<'SQL'
+        insert into privacy_erasures (privacy_key, requested_at)
+        select gen_random_uuid(), now() - n * interval '1 day' from generate_series(1, 100) as n
+        SQL);
+    $owner = User::factory()->create()->refresh();
+    $privacy = app(AccountPrivacy::class);
+    $privacy->requestErasure($owner);
+    Queue::fake();
+
+    $this->artisan('questions:resume-privacy')->assertSuccessful();
+    Queue::assertPushed(PurgeStudyAccount::class, 100);
+    Queue::assertNotPushed(PurgeStudyAccount::class, fn (PurgeStudyAccount $job): bool => $job->key === $owner->privacy_key);
+
+    $this->artisan('questions:resume-privacy')->assertSuccessful();
+    Queue::assertPushed(PurgeStudyAccount::class, 101);
+    Queue::assertPushed(PurgeStudyAccount::class, fn (PurgeStudyAccount $job): bool => $job->key === $owner->privacy_key);
+    $privacy->erase($owner->privacy_key);
+    $this->assertDatabaseMissing('users', ['id' => $owner->id]);
+
+    $this->travel(61)->minutes();
+    $this->artisan('questions:resume-privacy')->assertSuccessful();
+    Queue::assertPushed(PurgeStudyAccount::class, 201);
+    $this->assertDatabaseHas('privacy_erasures', ['privacy_key' => $owner->privacy_key, 'retry_at' => null]);
 });
 
 it('elimina estudo e preferências da conta cuja autoria precisa continuar no histórico editorial', function (): void {

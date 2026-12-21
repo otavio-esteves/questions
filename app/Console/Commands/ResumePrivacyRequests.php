@@ -24,31 +24,44 @@ final class ResumePrivacyRequests extends Command
     public function handle(ReportPrivacy $reports): int
     {
         $reports->purgeExpired();
-        DB::table('privacy_erasures')->whereNull('finished_at')->orderBy('requested_at')->limit(100)->pluck('privacy_key')
-            ->each(fn (string $key) => PurgeStudyAccount::dispatch($key));
+        $dispatchFailures = $this->resumeErasures();
 
         $expiresAt = now();
         DataExport::query()->where('status', 'pending')->where('created_at', '<=', $expiresAt->subMinutes(15))
             ->where('expires_at', '>', $expiresAt)->orderBy('created_at')->orderBy('id')->limit(100)->pluck('id')
             ->each(fn (int $id) => ExportStudyData::dispatch($id));
 
+        $cleanupDue = 'coalesce(cleanup_retry_at, expires_at)';
+        $dueExports = DataExport::query()->where('expires_at', '<=', $expiresAt)->whereRaw("$cleanupDue <= ?", [$expiresAt]);
         $failures = 0;
-        foreach (DataExport::query()->where('expires_at', '<=', $expiresAt)->orderBy('id')->limit(100)->get() as $export) {
+        foreach ((clone $dueExports)->orderByRaw($cleanupDue)->orderBy('id')->limit(100)->get() as $export) {
             try {
-                DB::transaction(function () use ($export, $expiresAt): void {
+                $error = DB::transaction(function () use ($export, $dueExports): ?Throwable {
                     User::query()->whereKey($export->user_id)->lockForUpdate()->first();
-                    $expired = DataExport::query()->whereKey($export->id)->where('expires_at', '<=', $expiresAt)->lockForUpdate()->first();
+                    $expired = (clone $dueExports)->whereKey($export->id)->lockForUpdate()->first();
                     if ($expired === null) {
-                        return;
+                        return null;
                     }
 
-                    if (! Storage::disk('privacy')->delete($expired->file())) {
-                        throw new RuntimeException('Não foi possível limpar uma exportação expirada.');
+                    try {
+                        if (! Storage::disk('privacy')->delete($expired->file())) {
+                            throw new RuntimeException('Não foi possível limpar uma exportação expirada.');
+                        }
+                    } catch (Throwable $error) {
+                        $expired->forceFill(['cleanup_retry_at' => now()->addHour()])->save();
+
+                        return $error;
                     }
 
                     $expired->delete();
+
+                    return null;
                 }, 3);
-            } catch (Throwable $error) {
+            } catch (Throwable $exception) {
+                $error = $exception;
+            }
+
+            if ($error !== null) {
                 $failures++;
                 Log::error('Falha na limpeza de uma exportação expirada.', ['export_id' => $export->id, 'exception_type' => $error::class]);
             }
@@ -60,7 +73,38 @@ final class ResumePrivacyRequests extends Command
         if ($failures > 0) {
             $this->error("Falhas na limpeza de exportações neste lote: $failures.");
         }
+        if ($dispatchFailures > 0) {
+            $this->error("Falhas ao retomar exclusões neste lote: $dispatchFailures.");
+        }
 
-        return $failures === 0 ? self::SUCCESS : self::FAILURE;
+        return $failures + $dispatchFailures === 0 ? self::SUCCESS : self::FAILURE;
+    }
+
+    private function resumeErasures(): int
+    {
+        $keys = DB::transaction(function (): array {
+            $time = now();
+            $due = 'coalesce(retry_at, requested_at)';
+            $keys = DB::table('privacy_erasures')->whereNull('finished_at')->whereRaw("$due <= ?", [$time->format('Y-m-d H:i:s.uP')])
+                ->orderByRaw($due)->orderBy('privacy_key')->limit(100)->lock('FOR UPDATE SKIP LOCKED')
+                ->pluck('privacy_key')->all();
+
+            DB::table('privacy_erasures')->whereIn('privacy_key', $keys)
+                ->update(['retry_at' => $time->addHour()->format('Y-m-d H:i:s.uP')]);
+
+            return $keys;
+        }, 3);
+
+        $failures = 0;
+        foreach ($keys as $key) {
+            try {
+                PurgeStudyAccount::dispatch($key);
+            } catch (Throwable $error) {
+                $failures++;
+                Log::error('Falha ao retomar uma exclusão de conta.', ['exception_type' => $error::class]);
+            }
+        }
+
+        return $failures;
     }
 }

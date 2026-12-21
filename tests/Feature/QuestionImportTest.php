@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Editorial\ManageQuestionReview;
 use App\Actions\Editorial\StoreEditorialMedia;
 use App\Actions\Exam\ExamSession;
 use App\Enums\UserRole;
@@ -88,6 +89,76 @@ it('publica direto na importação sem criar parecer e rejeita licença pendente
     expect($revision->status)->toBe('published')->and($revision->question->current_revision_id)->toBe($revision->id);
     $this->assertDatabaseEmpty('revision_reviews');
     $this->assertDatabaseCount('revision_events', 2);
+});
+
+it('simula a mesma cadeia de publicação e identifica mudança editorial incompatível', function (): void {
+    $first = importExample();
+    $first->rights->license = 'CC0-1.0';
+    $next = static function (object $previous): object {
+        $document = clone $previous;
+        $document->revision++;
+        $document->change_kind = 'editorial';
+        $document->options = array_map(fn (object $option): object => (object) array_replace(
+            (array) $option, ['id' => (string) Str::uuid()],
+        ), $previous->options);
+
+        return $document;
+    };
+    $second = $next($first);
+    $second->explanation_md = 'Explicação com ajuste editorial.';
+    $args = ['--actor' => $this->administrator->id, '--publish' => true];
+    importWithFile([$first, $second], function (string $path) use ($args): void {
+        $this->artisan('questions:import', ['path' => $path, '--dry-run' => true] + $args)
+            ->expectsOutputToContain('publicaria')->assertSuccessful();
+        $this->assertDatabaseEmpty('question_revisions');
+        $this->artisan('questions:import', ['path' => $path] + $args)->assertSuccessful();
+    });
+    $this->assertDatabaseCount('question_revisions', 2);
+
+    $third = $next($second);
+    $third->stem_md = 'Novo enunciado fictício da mesma questão.';
+    importWithFile($third, function (string $path) use ($args, $third): void {
+        foreach ([true, false] as $simulate) {
+            $this->artisan('questions:import', ['path' => $path, '--dry-run' => $simulate] + $args)
+                ->expectsOutputToContain('publicacao_recusada')->expectsOutputToContain('$.change_kind')
+                ->expectsOutputToContain($third->id)->assertFailed();
+        }
+    });
+    $this->assertDatabaseCount('question_revisions', 2);
+});
+
+it('exige parecer independente nas duas entradas CLI fora do ambiente local e de testes', function (): void {
+    $document = importExample();
+    $document->rights->license = 'CC0-1.0';
+    $actor = ['--actor' => $this->administrator->id];
+    $this->app->instance('env', 'production');
+    try {
+        importWithFile($document, function (string $path) use ($actor): void {
+            $args = ['path' => $path] + $actor;
+            $this->artisan('questions:import', $args + ['--publish' => true, '--dry-run' => true])
+                ->expectsOutputToContain('$.publication')->assertFailed();
+            $this->artisan('questions:import', $args + ['--publish' => true])->assertFailed();
+            $this->assertDatabaseEmpty('question_revisions');
+            $this->artisan('questions:import', $args)->assertSuccessful();
+        });
+
+        $revision = QuestionRevision::query()->sole();
+        $command = ['revisions' => [$revision->id]] + $actor;
+        $this->artisan('questions:publish', $command)->assertFailed();
+        $this->assertDatabaseEmpty('revision_reviews');
+
+        $reviews = app(ManageQuestionReview::class);
+        $reviews->submit($this->administrator, $revision, $revision->draft_version);
+        $revision->refresh();
+        $reviews->decide(catalogActor(UserRole::Reviewer), $revision, [
+            'verdict' => 'approved', 'reviewed_hash' => $revision->content_hash,
+            'checklist' => array_fill_keys(array_keys(ManageQuestionReview::CHECKLIST), true),
+        ]);
+        $this->artisan('questions:publish', $command)->assertSuccessful();
+        expect($revision->fresh()->status)->toBe('published');
+    } finally {
+        $this->app->instance('env', 'testing');
+    }
 });
 
 it('rejeita ator ausente ou sem autorização antes de abrir o arquivo', function (): void {

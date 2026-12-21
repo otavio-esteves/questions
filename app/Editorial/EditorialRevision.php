@@ -74,7 +74,8 @@ class EditorialRevision
 
     public static function assertReviewable(QuestionRevision $revision): void
     {
-        $options = $revision->options()->get();
+        $revision->loadMissing('options');
+        $options = $revision->options;
         $validOptions = $options->count() >= 2
             && $options->count() <= 6
             && $options->where('is_correct', true)->count() === 1
@@ -119,18 +120,18 @@ class EditorialRevision
     {
         if ($previous === null) {
             if ($revision->revision_no !== 1 || $revision->change_kind !== 'initial') {
-                throw ValidationException::withMessages(['editorial' => __('Publique a primeira revisão antes de substituí-la.')]);
+                throw ValidationException::withMessages(['revision' => __('Publique a primeira revisão antes de substituí-la.')]);
             }
 
             return;
         }
 
         if ($revision->revision_no <= $previous->revision_no || $revision->change_kind === 'initial') {
-            throw ValidationException::withMessages(['editorial' => __('Somente uma revisão posterior à atual pode substituí-la.')]);
+            throw ValidationException::withMessages(['revision' => __('Somente uma revisão posterior à atual pode substituí-la.')]);
         }
 
         if ($revision->change_kind === 'editorial' && self::assessment($revision) !== self::assessment($previous)) {
-            throw ValidationException::withMessages(['editorial' => __('Alterações de enunciado, alternativas ou objetivo exigem mudança substantiva.')]);
+            throw ValidationException::withMessages(['change_kind' => __('Alterações de enunciado, alternativas ou objetivo exigem mudança substantiva.')]);
         }
     }
 
@@ -142,7 +143,7 @@ class EditorialRevision
         return [
             'type' => $revision->type,
             'locale' => $revision->locale,
-            'taxonomy' => array_map(static fn (array $item): string => $item['key'], $revision->taxonomy_snapshot),
+            'taxonomy' => array_map(fn (string $level): string => $revision->taxonomy_snapshot[$level]['key'], ['area', 'discipline', 'topic', 'objective']),
             'stem' => $revision->stem_md,
             'options' => $revision->options->map(static fn (Option $option): array => [
                 $option->text_md, $option->is_correct, $option->truth_value,

@@ -28,10 +28,7 @@ class PublishQuestionRevision
             $actor = EditorialRevision::lockActor($actor);
             EditorialMedia::serializePublication();
             $revision = EditorialRevision::lock($candidate);
-            $gate = Gate::forUser($actor);
-            if (! $local || ! $gate->allows('update', $revision)) {
-                $gate->authorize('publish', $revision);
-            }
+            $this->authorize($actor, $revision, $local);
 
             $question = $revision->question;
             abort_unless($question !== null && hash_equals($revision->content_hash, $expectedHash), 409,
@@ -43,26 +40,10 @@ class PublishQuestionRevision
                 return;
             }
 
-            $hash = EditorialRevision::hash($revision);
-            abort_unless(hash_equals($revision->content_hash, $hash), 409);
-            if ($direct) {
-                abort_unless(in_array($revision->status, ['draft', 'in_review', 'approved'], true), 409);
-            } else {
-                $this->assertApproved($revision, $hash);
-            }
-
-            EditorialRevision::assertReviewable($revision);
-            if ($local && $revision->license_code === 'pending') {
-                abort_unless($revision->origin === 'official_exam' && filled($revision->attribution), 409);
-                EditorialRevision::assertMediaAvailable($revision);
-            } else {
-                EditorialRevision::assertRights($revision);
-            }
-
             $previous = $question->current_revision_id === null ? null
                 : $question->revisions()->whereKey($question->current_revision_id)->firstOrFail();
-            EditorialRevision::assertRevisionChange($revision, $previous);
-            abort_unless($revision->validity === 'valid' && $revision->access === 'readable', 409);
+            $direct = $direct && app()->environment(['local', 'testing']);
+            $this->assertPublishable($revision, $previous, $direct, $local);
             $generation = $question->learning_generation + (int) ($revision->change_kind !== 'editorial');
 
             $revision->forceFill([
@@ -88,15 +69,52 @@ class PublishQuestionRevision
         }, 3);
     }
 
+    public function validateImportPublication(User $actor, QuestionRevision $revision, ?QuestionRevision $previous, bool $local): void
+    {
+        $this->authorize($actor, $revision, $local);
+        $this->assertPublishable($revision, $previous, app()->environment(['local', 'testing']), $local);
+    }
+
+    private function authorize(User $actor, QuestionRevision $revision, bool $local): void
+    {
+        $gate = Gate::forUser($actor);
+        if (! $local || ! $gate->allows('update', $revision)) {
+            $gate->authorize('publish', $revision);
+        }
+    }
+
+    private function assertPublishable(QuestionRevision $revision, ?QuestionRevision $previous, bool $direct, bool $local): void
+    {
+        $hash = EditorialRevision::hash($revision);
+        abort_unless(hash_equals($revision->content_hash, $hash), 409);
+        if ($direct) {
+            abort_unless(in_array($revision->status, ['draft', 'in_review', 'approved'], true), 409);
+        } else {
+            $this->assertApproved($revision, $hash);
+        }
+
+        EditorialRevision::assertReviewable($revision);
+        if ($local && $revision->license_code === 'pending') {
+            abort_unless($revision->origin === 'official_exam' && filled($revision->attribution), 409);
+            EditorialRevision::assertMediaAvailable($revision);
+        } else {
+            EditorialRevision::assertRights($revision);
+        }
+
+        EditorialRevision::assertRevisionChange($revision, $previous);
+        abort_unless($revision->validity === 'valid' && $revision->access === 'readable', 409);
+    }
+
     private function assertApproved(QuestionRevision $revision, string $hash): void
     {
+        $message = __('A publicação exige a aprovação independente desta versão.');
+        abort_unless($revision->status === 'approved' && $revision->exists, 409, $message);
         $review = DB::table('revision_reviews')->where('revision_id', $revision->id)->latest('id')->first();
-        abort_unless($revision->status === 'approved'
-            && $review !== null
+        abort_unless($review !== null
             && $review->verdict === 'approved'
             && $review->reviewer_id !== $revision->author_id
             && $review->reviewer_identity !== $revision->author_identity
             && hash_equals($review->reviewed_hash, $hash), 409,
-            __('A publicação exige a aprovação independente desta versão.'));
+            $message);
     }
 }
