@@ -24,7 +24,7 @@ Esse instante é o ponto de decisão: se anterior ao prazo, a gravação pode te
 | question.visibility | active ou withdrawn; withdrawn restringe todas as revisões daquela questão |
 | ponteiro current_revision_id | nova revisão publicada substitui o ponteiro; não anula automaticamente a anterior |
 
-Toda edição de rascunho usa draft_version e invalida aprovação. A publicação valida hash, referências, mídia, taxonomia e exatamente uma alternativa correta. No fluxo de parecer, também revalida a decisão independente vinculada ao hash. A publicação direta é registrada com o ator responsável e não cria um parecer fictício. Direitos pendentes continuam bloqueando o catálogo fora da instância local de teste. A importação pode ativar o lote diretamente por opção do operador e não altera a classificação de direitos.
+Toda edição de rascunho usa draft_version e invalida aprovação. A publicação valida hash, referências, mídia, taxonomia e exatamente uma alternativa correta. A interface e os comandos revalidam a decisão independente vinculada ao hash fora de `local` e `testing`. A publicação direta nesses ambientes registra o ator responsável. Direitos pendentes continuam bloqueando o catálogo fora da instância local de teste autorizada. A simulação de publicação valida a cadeia de revisões do lote sem persistir seus itens.
 
 Revisão antiga pinada é avaliável se published, valid e readable e questão active; revisão substantiva posterior não corrige nota automaticamente. Se a antiga estava errada/ambígua, a anulação é decisão explícita. Uma revisão anulada pode ser mostrada só no histórico com aviso; retirada restringe conteúdo mesmo ali. Reverter restrição exige nova decisão autorizada/auditada; não apagar eventos de retirada.
 
@@ -42,6 +42,8 @@ Revisão antiga pinada é avaliável se published, valid e readable e questão a
 Treino/revisão têm TTL operacional proposto de 24h; expiração não cria respostas ausentes nem modifica tentativas existentes. Guest tem retenção máxima de 7 dias; TTL de sessão pode terminar antes. Exame sem tempo tem expires_at=null, não é finalizado por inatividade; limite de sessões ativas controla acúmulo. Encerrar exame é finalizar, não “abandonar sem nota”.
 
 Itens, revisões e ordem são congelados na criação de um lote/exame. Não repetir questão estável, mesmo com revisões diferentes. Revisão do card atual não altera o item já pinado. Treino/revisão mostram quantidade disponível/confirmada; simulado exige exatamente a quantidade pedida ou retorna insuficiência. Opções mantêm ordem editorial.
+
+O cursor de retomada do simulado ativo registra a questão visitada pelo mapa ou pelas setas e a posição atingida depois de salvar uma resposta. A navegação valida a posição sob o bloqueio do proprietário. Ela só grava o cursor. A navegação na correção mantém o cursor da sessão encerrada.
 
 ## 4. Projeções e autorização de conteúdo
 

@@ -17,7 +17,7 @@ CommonMark com subset de parágrafos, listas, ênfase, código, links HTTPS e f�
 
 ## Workflow
 
-No fluxo com parecer, `draft -> in_review -> approved -> published`. Um item devolvido pode voltar a rascunho, e uma alteração invalida a aprovação. A publicação direta por operador autorizado é uma opção para lotes com direitos verificados. No ambiente local de teste, o responsável autorizou a inclusão direta das questões oficiais para revisá-las enquanto usa o treino. Esse recorte fica fora do Git e de distribuições públicas. As duas formas de publicação fixam o conteúdo por hash e registram o responsável e a data.
+No fluxo com parecer, `draft -> in_review -> approved -> published`. Um item devolvido pode voltar a rascunho, e uma alteração invalida a aprovação. A publicação pela interface e pelos comandos exige aprovação independente da revisão fora dos ambientes `local` e `testing`. Nesses dois ambientes, o operador pode publicar diretamente um lote com direitos verificados. Com a configuração local autorizada, as questões oficiais com direitos pendentes entram no treino para avaliação pelo mantenedor. Esse recorte fica fora do Git e de distribuições públicas. A publicação fixa o conteúdo por hash e registra o responsável e a data.
 
 Cada nova versão substitui o ponteiro sem apagar a anterior. Anulação e retirada registram motivo, ator e data. Uma denúncia não altera o gabarito automaticamente. Priorize risco jurídico, privacidade ou gabarito incorreto, depois ambiguidade e apresentação.
 
