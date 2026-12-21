@@ -9,6 +9,24 @@ permissions:
   contents: read
 
 jobs:
+  docker-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh docker/setup.sh
+      - name: Conferir aplicação e banco de testes isolado
+        run: |
+          QUESTIONS_UID="$(id -u)"
+          QUESTIONS_GID="$(id -g)"
+          export QUESTIONS_UID QUESTIONS_GID
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:18080/questoes >/dev/null
+          docker compose run --rm php-test php artisan migrate --force
+      - name: Encerrar serviços do CI
+        if: always()
+        run: docker compose --profile test down
+
   checks:
     runs-on: ubuntu-24.04
     strategy:

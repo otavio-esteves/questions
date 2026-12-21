@@ -6,25 +6,17 @@ Visitantes podem filtrar o catálogo e praticar questões com feedback imediato.
 
 ## Ambiente local com Docker
 
-Os serviços usam bancos separados. O banco de desenvolvimento é persistente, e o banco de testes é descartado quando seu contêiner é desligado. Os serviços publicados pela configuração abaixo escutam no loopback. As contas e senhas dos exemplos são próprias para este ambiente local.
+Na raiz do repositório, use Docker com o plugin `docker compose`.
 
 ```sh
-cp -n .env.example .env
-cp -n .env.testing.example .env.testing
-sed -i 's/^DB_HOST=.*/DB_HOST=db/; s/^DB_PORT=.*/DB_PORT=5432/' .env
-sed -i 's/^DB_HOST=.*/DB_HOST=db-test/; s/^DB_PORT=.*/DB_PORT=5432/' .env.testing
-docker compose build php
-docker compose up -d --wait db db-test
-docker compose run --rm --no-deps php composer install
-docker compose run --rm --no-deps php php artisan key:generate
-docker compose run --rm --no-deps php php artisan key:generate --env=testing
-docker compose run --rm --no-deps php php artisan migrate
-docker compose run --rm --no-deps node npm ci
-docker compose run --rm --no-deps node npm run build
-docker compose up -d php
+sh docker/setup.sh
 ```
 
-Abra [http://localhost:18080](http://localhost:18080/). Em Linux, se seu UID/GID diferir de `1000:1000`, exporte `QUESTIONS_UID="$(id -u)"` e `QUESTIONS_GID="$(id -g)"` antes de usar o Compose. Durante edições de CSS, `npm run watch` atualiza os arquivos compilados.
+Abra [http://localhost:18080](http://localhost:18080/). O script instala as dependências pelos lockfiles, gera chaves ausentes, aplica as migrations e compila os assets. Pode ser executado de novo após mudanças de dependências ou migrations. O Compose usa `db` para desenvolvimento e `db-test` para testes, mantendo os hosts locais dos arquivos `.env` disponíveis para execução nativa.
+
+O banco de desenvolvimento fica em um volume persistente. O banco de testes usa armazenamento temporário descartado ao desligar o contêiner. As portas publicadas escutam no loopback. Use `docker compose --profile '*' down` para encerrar os serviços. Para executar comandos Compose diretamente no Linux com UID ou GID diferente de `1000`, exporte `QUESTIONS_UID="$(id -u)"` e `QUESTIONS_GID="$(id -g)"`. Se a porta HTTP padrão estiver ocupada, defina `QUESTIONS_WEB_PORT` e ajuste `APP_URL` no `.env`.
+
+Para exercitar exportações, expiração de simulados e tarefas agendadas no desenvolvimento, inicie o worker e o scheduler com `docker compose up -d worker scheduler`.
 
 No laboratório, o mailer `log` grava os links de confirmação e redefinição de senha em `storage/logs/laravel.log`. Use endereços fictícios para testar esses fluxos.
 
@@ -45,10 +37,9 @@ php artisan serve --port=18080
 ## Verificações
 
 ```sh
-docker compose up -d --wait db-test
-docker compose run --rm --no-deps php composer lint
-docker compose run --rm --no-deps php composer types
-docker compose run --rm --no-deps php composer test
+docker compose run --rm --no-deps php-test composer lint
+docker compose run --rm php-test composer types
+docker compose run --rm php-test composer test
 docker compose run --rm --no-deps node npm run build
 ```
 
@@ -59,12 +50,11 @@ No ambiente nativo, execute diretamente os comandos `composer` e `npm` acima. Os
 Use o PostgreSQL descartável para explorar a autoria, a revisão e a publicação com identidades fictícias.
 
 ```sh
-docker compose up -d --wait db-test
-docker compose run --rm --no-deps php php artisan migrate --env=testing
-docker compose run --rm --no-deps php php artisan db:seed --env=testing --class=EditorialLaboratorySeeder
-docker compose run --rm --no-deps \
-  -e APP_ENV=testing -e SESSION_DRIVER=database -e SESSION_COOKIE=questions-editorial-lab \
-  -p 127.0.0.1:18081:8000 php php artisan serve --host=0.0.0.0 --no-reload
+docker compose run --rm php-test php artisan migrate
+docker compose run --rm php-test php artisan db:seed --class=EditorialLaboratorySeeder
+docker compose run --rm \
+  -e SESSION_DRIVER=database -e SESSION_COOKIE=questions-editorial-lab \
+  -p 127.0.0.1:18081:8000 php-test php artisan serve --host=0.0.0.0 --no-reload
 ```
 
 Acesse [localhost:18081/editorial](http://localhost:18081/editorial). As contas fictícias são `author@editorial.example.test`, `reviewer@editorial.example.test` e `admin@editorial.example.test`. Todas usam a senha `senha-ficticia-do-laboratorio`. Comece com a conta de autoria, escolha o objetivo de teste e crie uma questão de duas alternativas. Em seguida, envie para revisão, faça o checklist na conta revisora e publique com a conta administrativa. A publicação fica registrada no banco de teste e aparece no catálogo.
@@ -74,17 +64,17 @@ Acesse [localhost:18081/editorial](http://localhost:18081/editorial). As contas 
 Informe o ID de uma conta administrativa verificada com identidade editorial. O laboratório cadastra os objetivos dos exemplos. Use o comando primeiro em modo de validação.
 
 ```sh
-docker compose run --rm --no-deps php php artisan questions:import content/examples/lote.json --actor=3 --dry-run --env=testing
+docker compose run --rm php-test php artisan questions:import content/examples/lote.json --actor=3 --dry-run
 ```
 
-Substitua `3` pelo ID confirmado no banco de teste. O resultado JSON indica o hash, as possíveis duplicatas de conteúdo e os conflitos. A opção `--publish` publica diretamente um lote com direitos verificados, sob responsabilidade administrativa. Para itens já cadastrados, use `questions:publish <ids> --actor=<id>`.
+Substitua `3` pelo ID confirmado no banco de teste. O resultado JSON indica o hash, as possíveis duplicatas de conteúdo e os conflitos. Em ambiente local ou de teste, `--publish` pode publicar diretamente itens com direitos verificados. Nos demais ambientes, importe como rascunho, registre o parecer independente e use `questions:publish <ids> --actor=<id>` para publicar a revisão aprovada. Uma simulação com `--dry-run --publish` aplica os mesmos critérios de publicação sem gravar o lote.
 
 Com `QUESTIONS_LOCAL_CONTENT=true` na instância local, o importador disponibiliza os itens no treino comum sem etapa de parecer. Use `--draft` para guardar o lote como rascunho. No comando `questions:publish`, a opção `--local` admite itens de prova oficial com direitos pendentes nesse ambiente. O lote local deve permanecer no banco de teste e fora de distribuições públicas.
 
 Para testar o catálogo, a paginação e as trilhas do guia de interface, use o seeder restrito ao ambiente de teste. Ele prepara 67 questões fictícias.
 
 ```sh
-docker compose run --rm --no-deps php php artisan db:seed --env=testing --class=StudyLaboratorySeeder
+docker compose run --rm php-test php artisan db:seed --class=StudyLaboratorySeeder
 ```
 
 O percurso começa em [localhost:18081/estudar](http://localhost:18081/estudar). O catálogo com filtros está em [localhost:18081/questoes](http://localhost:18081/questoes). Para simular um estudante, use `estudante@estudo.example.test` com a senha `senha-ficticia-do-laboratorio`. A fila privada fica em [localhost:18081/editorial/denuncias](http://localhost:18081/editorial/denuncias) para revisores e administradores.

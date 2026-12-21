@@ -1,20 +1,62 @@
 name: questions
 
+x-php: &php
+  image: questions-php-dev:${QUESTIONS_PHP_VERSION:-8.5}
+  build:
+    context: .
+    dockerfile: docker/php.Dockerfile
+    args:
+      PHP_VERSION: ${QUESTIONS_PHP_VERSION:-8.5}
+  user: "${QUESTIONS_UID:-1000}:${QUESTIONS_GID:-1000}"
+  volumes:
+    - .:/app
+
+x-php-dev: &php-dev
+  <<: *php
+  environment:
+    COMPOSER_HOME: /tmp/composer
+    DB_CONNECTION: pgsql
+    DB_URL: ""
+    DB_HOST: db
+    DB_PORT: "5432"
+  depends_on:
+    db:
+      condition: service_healthy
+
 services:
   php:
-    build:
-      context: .
-      dockerfile: docker/php.Dockerfile
-    user: "${QUESTIONS_UID:-1000}:${QUESTIONS_GID:-1000}"
-    environment:
-      COMPOSER_HOME: /tmp/composer
-    volumes:
-      - .:/app
+    <<: *php-dev
     ports:
-      - "127.0.0.1:18080:8000"
-    command: php artisan serve --host=0.0.0.0
+      - "127.0.0.1:${QUESTIONS_WEB_PORT:-18080}:8000"
+    command: php artisan serve --host=0.0.0.0 --no-reload
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    <<: *php-dev
+    profiles: [background]
+    command: php artisan queue:work database --tries=3 --timeout=90
+    stop_grace_period: 95s
+
+  scheduler:
+    <<: *php-dev
+    profiles: [background]
+    command: php artisan schedule:work --no-interaction
+
+  php-test:
+    <<: *php
+    profiles: [test]
+    environment:
+      APP_ENV: testing
+      COMPOSER_HOME: /tmp/composer
+      DB_HOST: db-test
+      DB_PORT: "5432"
+    command: php artisan test --compact
     depends_on:
-      db:
+      db-test:
         condition: service_healthy
 
   node:
@@ -34,7 +76,7 @@ services:
       POSTGRES_USER: questions_dev
       POSTGRES_PASSWORD: questions_dev_local
     ports:
-      - "127.0.0.1:55432:5432"
+      - "127.0.0.1:${QUESTIONS_DB_PORT:-55432}:5432"
     volumes:
       - dev-db:/var/lib/postgresql
     healthcheck:
@@ -51,7 +93,7 @@ services:
       POSTGRES_USER: questions_test
       POSTGRES_PASSWORD: questions_test_local
     ports:
-      - "127.0.0.1:55433:5432"
+      - "127.0.0.1:${QUESTIONS_TEST_DB_PORT:-55433}:5432"
     tmpfs:
       - /var/lib/postgresql
     healthcheck:
