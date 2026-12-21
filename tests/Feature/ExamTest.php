@@ -63,6 +63,22 @@ it('trata reenvio e versão de abas diferentes antes do fechamento atômico', fu
     $this->assertDatabaseHas('exam_results', ['session_id' => $session->id, 'correct' => 1, 'blank' => 1]);
 });
 
+it('retoma a última questão visitada sem salvar respostas nem gravar a navegação da correção', function (): void {
+    $this->actingAs($this->student)->post(route('exam.start'), ['count' => 2])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $parameters = ['publicId' => $session->public_id];
+
+    Livewire::test(ExamRoom::class, $parameters)->call('jump', 2)->assertSet('position', 2);
+    Livewire::test(ExamRoom::class, $parameters)->assertSet('position', 2)->call('jump', 3)->assertNotFound();
+    $this->assertDatabaseHas('study_sessions', ['id' => $session->id, 'cursor' => 2]);
+    expect($session->items()->whereNull('saved_at')->count())->toBe(2);
+    $this->assertDatabaseCount('attempts', 0);
+
+    app(ExamSession::class)->finalize($this->actor, $session->public_id, true);
+    Livewire::test(ExamRoom::class, $parameters)->call('seeCorrection', 2)->call('jump', 1)->assertSet('position', 1);
+    $this->assertDatabaseHas('study_sessions', ['id' => $session->id, 'cursor' => 2]);
+});
+
 it('mostra indisponibilidade no mapa e confirma apenas quando há branco válido', function (bool $withdrawn): void {
     $this->actingAs($this->student)->post(route('exam.start'), ['count' => 2])->assertRedirect();
     $session = StudySession::query()->sole();
@@ -185,7 +201,43 @@ it('continua o lote após uma falha e recupera o simulado sem duplicar o resulta
 
     DB::statement('alter table exam_results drop constraint simulated_expiration_failure');
     $this->artisan('questions:expire-exams')->assertSuccessful();
+    $this->assertDatabaseCount('exam_results', 1);
+    DB::table('study_sessions')->where('id', $sessions[0]->id)->update(['expiry_retry_at' => DB::raw('clock_timestamp()')]);
+    $this->artisan('questions:expire-exams')->assertSuccessful();
     $this->assertDatabaseHas('exam_results', ['session_id' => $sessions[0]->id, 'blank' => 1]);
     $this->assertDatabaseCount('attempts', 3);
     $this->assertDatabaseCount('exam_results', 2);
+});
+
+it('fecha o próximo simulado quando cem anteriores falham e ficam disponíveis para nova tentativa', function (): void {
+    $this->actingAs($this->student)->post(route('exam.start'), ['count' => 1, 'duration' => 5])->assertRedirect();
+    $healthy = StudySession::query()->sole();
+    $item = $healthy->items()->sole();
+    DB::table('study_sessions')->where('id', $healthy->id)->update(['expires_at' => now()->subMinute()]);
+
+    DB::insert(<<<'SQL'
+        with older as (
+            insert into study_sessions (public_id, user_id, mode, status, cursor, item_count, filters, started_at, expires_at)
+            select gen_random_uuid(), ?, 'exam', 'active', 1, 1, '{}', now() - interval '2 days', now() - interval '1 day'
+            from generate_series(1, 100) returning id
+        )
+        insert into session_items (session_id, position, question_id, revision_id)
+        select id, 1, ?, ? from older
+        SQL, [$this->student->id, $item->question_id, $item->revision_id]);
+    DB::statement('alter table exam_results add constraint simulated_batch_failure check (session_id = '.(int) $healthy->id.')');
+
+    $this->artisan('questions:expire-exams')->assertFailed();
+    $this->assertDatabaseCount('exam_results', 0);
+    $this->artisan('questions:expire-exams')->assertSuccessful();
+    $this->assertDatabaseHas('exam_results', ['session_id' => $healthy->id, 'blank' => 1]);
+    expect(StudySession::query()->where('status', 'active')->whereNotNull('expiry_retry_at')->count())->toBe(100);
+
+    DB::statement('alter table exam_results drop constraint simulated_batch_failure');
+    $ready = DB::scalar("select date_trunc('second', clock_timestamp() - interval '1 second') + interval '987654 microseconds'");
+    DB::table('study_sessions')->where('status', 'active')->update(['expiry_retry_at' => $ready]);
+    expect(DB::table('study_sessions')->where('status', 'active')->value('expiry_retry_at'))->toBe($ready);
+    $this->artisan('questions:expire-exams')->assertSuccessful();
+    $this->artisan('questions:expire-exams')->assertSuccessful();
+    $this->assertDatabaseCount('exam_results', 101);
+    $this->assertDatabaseCount('attempts', 101);
 });

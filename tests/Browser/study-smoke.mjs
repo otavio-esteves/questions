@@ -145,6 +145,8 @@ async function assertAccessible(page, checkpoint) {
             await page.getByRole('heading', { name: 'Escolha o assunto' }).waitFor();
             await page.getByRole('link', { name: /^Matemática/ }).click();
             assert.match(page.url(), /estudar\/enem\/atividade\/matematica$/);
+            const pathCatalog = await page.getByRole('link', { name: 'Ver todas as questões' }).getAttribute('href');
+            assert.equal(new URL(pathCatalog, origin).searchParams.get('exam_series'), 'enem');
             await page.getByRole('button', { name: 'Começar treino' }).click();
             assert.equal(await page.getByRole('dialog').count(), 0);
             const prompt = page.getByRole('heading', { name: /Qual destes números/ });
@@ -245,6 +247,14 @@ async function assertAccessible(page, checkpoint) {
             assert.match(await answered.innerText(), /✓.*★/);
             assert.match(await blank.innerText(), /–/);
             await assertAccessible(page, 'mapa do simulado');
+            await blank.click();
+            await page.locator('[data-question-position="3"]').waitFor();
+            await page.reload();
+            await page.locator('[data-question-position="3"]').waitFor();
+            await page.getByRole('button', { name: 'Questão anterior' }).click();
+            await page.locator('[data-question-position="2"]').waitFor();
+            await page.reload();
+            await page.locator('[data-question-position="2"]').waitFor();
             const finalize = page.getByRole('button', { name: 'Finalizar simulado', exact: true });
             await finalize.press('Enter');
             await page.waitForFunction(() => document.activeElement.getAttribute('aria-labelledby') === 'finish-heading');

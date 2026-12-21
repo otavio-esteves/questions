@@ -23,6 +23,13 @@
         @endif
 
         <ul class="choice-list">
+            @if ($catalogLink ?? false)
+                <li>
+                    <a class="choice" href="{{ route('paper.index') }}">
+                        <x-choice-copy :choice="['title' => __('Provas e simulados'), 'description' => __('Leia e responda às questões por edição no Questions')]" />
+                    </a>
+                </li>
+            @endif
             @foreach ($choices as $choice)
                 <li>
                     @if ($choice['url'])

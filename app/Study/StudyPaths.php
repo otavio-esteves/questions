@@ -5,7 +5,7 @@ namespace App\Study;
 use App\Actions\Catalog\ListEligibleQuestions;
 
 /**
- * @phpstan-type Activity array{title: string, filter: array{area?: string, topic?: string, exam?: string}, exam_count?: int, exam_duration?: int}
+ * @phpstan-type Activity array{title: string, filter: array{area?: string, topic?: string, exam?: string, exam_series?: string}, exam_count?: int, exam_duration?: int}
  * @phpstan-type Profession array{title: string, activities: array<string, Activity>}
  * @phpstan-type Goal array{title: string, description: string, activities?: array<string, Activity>, professions?: array<string, Profession>}
  * @phpstan-type Source array{title: string, description: string, url: string, key_url?: string}
@@ -28,10 +28,10 @@ final class StudyPaths
             'enem' => [
                 'title' => 'ENEM', 'description' => 'Questões por área e por edição',
                 'activities' => [
-                    'matematica' => ['title' => 'Matemática', 'filter' => ['area' => 'matematica']],
-                    'ciencias-da-natureza' => ['title' => 'Ciências da natureza', 'filter' => ['area' => 'ciencias-da-natureza']],
-                    'linguagens' => ['title' => 'Linguagens', 'filter' => ['area' => 'linguagens']],
-                    'ciencias-humanas' => ['title' => 'Ciências humanas', 'filter' => ['area' => 'ciencias-humanas']],
+                    'matematica' => ['title' => 'Matemática', 'filter' => ['area' => 'matematica', 'exam_series' => 'enem']],
+                    'ciencias-da-natureza' => ['title' => 'Ciências da natureza', 'filter' => ['area' => 'ciencias-da-natureza', 'exam_series' => 'enem']],
+                    'linguagens' => ['title' => 'Linguagens', 'filter' => ['area' => 'linguagens', 'exam_series' => 'enem']],
+                    'ciencias-humanas' => ['title' => 'Ciências humanas', 'filter' => ['area' => 'ciencias-humanas', 'exam_series' => 'enem']],
                     'enem-2024' => ['title' => 'ENEM 2024', 'filter' => ['exam' => 'ENEM 2024']],
                     'enem-2023' => ['title' => 'ENEM 2023', 'filter' => ['exam' => 'ENEM 2023']],
                     'enem-2022' => ['title' => 'ENEM 2022', 'filter' => ['exam' => 'ENEM 2022']],
@@ -76,6 +76,8 @@ final class StudyPaths
                         'title' => 'Desenvolvimento de software',
                         'activities' => [
                             'algoritmos' => ['title' => 'Algoritmos', 'filter' => ['topic' => 'busca-binaria']],
+                            'estruturas-de-dados' => ['title' => 'Estruturas de dados', 'filter' => ['topic' => 'estruturas-de-dados']],
+                            'testes-e-depuracao' => ['title' => 'Testes e depuração', 'filter' => ['topic' => 'testes-e-depuracao']],
                             'entrevista-comportamental' => ['title' => 'Entrevista comportamental', 'filter' => ['topic' => 'entrevista-comportamental']],
                         ],
                     ],
@@ -84,6 +86,13 @@ final class StudyPaths
                         'activities' => [
                             'pesquisa-com-usuarios' => ['title' => 'Pesquisa com usuários', 'filter' => ['topic' => 'pesquisa-com-usuarios']],
                             'acessibilidade' => ['title' => 'Acessibilidade', 'filter' => ['topic' => 'acessibilidade']],
+                        ],
+                    ],
+                    'analise-de-dados' => [
+                        'title' => 'Análise de dados',
+                        'activities' => [
+                            'sql' => ['title' => 'SQL', 'filter' => ['topic' => 'sql']],
+                            'analise-de-metricas' => ['title' => 'Análise de métricas', 'filter' => ['topic' => 'analise-de-metricas']],
                         ],
                     ],
                 ],

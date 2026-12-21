@@ -92,7 +92,7 @@ final class ExamRoom extends Component
 
         $this->position = $position;
         $this->confirming = false;
-        $this->sync($exam);
+        $this->sync($exam, rememberPosition: true);
         $this->dispatch('exam-updated');
     }
 
@@ -149,9 +149,9 @@ final class ExamRoom extends Component
         ]);
     }
 
-    private function sync(ExamSession $exam): void
+    private function sync(ExamSession $exam, bool $rememberPosition = false): void
     {
-        $this->page = $exam->view($this->actor(), $this->publicId, $this->position, $this->correction);
+        $this->page = $exam->view($this->actor(), $this->publicId, $this->position, $this->correction, $rememberPosition);
         $this->savedSelection = $this->selection = $this->page['selection'] ?? null;
         $this->savedMark = $this->marked = $this->page['marked'] ?? false;
         $this->version = $this->page['version'] ?? 0;

@@ -47,6 +47,20 @@ function publishCatalogDraft(QuestionRevision $draft): void
     app(PublishQuestionRevision::class)->handle(catalogActor(UserRole::Admin), $draft, $draft->content_hash);
 }
 
+function catalogOfficialDraft(string $prompt, string $exam): QuestionRevision
+{
+    $draft = catalogDraft($prompt);
+    $draft->forceFill(['origin' => 'official_exam', 'import_metadata' => (object) [
+        'objective' => 'Exercitar divisibilidade.',
+        'source' => (object) ['kind' => 'official_exam', 'exam' => $exam],
+        'references' => [(object) ['title' => $draft->reference_title, 'locator' => $draft->reference_locator]],
+        'provenance' => (object) ['created_on' => '2026-12-14', 'notes' => 'Fixture'],
+    ]])->save();
+    $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
+
+    return $draft;
+}
+
 beforeEach(fn () => $this->seed(EditorialLaboratorySeeder::class));
 
 it('mantém a seleção de temas sem trocar um treino indisponível por um PDF', function (): void {
@@ -69,10 +83,44 @@ it('mantém a seleção de temas sem trocar um treino indisponível por um PDF',
         ->assertRedirect(route('catalog.index'))->assertSessionHasErrors('practice');
 });
 
+it('inclui questões originais no treino quando o acervo local está habilitado', function (): void {
+    config(['questions.official_catalog_only' => true]);
+    $draft = catalogDraft('Situação original para entrevista de teste');
+    publishCatalogDraft($draft);
+    $catalog = route('catalog.index');
+    $payload = ['question' => $draft->question->public_id];
+
+    $this->get($catalog)->assertOk()->assertDontSeeText($draft->stem_md);
+    config(['questions.local_content' => true]);
+    $this->get($catalog)->assertOk()->assertSeeText($draft->stem_md)->assertDontSeeText('MARCADOR_PRIVADO_EXPLICACAO');
+    $this->from($catalog)->post(route('practice.start'), $payload)->assertRedirect()->assertSessionHasNoErrors();
+
+    config(['questions.local_content' => false]);
+    $this->from($catalog)->post(route('practice.start'), $payload)->assertRedirect($catalog)->assertSessionHasErrors('practice');
+});
+
+it('lista em provas somente edições com questões disponíveis e abre os fluxos internos', function (): void {
+    $edition = 'Prova objetiva de teste';
+    publishCatalogDraft(catalogOfficialDraft('Enunciado disponível no Questions', $edition));
+    publishCatalogDraft(catalogOfficialDraft('Outro enunciado da mesma edição', $edition));
+    catalogOfficialDraft('Questão em preparação', 'Edição sem questões disponíveis');
+
+    $this->get(route('study.selection'))->assertOk()->assertSee('Provas e simulados');
+    $this->get(route('paper.index'))->assertOk()->assertSeeText($edition)->assertSeeText('2 questões no banco')
+        ->assertSee(route('catalog.index', ['exam' => $edition]))->assertSee(route('exam.index', ['exam' => $edition]))
+        ->assertDontSeeText('Edição sem questões disponíveis')->assertDontSee('.pdf');
+    $this->get('/provas/exemplo/tipo-1')->assertStatus(303)->assertRedirect(route('paper.index'));
+
+    $this->actingAs(User::factory()->create())->get(route('exam.index', ['exam' => $edition]))
+        ->assertOk()->assertViewHas('available', 2)->assertViewHas('defaultCount', 2);
+    $this->post(route('exam.start'), ['exam' => $edition, 'count' => 2])->assertRedirect();
+    $this->assertDatabaseHas('study_sessions', ['mode' => 'exam', 'item_count' => 2]);
+});
+
 it('ativa uma questão oficial no treino comum sem parecer e limita direitos pendentes ao ambiente local', function (): void {
     config(['questions.official_catalog_only' => true]);
-    $draft = catalogDraft('Questão oficial de teste');
-    $draft->forceFill(['origin' => 'official_exam', 'license_code' => 'pending'])->save();
+    $draft = catalogOfficialDraft('Questão oficial de teste', 'ENEM 2024');
+    $draft->forceFill(['license_code' => 'pending'])->save();
     $draft->forceFill(['content_hash' => EditorialRevision::hash($draft->refresh())])->save();
     $args = ['revisions' => [$draft->id], '--actor' => $draft->author_id, '--local' => true];
 
@@ -108,6 +156,28 @@ it('ativa uma questão oficial no treino comum sem parecer e limita direitos pen
     $this->get(route('catalog.index'))->assertDontSeeText($draft->stem_md);
     $this->get(route('practice.show', $id))->assertDontSeeText($draft->stem_md)
         ->assertDontSeeText('MARCADOR_PRIVADO_EXPLICACAO');
+});
+
+it('mantém o recorte do ENEM por área na trilha, no catálogo, no treino e no simulado', function (): void {
+    config(['questions.official_catalog_only' => true]);
+    $other = catalogOfficialDraft('Questão de outro concurso na mesma área', 'Concurso fictício 2024');
+    publishCatalogDraft($other);
+    $path = ['objetivo' => 'enem', 'atividade' => 'matematica'];
+    $this->get(route('study.activity', $path))->assertOk()->assertDontSeeText('Começar treino');
+
+    $enem = catalogOfficialDraft('Questão fictícia da edição ENEM', 'ENEM 2024');
+    publishCatalogDraft($enem);
+    $catalog = route('catalog.index', ['area' => 'matematica', 'exam_series' => 'enem']);
+    $this->get(route('study.activity', $path))->assertOk()->assertSeeText('1 questão disponível')->assertSee($catalog);
+    $this->get($catalog)->assertOk()->assertSeeText($enem->stem_md)->assertDontSeeText($other->stem_md)
+        ->assertSeeText('1 questão disponível')->assertSee('value="ENEM 2024"', false)
+        ->assertDontSee('value="Concurso fictício 2024"', false);
+    $this->get(route('catalog.index', ['area' => 'matematica']))->assertOk()
+        ->assertSee('value="Concurso fictício 2024"', false);
+
+    $this->actingAs(User::factory()->create())->post(route('practice.start'), $path + ['count' => 1])->assertRedirect();
+    $this->post(route('exam.start'), $path + ['count' => 1])->assertRedirect();
+    expect(DB::table('session_items')->orderBy('id')->pluck('revision_id')->all())->toBe([$enem->id, $enem->id]);
 });
 
 it('lista somente revisões correntes elegíveis e não expõe soluções', function (): void {

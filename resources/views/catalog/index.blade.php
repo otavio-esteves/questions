@@ -1,7 +1,7 @@
 <x-layout :title="__('Questões')">
     @php
         $taxonomy = ['area' => __('Área'), 'discipline' => __('Disciplina'), 'topic' => __('Assunto')];
-        $labels = $taxonomy + ['type' => __('Tipo'), 'difficulty' => __('Dificuldade'), 'exam' => __('Prova ou banco'), 'organization' => __('Banca'), 'year' => __('Ano'), 'role' => __('Cargo')];
+        $labels = $taxonomy + ['type' => __('Tipo'), 'difficulty' => __('Dificuldade'), 'exam_series' => __('Série'), 'exam' => __('Prova ou banco'), 'organization' => __('Banca'), 'year' => __('Ano'), 'role' => __('Cargo')];
         $types = ['single_choice' => __('Resposta única'), 'true_false' => __('Certo ou errado')];
     @endphp
     <section class="editor catalog" aria-labelledby="catalog-title">
@@ -18,6 +18,9 @@
         <x-editorial-errors />
 
         <form class="catalog-filters" method="get" action="{{ route('catalog.index') }}#catalog-results" x-data="catalogFilters">
+            @isset($filters['exam_series'])
+                <input type="hidden" name="exam_series" value="{{ $filters['exam_series'] }}">
+            @endisset
             <div class="catalog-search">
                 <div class="field">
                     <label for="q">{{ __('Buscar no enunciado') }}</label>
@@ -73,7 +76,7 @@
                                     @foreach ($editions as $edition)
                                         <option value="{{ $edition }}" @selected(($filters['exam'] ?? null) === $edition)>{{ $edition }}</option>
                                     @endforeach
-                                    @if (isset($filters['exam']) && ! $editions->containsStrict($filters['exam']))
+                                    @if (isset($filters['exam']) && ! isset($filters['exam_series']) && ! $editions->containsStrict($filters['exam']))
                                         <option value="{{ $filters['exam'] }}" selected>{{ $filters['exam'] }}</option>
                                     @endif
                                 </select>
@@ -106,6 +109,7 @@
                             'area', 'discipline', 'topic' => $subjects->get($field, collect())->firstWhere('slug', $value)?->label ?? $value,
                             'type' => $types[$value],
                             'difficulty' => __('editorial.difficulty.'.$value),
+                            'exam_series' => __('ENEM'),
                             default => $value,
                         };
                     @endphp

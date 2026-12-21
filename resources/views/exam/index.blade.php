@@ -2,7 +2,7 @@
 <x-layout :title="__('Simulados')" :back="\App\Study\StudyPaths::back($context)" mode="selection">
     <section class="screen selection" aria-labelledby="exam-title">
         <header class="lead">
-            @if ($activityTitle)<p class="hint">{{ $activityTitle }}</p>@endif
+            @if ($activityTitle || isset($filters['exam']))<p class="hint">{{ $activityTitle ?? $filters['exam'] }}</p>@endif
             <h1 id="exam-title">{{ __('Simulados') }}</h1>
         </header>
         <x-personal-study-nav />

@@ -6,7 +6,6 @@ use App\Actions\Catalog\ListEligibleQuestions;
 use App\Actions\Practice\PracticeItem;
 use App\Actions\Review\ReviewAgenda;
 use App\Http\StudyActorFromRequest;
-use App\Models\QuestionRevision;
 use App\Models\User;
 use App\Study\StudyPaths;
 use Illuminate\Http\Request;
@@ -19,6 +18,8 @@ use Illuminate\View\View;
  */
 final class StudySelectionController
 {
+    public function __construct(private readonly ListEligibleQuestions $catalog) {}
+
     public function index(PracticeItem $practice, ReviewAgenda $agenda, Request $request, ?string $objetivo = null, ?string $profissao = null): View
     {
         $goals = StudyPaths::goals();
@@ -31,7 +32,7 @@ final class StudySelectionController
             return view('study.selection', [
                 'title' => __('O que você quer estudar?'), 'back' => route('home').'#start-study', 'catalogLink' => true,
                 'resume' => $sessions?->firstWhere('mode', 'practice') ?? $sessions?->first(),
-                'hasDue' => $user instanceof User && $user->hasVerifiedEmail() && $agenda->dueQuestions($user) !== [],
+                'hasDue' => $user instanceof User && $user->hasVerifiedEmail() && $agenda->dueQuestions($user->id) !== [],
                 'choices' => collect($goals)->map(function (array $goal, string $key) use ($counts): array {
                     $activities = $goal['activities'] ?? array_merge(...array_column($goal['professions'] ?? [], 'activities'));
                     $count = $this->countActivities($activities, $counts);
@@ -80,13 +81,13 @@ final class StudySelectionController
         ]);
     }
 
-    public function activity(ListEligibleQuestions $catalog, Request $request, string $objetivo, string $atividade): View
+    public function activity(Request $request, string $objetivo, string $atividade): View
     {
         $selected = StudyPaths::activity(['objetivo' => $objetivo, 'atividade' => $atividade] + $request->query());
         abort_unless($selected !== null && (! $request->query->has('profissao') || isset($selected['context']['profissao'])), 404);
         $context = $selected['context'];
         $choice = $selected['activity'];
-        [$questions, $filters] = $catalog->filtered($choice['filter']);
+        [$questions, $filters] = $this->catalog->filtered($choice['filter']);
 
         return view('study.activity', [
             'title' => __($choice['title']), 'subtitle' => __($selected['group']),
@@ -101,11 +102,12 @@ final class StudySelectionController
      */
     private function pathCounts(array $goals): array
     {
-        $keys = ['area' => [], 'topic' => [], 'exam' => []];
+        $keys = ['area' => [], 'topic' => [], 'exam' => [], 'enem_area' => []];
         foreach ($goals as $goal) {
             $activities = $goal['activities'] ?? array_merge(...array_column($goal['professions'] ?? [], 'activities'));
             foreach ($activities as $activity) {
-                foreach ($activity['filter'] as $kind => $key) {
+                [$kind, $key] = $this->countGroup($activity);
+                if ($kind !== null) {
                     $keys[$kind][] = $key;
                 }
             }
@@ -115,21 +117,28 @@ final class StudySelectionController
             'area' => $this->countsFor('area', $keys['area']),
             'topic' => $this->countsFor('topic', $keys['topic']),
             'exam' => $this->countsFor('exam', $keys['exam']),
+            'enem_area' => $this->countsFor('area', $keys['enem_area'], ['exam_series' => 'enem']),
         ];
     }
 
     /**
      * @param  'area'|'topic'|'exam'  $kind
      * @param  list<string>  $keys
+     * @param  array{exam_series?: 'enem'}  $filters
      * @return array<string, int>
      */
-    private function countsFor(string $kind, array $keys): array
+    private function countsFor(string $kind, array $keys, array $filters = []): array
     {
+        if ($keys === []) {
+            return [];
+        }
+
         $expression = $kind === 'exam'
             ? ListEligibleQuestions::EXAM_EXPRESSION
             : "taxonomy_snapshot->'{$kind}'->>'key'";
+        [$query] = $this->catalog->filtered($filters);
 
-        return QuestionRevision::query()->eligible()->whereIn(DB::raw($expression), array_unique($keys))
+        return $query->whereIn(DB::raw($expression), array_unique($keys))
             ->selectRaw($expression.' as slug, count(*) as total')->groupBy('slug')->toBase()
             ->pluck('total', 'slug')->map(fn ($total): int => (int) $total)->all();
     }
@@ -141,10 +150,26 @@ final class StudySelectionController
     private function countActivities(array $activities, array $counts): int
     {
         return array_sum(array_map(function (array $activity) use ($counts): int {
-            $kind = array_key_first($activity['filter']);
+            [$kind, $key] = $this->countGroup($activity);
 
-            return $kind === null ? 0 : ($counts[$kind][$activity['filter'][$kind]] ?? 0);
+            return $kind === null ? 0 : ($counts[$kind][$key] ?? 0);
         }, $activities));
+    }
+
+    /** @param Activity $activity
+     * @return array{('area'|'topic'|'exam'|'enem_area'|null), string}
+     */
+    private function countGroup(array $activity): array
+    {
+        $filter = $activity['filter'];
+
+        return match (true) {
+            isset($filter['area'], $filter['exam_series']) => ['enem_area', $filter['area']],
+            isset($filter['area']) => ['area', $filter['area']],
+            isset($filter['topic']) => ['topic', $filter['topic']],
+            isset($filter['exam']) => ['exam', $filter['exam']],
+            default => [null, ''],
+        };
     }
 
     /** @param array<string, Activity> $activities */

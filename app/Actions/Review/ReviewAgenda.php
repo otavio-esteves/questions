@@ -48,16 +48,16 @@ final class ReviewAgenda
     /** @return LengthAwarePaginator<int, stdClass> */
     public function queue(User $user): LengthAwarePaginator
     {
-        return $this->currentCards($user)
+        return $this->currentCards($user->id)
             ->select('questions.public_id', 'question_revisions.stem_md as prompt', 'review_cards.due_at', 'review_cards.stage', 'review_cards.suspended_at')
             ->selectRaw('review_cards.due_at <= ? as is_due', [now()])
             ->orderByRaw('review_cards.suspended_at IS NOT NULL')->orderBy('review_cards.due_at')->orderBy('questions.id')->paginate(20);
     }
 
     /** @return list<int> */
-    public function dueQuestions(User $user): array
+    public function dueQuestions(int $userId): array
     {
-        return array_values($this->currentCards($user)->whereNull('review_cards.suspended_at')
+        return array_values($this->currentCards($userId)->whereNull('review_cards.suspended_at')
             ->where('review_cards.due_at', '<=', now())->orderBy('review_cards.due_at')
             ->orderBy('questions.id')->limit(10)->pluck('review_cards.question_id')->map(fn ($id): int => (int) $id)->all());
     }
@@ -66,7 +66,7 @@ final class ReviewAgenda
     public function availability(User $user): array
     {
         $now = now();
-        $summary = $this->currentCards($user)->whereNull('review_cards.suspended_at')->selectRaw(
+        $summary = $this->currentCards($user->id)->whereNull('review_cards.suspended_at')->selectRaw(
             'count(*) filter (where review_cards.due_at <= ?) as due, min(review_cards.due_at) filter (where review_cards.due_at > ?) as next',
             [$now, $now],
         )->first();
@@ -77,15 +77,14 @@ final class ReviewAgenda
         ];
     }
 
-    private function currentCards(User $user): Builder
+    private function currentCards(int $userId): Builder
     {
-        return DB::table('review_cards')->where('review_cards.user_id', $user->id)
-            ->join('questions', 'questions.id', '=', 'review_cards.question_id')
-            ->join('question_revisions', 'question_revisions.id', '=', 'questions.current_revision_id')
+        return QuestionRevision::query()->eligible()
+            ->join('questions', 'questions.current_revision_id', '=', 'question_revisions.id')
+            ->join('review_cards', 'review_cards.question_id', '=', 'questions.id')
+            ->where('review_cards.user_id', $userId)
             ->whereColumn('review_cards.reconciled_state_version', 'questions.content_state_version')
-            ->where('questions.visibility', 'active')->where('question_revisions.validity', 'valid')
-            ->when(! QuestionRevision::allowsLocalContent(), fn (Builder $query) => $query->where('question_revisions.license_code', '<>', 'pending'))
-            ->where('question_revisions.access', 'readable')->whereNotNull('review_cards.due_at');
+            ->whereNotNull('review_cards.due_at')->toBase();
     }
 
     public function suspend(User $user, Question $question, bool $suspend): void

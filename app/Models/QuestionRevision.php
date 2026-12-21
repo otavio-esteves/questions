@@ -41,9 +41,11 @@ class QuestionRevision extends Model
     /** @param Builder<QuestionRevision> $query */
     public function scopeEligible(Builder $query): void
     {
-        $query->where('status', 'published')->where('validity', 'valid')->where('access', 'readable')
-            ->when(! self::allowsLocalContent(), fn (Builder $revisions) => $revisions->where('license_code', '<>', 'pending'))
-            ->when(config('questions.official_catalog_only'), fn (Builder $revisions) => $revisions->where('origin', 'official_exam'))
+        $local = self::allowsLocalContent();
+
+        $query->where('question_revisions.status', 'published')->where('question_revisions.validity', 'valid')->where('question_revisions.access', 'readable')
+            ->when(! $local, fn (Builder $revisions) => $revisions->where('question_revisions.license_code', '<>', 'pending'))
+            ->when(! $local && config('questions.official_catalog_only'), fn (Builder $revisions) => $revisions->where('question_revisions.origin', 'official_exam'))
             ->whereExists(fn ($questions) => $questions->selectRaw('1')->from('questions')
                 ->whereColumn('questions.current_revision_id', 'question_revisions.id')->where('questions.visibility', 'active'));
     }

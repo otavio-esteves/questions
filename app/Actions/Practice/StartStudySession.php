@@ -3,6 +3,7 @@
 namespace App\Actions\Practice;
 
 use App\Actions\Catalog\ListEligibleQuestions;
+use App\Actions\Review\ReviewAgenda;
 use App\Models\Question;
 use App\Models\QuestionRevision;
 use App\Models\StudySession;
@@ -20,13 +21,12 @@ final class StartStudySession
 
     public const EXAM_MAX_MINUTES = 330;
 
-    public function __construct(private readonly ListEligibleQuestions $catalog) {}
+    public function __construct(private readonly ListEligibleQuestions $catalog, private readonly ReviewAgenda $agenda) {}
 
     /**
      * @param  array<string, mixed>  $input
-     * @param  list<int>  $reviewQuestions
      */
-    public function handle(StudyActor $actor, array $input, string $mode = 'practice', array $reviewQuestions = []): StudySession
+    public function handle(StudyActor $actor, array $input, string $mode = 'practice'): StudySession
     {
         abort_unless(in_array($mode, ['practice', 'exam', 'review'], true) && ($mode === 'practice' || $actor->userId !== null), 403);
         $data = Validator::make($input, [
@@ -39,11 +39,8 @@ final class StartStudySession
         if (isset($data['question'])) {
             $query->whereHas('question', fn ($questions) => $questions->where('public_id', $data['question']));
         }
-        if ($mode === 'review') {
-            $query->whereIn('question_id', $reviewQuestions);
-        }
 
-        return DB::transaction(function () use ($actor, $data, $query, $filters, $mode, $count, $reviewQuestions): StudySession {
+        return DB::transaction(function () use ($actor, $data, $query, $filters, $mode, $count): StudySession {
             $actor->lock();
             $limit = $mode === 'exam' ? 5 : 3;
             $active = StudySession::query()->where('mode', $mode)->where('status', 'active')
@@ -58,6 +55,11 @@ final class StartStudySession
             }
 
             $candidatesQuery = (clone $query)->select('question_revisions.id', 'question_revisions.question_id');
+            $reviewing = $mode === 'review' && $actor->userId !== null;
+            $reviewQuestions = $reviewing ? $this->agenda->dueQuestions($actor->userId) : [];
+            if ($reviewing) {
+                $candidatesQuery->whereIn('question_revisions.question_id', $reviewQuestions);
+            }
             $prioritizeUnseen = $mode === 'practice' && ! isset($data['question']);
             if ($prioritizeUnseen) {
                 $seen = DB::table('study_sessions')
@@ -86,9 +88,11 @@ final class StartStudySession
             $eligible = QuestionRevision::query()->eligible()->whereKey($candidates->modelKeys())
                 ->orderBy('id')->lock('FOR SHARE')->pluck('id')->all();
             $selected = $candidates->whereInStrict('id', $eligible)->values();
-            if ($mode === 'review') {
+            if ($reviewing) {
                 $positions = array_flip($reviewQuestions);
-                $selected = $selected->sortBy(fn (QuestionRevision $item): int => $positions[$item->question_id])->values();
+                $stillDue = $this->agenda->dueQuestions($actor->userId);
+                $selected = $selected->whereInStrict('question_id', $stillDue)
+                    ->sortBy(fn (QuestionRevision $item): int => $positions[$item->question_id])->values();
             }
 
             if ($mode === 'exam' && $selected->count() < $count) {

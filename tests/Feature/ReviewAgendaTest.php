@@ -93,6 +93,25 @@ it('agenda simple-v1, preserva acerto antecipado e respeita suspensão', functio
     $this->assertDatabaseHas('study_sessions', ['mode' => 'review', 'user_id' => $this->student->id]);
 });
 
+it('usa a elegibilidade do treino para exibir, contar e iniciar revisões', function (): void {
+    $official = catalogOfficialDraft('Questão oficial na agenda', 'ENEM 2024');
+    publishCatalogDraft($official);
+    $past = now()->subDays(2);
+    foreach ([$this->revision, $official] as $question) {
+        $this->post(route('practice.start'), ['question' => $question->question->public_id])->assertRedirect();
+        reviewEvent($this->student, $past, false);
+    }
+
+    config(['questions.official_catalog_only' => true]);
+    $agenda = app(ReviewAgenda::class);
+    expect($agenda->availability($this->student)['due'])->toBe(1);
+    $this->get(route('review.index'))->assertOk()->assertSeeText($official->stem_md)
+        ->assertDontSeeText($this->revision->stem_md);
+    $this->post(route('review.start'))->assertRedirect();
+    expect(StudySession::query()->where('mode', 'review')->sole()->items()->sole()->revision_id)->toBe($official->id);
+    $this->assertDatabaseCount('review_cards', 2);
+});
+
 it('reconstrói depois de anular e seleciona a primeira resposta global antes do período', function (): void {
     $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
     reviewEvent($this->student, CarbonImmutable::parse('2026-12-01T12:00:00Z'), false);

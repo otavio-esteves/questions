@@ -28,7 +28,7 @@ final class ReviewController
         $user = $this->user($request);
         $agenda->refresh($user);
         try {
-            $study = $start->handle(StudyActor::forUser($user), [], 'review', $agenda->dueQuestions($user));
+            $study = $start->handle(StudyActor::forUser($user), [], 'review');
         } catch (ValidationException $error) {
             if (! isset($error->errors()['sessions'])) {
                 throw $error;

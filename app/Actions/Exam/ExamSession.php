@@ -35,15 +35,15 @@ final class ExamSession
     }
 
     /** @return ExamView */
-    public function view(StudyActor $actor, string $id, int $position, bool $correction = false): array
+    public function view(StudyActor $actor, string $id, int $position, bool $correction = false, bool $rememberPosition = false): array
     {
-        return DB::transaction(function () use ($actor, $id, $position, $correction): array {
+        return DB::transaction(function () use ($actor, $id, $position, $correction, $rememberPosition): array {
             $actor->lock();
             $context = $this->context($this->session($actor, $id));
             [$session, $items, $questions, $revisions, $now] = $context;
-            $this->expire($context);
             $item = $items->firstWhere('position', $position);
             abort_if($item === null, 404);
+            $this->expire($context);
             $revision = $revisions->get($item->revision_id) ?? throw new \LogicException('Revisão pinada ausente.');
             $question = $questions->get($item->question_id) ?? throw new \LogicException('Questão pinada ausente.');
             $available = $this->available($question, $revision);
@@ -80,6 +80,10 @@ final class ExamSession
                         'id' => $option->public_id, 'text' => $option->text_md, 'correct' => $option->is_correct, 'explanation' => $option->explanation_md,
                     ])->all()),
                 ] + $scores;
+            }
+
+            if ($rememberPosition && ! $correction && $session->cursor !== $position) {
+                $session->forceFill(['cursor' => $position])->save();
             }
 
             $current = $base + [
@@ -250,7 +254,7 @@ final class ExamSession
         }
         DB::table('session_items')->where('session_id', $session->id)->update(['state' => 'finalized']);
         DB::table('exam_results')->insert($counts + ['session_id' => $session->id, 'finalized_at' => $now->format('Y-m-d H:i:s.uP')]);
-        $session->forceFill(['status' => $status, 'finalized_at' => $now])->save();
+        $session->forceFill(['status' => $status, 'finalized_at' => $now, 'expiry_retry_at' => null])->save();
     }
 
     /**

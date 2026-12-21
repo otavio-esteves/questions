@@ -13,6 +13,11 @@ use Illuminate\View\View;
 
 final class ExamController
 {
+    public function library(ListEligibleQuestions $catalog): View
+    {
+        return view('exam.papers', ['editions' => $catalog->examCounts()]);
+    }
+
     public function index(Request $request, ListEligibleQuestions $catalog): View
     {
         $actor = StudyActorFromRequest::resolve($request);
@@ -26,7 +31,7 @@ final class ExamController
             'filters' => $filters,
             'context' => $path['context'] ?? [],
             'available' => $available,
-            'defaultCount' => max(1, min($path['activity']['exam_count'] ?? 10, $available)),
+            'defaultCount' => max(1, min($path['activity']['exam_count'] ?? (isset($filters['exam']) ? $available : 10), $available, StartStudySession::EXAM_MAX_ITEMS)),
             'defaultDuration' => $path['activity']['exam_duration'] ?? null,
             'maxCount' => min(StartStudySession::EXAM_MAX_ITEMS, $available),
             'maxMinutes' => StartStudySession::EXAM_MAX_MINUTES,

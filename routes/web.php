@@ -19,6 +19,8 @@ Route::get('/estudar/{objetivo}/atividade/{atividade}', [StudySelectionControlle
     ->middleware('cache.headers:private;no_store')->name('study.activity');
 Route::get('/estudar/{objetivo?}/{profissao?}', [StudySelectionController::class, 'index'])->middleware('cache.headers:private;no_store')->name('study.selection');
 Route::get('/questoes', CatalogController::class)->middleware('cache.headers:private;no_store')->name('catalog.index');
+Route::get('/provas', [ExamController::class, 'library'])->middleware('cache.headers:private;no_store')->name('paper.index');
+Route::redirect('/provas/{paper}/{variant}', '/provas', 303);
 Route::get('/questoes/{question:public_id}/denunciar', [QuestionReportController::class, 'create'])
     ->whereUuid('question')->name('catalog.report');
 Route::post('/questoes/{question:public_id}/denunciar', [QuestionReportController::class, 'store'])

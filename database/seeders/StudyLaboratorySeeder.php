@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Actions\Editorial\ManageQuestionReview;
 use App\Actions\Editorial\PublishQuestionRevision;
 use App\Actions\Editorial\SaveQuestionDraft;
+use App\Editorial\EditorialRevision;
 use App\Enums\UserRole;
 use App\Models\LearningObjective;
 use App\Models\QuestionRevision;
@@ -35,8 +36,8 @@ final class StudyLaboratorySeeder extends Seeder
         $reviewer = User::query()->where('email', 'reviewer@editorial.example.test')->where('role', UserRole::Reviewer)->sole();
         $admin = User::query()->where('email', 'admin@editorial.example.test')->where('role', UserRole::Admin)->sole();
         $objectives = LearningObjective::query()->whereIn('key', ['multiplos-de-quatro', 'busca-binaria-complexidade'])->pluck('id', 'key');
-        $publish = function (array $example) use ($author, $reviewer, $admin, $drafts, $reviews, $publication): void {
-            DB::transaction(function () use ($example, $author, $reviewer, $admin, $drafts, $reviews, $publication): void {
+        $publish = function (array $example, bool $enem = false) use ($author, $reviewer, $admin, $drafts, $reviews, $publication): void {
+            DB::transaction(function () use ($example, $enem, $author, $reviewer, $admin, $drafts, $reviews, $publication): void {
                 if (QuestionRevision::query()->where('author_id', $author->id)->where('stem_md', $example['stem'])->exists()) {
                     return;
                 }
@@ -47,6 +48,15 @@ final class StudyLaboratorySeeder extends Seeder
                     'license_code' => 'CC0-1.0', 'rights_evidence' => 'Fixture original com direitos e parecer simulados em banco descartável.',
                     'attribution' => 'Questions — acervo fictício de teste',
                 ]);
+                if ($enem) {
+                    $draft->forceFill(['origin' => 'official_exam', 'import_metadata' => (object) [
+                        'objective' => 'Exercitar divisibilidade.',
+                        'source' => (object) ['exam' => 'ENEM 2099', 'kind' => 'official_exam'],
+                        'references' => [(object) ['title' => $draft->reference_title, 'locator' => $draft->reference_locator]],
+                        'provenance' => (object) ['created_on' => '2026-12-14', 'notes' => 'Edição fictícia do laboratório.'],
+                    ]])->save();
+                    $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
+                }
                 $reviews->submit($author, $draft, $draft->draft_version);
                 $draft->refresh();
                 $reviews->decide($reviewer, $draft, [
@@ -94,7 +104,7 @@ final class StudyLaboratorySeeder extends Seeder
             $publish([
                 'objective_id' => $objectives[$objective], 'stem' => $stem, 'explanation' => $explanation,
                 'options' => $options, 'correct' => $offset,
-            ]);
+            ], enem: $number % 2 === 0);
         }
     }
 
