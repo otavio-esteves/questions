@@ -248,10 +248,12 @@ final class ExamSession
         }
 
         DB::table('attempts')->insert($attempts);
-        foreach (Attempt::query()->whereIn('session_item_id', $items->modelKeys())->orderBy('id')->get() as $attempt) {
-            $question = $questions->get($attempt->question_id) ?? throw new \LogicException('Questão pinada ausente.');
-            $this->agenda->record($session->user_id ?? throw new \LogicException('Simulado sem conta.'), $attempt, $question);
-        }
+        $recorded = Attempt::query()->whereIn('session_item_id', $items->modelKeys())->orderBy('id')->get();
+        $this->agenda->recordBatch(
+            $session->user_id ?? throw new \LogicException('Simulado sem conta.'),
+            array_values($recorded->all()),
+            $questions->all(),
+        );
         DB::table('session_items')->where('session_id', $session->id)->update(['state' => 'finalized']);
         DB::table('exam_results')->insert($counts + ['session_id' => $session->id, 'finalized_at' => $now->format('Y-m-d H:i:s.uP')]);
         $session->forceFill(['status' => $status, 'finalized_at' => $now, 'expiry_retry_at' => null])->save();

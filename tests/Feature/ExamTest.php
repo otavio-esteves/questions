@@ -99,6 +99,8 @@ it('mostra indisponibilidade no mapa e confirma apenas quando há branco válido
         ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')
         ->call('finish')->assertSee('Resultado do simulado')->assertDontSee('Finalizar com questões em branco?');
     $this->assertDatabaseHas('exam_results', ['session_id' => $session->id, 'correct' => 1, 'blank' => 0, 'invalid' => 1]);
+    $this->assertDatabaseCount('review_cards', 1);
+    $this->assertDatabaseMissing('review_cards', ['question_id' => $second->question_id]);
 })->with(['anulada' => false, 'retirada' => true]);
 
 it('retoma a correção da questão denunciada apenas para o dono após o fechamento', function (): void {
