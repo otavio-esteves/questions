@@ -102,6 +102,51 @@ it('marca falhas definitivas de exportação e aceita que o dono peça outro arq
     Queue::assertPushed(ExportStudyData::class, 3);
 });
 
+it('retoma a exportação seguinte mesmo com cem despachos ainda pendentes', function (): void {
+    $owner = User::factory()->create();
+    DB::statement(<<<'SQL'
+        insert into data_exports (user_id, public_id, created_at, expires_at)
+        select ?, gen_random_uuid(), now() - interval '2 hours', now() + interval '22 hours'
+        from generate_series(1, 101)
+        SQL, [$owner->id]);
+    $last = DataExport::query()->max('id');
+    $this->artisan('questions:resume-privacy')->assertSuccessful();
+    Queue::assertPushed(ExportStudyData::class, 100);
+    Queue::assertNotPushed(ExportStudyData::class, fn (ExportStudyData $job) => $job->exportId === $last);
+
+    $this->travel(1)->hour();
+    $this->artisan('questions:resume-privacy')->assertSuccessful();
+    Queue::assertPushed(ExportStudyData::class, fn (ExportStudyData $job) => $job->exportId === $last);
+    $this->assertDatabaseHas('data_exports', ['id' => $last, 'status' => 'pending']);
+
+    app(AccountPrivacy::class)->requestErasure($owner);
+    (new ExportStudyData($last))->handle();
+    $this->assertDatabaseHas('data_exports', ['id' => $last, 'status' => 'revoked']);
+    Storage::disk('privacy')->assertMissing(DataExport::query()->findOrFail($last)->file());
+});
+
+it('continua o lote após falha no despacho e recupera o pedido quando a reserva vence', function (): void {
+    foreach (range(1, 2) as $index) {
+        app(AccountPrivacy::class)->requestExport(User::factory()->create());
+    }
+    DB::table('data_exports')->update(['created_at' => now()->subHour()]);
+    $first = DataExport::query()->min('id');
+    Queue::fake()->beforePushing(function (ExportStudyData $job) use ($first): void {
+        if ($job->exportId === $first) {
+            throw new RuntimeException('Falha simulada');
+        }
+    });
+    $this->artisan('questions:resume-privacy')->assertFailed();
+    Queue::assertPushed(ExportStudyData::class, 1);
+    Queue::assertNotPushed(ExportStudyData::class, fn (ExportStudyData $job) => $job->exportId === $first);
+    Queue::fake();
+    $this->artisan('questions:resume-privacy')->assertSuccessful();
+    Queue::assertNothingPushed();
+    $this->travel(61)->minutes();
+    $this->artisan('questions:resume-privacy')->assertSuccessful();
+    Queue::assertPushed(ExportStudyData::class, fn (ExportStudyData $job) => $job->exportId === $first);
+});
+
 it('continua o expurgo quando um arquivo falha e o remove na execução seguinte', function (): void {
     $owner = User::factory()->create();
     $expired = collect(range(1, 2))->map(function () use ($owner): DataExport {

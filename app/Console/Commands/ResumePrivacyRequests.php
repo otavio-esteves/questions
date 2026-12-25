@@ -24,13 +24,10 @@ final class ResumePrivacyRequests extends Command
     public function handle(ReportPrivacy $reports): int
     {
         $reports->purgeExpired();
-        $dispatchFailures = $this->resumeErasures();
+        $erasureFailures = $this->resumeErasures();
+        $exportFailures = $this->resumeExports();
 
         $expiresAt = now();
-        DataExport::query()->where('status', 'pending')->where('created_at', '<=', $expiresAt->subMinutes(15))
-            ->where('expires_at', '>', $expiresAt)->orderBy('created_at')->orderBy('id')->limit(100)->pluck('id')
-            ->each(fn (int $id) => ExportStudyData::dispatch($id));
-
         $cleanupDue = 'coalesce(cleanup_retry_at, expires_at)';
         $dueExports = DataExport::query()->where('expires_at', '<=', $expiresAt)->whereRaw("$cleanupDue <= ?", [$expiresAt]);
         $failures = 0;
@@ -73,11 +70,43 @@ final class ResumePrivacyRequests extends Command
         if ($failures > 0) {
             $this->error("Falhas na limpeza de exportações neste lote: $failures.");
         }
-        if ($dispatchFailures > 0) {
-            $this->error("Falhas ao retomar exclusões neste lote: $dispatchFailures.");
+        if ($erasureFailures > 0) {
+            $this->error("Falhas ao retomar exclusões neste lote: $erasureFailures.");
+        }
+        if ($exportFailures > 0) {
+            $this->error("Falhas ao retomar exportações neste lote: $exportFailures.");
         }
 
-        return $failures + $dispatchFailures === 0 ? self::SUCCESS : self::FAILURE;
+        return $failures + $erasureFailures + $exportFailures === 0 ? self::SUCCESS : self::FAILURE;
+    }
+
+    private function resumeExports(): int
+    {
+        $ids = DB::transaction(function (): array {
+            $time = now();
+            $due = 'coalesce(dispatch_retry_at, created_at)';
+            $ids = DataExport::query()->where('status', 'pending')
+                ->where('created_at', '<=', $time->subMinutes(15))->where('expires_at', '>', $time)
+                ->whereRaw("$due <= ?", [$time->format('Y-m-d H:i:s.uP')])
+                ->orderByRaw($due)->orderBy('id')->limit(100)->lock('FOR UPDATE SKIP LOCKED')
+                ->pluck('id')->all();
+
+            DataExport::query()->whereKey($ids)->update(['dispatch_retry_at' => $time->addHour()->format('Y-m-d H:i:s.uP')]);
+
+            return $ids;
+        }, 3);
+
+        $failures = 0;
+        foreach ($ids as $id) {
+            try {
+                ExportStudyData::dispatch($id);
+            } catch (Throwable $error) {
+                $failures++;
+                Log::error('Falha ao retomar uma exportação.', ['export_id' => $id, 'exception_type' => $error::class]);
+            }
+        }
+
+        return $failures;
     }
 
     private function resumeErasures(): int

@@ -98,6 +98,10 @@ A confirmação de exclusão revoga sessões PostgreSQL, acesso lembrado, MFA, t
 
 A expiração reserva até cem simulados vencidos por execução. Um simulado que continuar ativo volta a ficar disponível para a próxima tentativa cinco minutos após a reserva. Abrir um simulado vencido continua usando a mesma regra de finalização. Monitore a idade dos pedidos pendentes, o prazo mais antigo dos simulados e os códigos de retorno. As falhas de expiração registram o identificador interno do simulado e o tipo da exceção.
 
+O worker de banco tem timeout de 90 segundos e a fila permite nova entrega após 120 segundos por padrão. Ao configurar `DB_QUEUE_RETRY_AFTER`, preserve uma margem acima do timeout. [Fila](../config/queue.php) · [Worker](../compose.yaml)
+
+O comando de privacidade reserva até 100 exportações pendentes com pelo menos 15 minutos de idade e dentro da validade. A reserva dura uma hora e o despacho ocorre após a transação. Pedidos ainda sem reserva têm prioridade sobre os que aguardaram uma nova tentativa. O job confere o estado e o titular sob bloqueio antes de escrever o arquivo. Falhas de despacho são registradas e o lote continua.
+
 Na manutenção de privacidade, cada exportação vencida é limpa em uma transação independente. Se a remoção falhar, o comando registra o identificador da exportação e o tipo da falha, continua o lote e o expurgo de visitantes, e retorna código de falha após processá-los. O registro da exportação que falhou permanece para nova tentativa.
 
 | Dado | Tratamento técnico | Evidência ainda exigida no lançamento |
