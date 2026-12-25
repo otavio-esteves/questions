@@ -4,6 +4,8 @@ A página [Provas e simulados](http://localhost:18080/provas) lista edições co
 
 O texto das questões oficiais foi preparado a partir dos cadernos ou da transcrição preservada. A referência da banca fica vinculada ao item para consulta e o gabarito aparece na correção. A nota do simulado é a contagem de acertos nas questões válidas.
 
+O catálogo de provas e as trilhas por edição usam questões de origem oficial. A OAB sugere 300 minutos para as 80 questões das edições 44 a 46 e para os 79 itens válidos da edição 47. A CNH sugere 30 questões em 60 minutos. A quantidade inicial respeita os itens disponíveis. É possível ajustar a quantidade ou deixar o tempo em branco.
+
 ## Edições no banco local
 
 | Banco ou edição | Questões | Origem e recorte |

@@ -3,6 +3,7 @@
 use App\Actions\Editorial\ManageQuestionReview;
 use App\Actions\Editorial\StoreEditorialMedia;
 use App\Actions\Exam\ExamSession;
+use App\Actions\Review\ReviewAgenda;
 use App\Enums\UserRole;
 use App\Livewire\PracticeSession;
 use App\Models\QuestionRevision;
@@ -206,6 +207,44 @@ it('filtra por prova e libera somente o gabarito solicitado depois de responder'
         ->assertDontSee('Análise das alternativas');
 });
 
+it('separa questões oficiais, originais e adaptadas com o mesmo nome de edição', function (): void {
+    $edition = 'Edição de teste';
+    $batch = [];
+    foreach (['original', 'adapted', 'official_exam'] as $kind) {
+        $question = importExample();
+        $question->id = (string) Str::uuid();
+        $question->stem_md = 'Enunciado '.$kind;
+        foreach ($question->options as $option) {
+            $option->id = (string) Str::uuid();
+        }
+        $question->rights->license = 'CC0-1.0';
+        $question->source = (object) ['kind' => $kind, 'exam' => $edition];
+        if ($kind === 'adapted') {
+            $question->source->source_url = 'https://example.test/adaptacao';
+            $question->source->adaptation_notes = 'Texto adaptado para teste.';
+        }
+        if ($kind === 'official_exam') {
+            $question->source = (object) [
+                'kind' => $kind, 'organizer' => 'Banca fictícia', 'exam' => $edition,
+                'year' => 2025, 'number' => '1', 'locator' => 'Questão 1',
+                'source_url' => 'https://example.test/prova', 'official_key_url' => 'https://example.test/gabarito',
+            ];
+        }
+        $batch[] = $question;
+    }
+    importWithFile($batch, fn ($path) => $this->artisan('questions:import', [
+        'path' => $path, '--actor' => $this->administrator->id, '--publish' => true,
+    ])->assertSuccessful()->run());
+
+    $this->get(route('catalog.index'))->assertSeeText('3 questões disponíveis');
+    $this->get(route('paper.index'))->assertOk()->assertSeeText('1 questão no banco');
+    $this->get(route('catalog.index', ['exam' => $edition]))->assertOk()->assertSeeText('Enunciado official_exam')
+        ->assertDontSeeText('Enunciado original')->assertDontSeeText('Enunciado adapted');
+    $this->actingAs(User::factory()->create())->post(route('exam.start'), ['exam' => $edition, 'count' => 2])->assertSessionHasErrors('count');
+    $this->post(route('exam.start'), ['exam' => $edition, 'count' => 1])->assertRedirect();
+    expect(StudySession::query()->sole()->items()->sole()->revision->origin)->toBe('official_exam');
+});
+
 it('encerra uma prova completa de 80 questões na ordem do caderno', function (): void {
     $batch = [];
     foreach (range(1, 80) as $number) {
@@ -229,6 +268,8 @@ it('encerra uma prova completa de 80 questões na ordem do caderno', function ()
 
     $student = User::factory()->create();
     $path = ['objetivo' => 'oab', 'atividade' => '44-exame'];
+    $this->actingAs($student)->get(route('exam.index', ['exam' => '44º Exame de Ordem Unificado']))
+        ->assertViewHas('defaultCount', 80)->assertViewHas('defaultDuration', 300);
     $this->actingAs($student)->post(route('exam.start'), $path + ['count' => 91])->assertSessionHasErrors('count');
     $this->post(route('exam.start'), $path + ['count' => 80, 'duration' => 300])->assertRedirect();
     $session = StudySession::query()->sole();
@@ -236,8 +277,37 @@ it('encerra uma prova completa de 80 questões na ordem do caderno', function ()
     $last = $session->items()->where('position', 80)->sole();
     expect($first->revision->stem_md)->toStartWith('Questão fictícia de número 1.')
         ->and($last->revision->stem_md)->toStartWith('Questão fictícia de número 80.');
-    expect(app(ExamSession::class)->finalize(practiceActor($student), $session->public_id, true))->toBe('result');
+    $exam = app(ExamSession::class);
+    $actor = practiceActor($student);
+    $finish = function (StudySession $session, int $queryLimit) use ($exam, $actor): void {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        try {
+            expect($exam->finalize($actor, $session->public_id, true))->toBe('result');
+            expect(count(DB::getQueryLog()))->toBeLessThanOrEqual($queryLimit);
+        } finally {
+            DB::disableQueryLog();
+        }
+    };
+    $finish($session, 18);
     $this->assertDatabaseHas('exam_results', ['session_id' => $session->id, 'total' => 80, 'blank' => 80]);
+    $this->assertDatabaseCount('review_events', 80);
+    expect(app(ReviewAgenda::class)->refresh($student))->toBeFalse();
+    $this->assertDatabaseCount('review_cards', 0);
+
+    $this->post(route('exam.start'), $path + ['count' => 80])->assertRedirect();
+    $mixed = StudySession::query()->where('status', 'active')->sole();
+    DB::update(<<<'SQL'
+        update session_items set selected_option_id = options.id
+        from options where options.revision_id = session_items.revision_id and options.is_correct
+        and session_items.session_id = ? and session_items.position <= 40
+        SQL, [$mixed->id]);
+    $finish($mixed, 22);
+    $this->assertDatabaseHas('exam_results', ['session_id' => $mixed->id, 'correct' => 40, 'blank' => 40]);
+    $this->assertDatabaseCount('review_cards', 40);
+    $this->assertDatabaseCount('review_events', 160);
+    expect($exam->finalize($actor, $mixed->public_id, true))->toBe('result');
+    $this->assertDatabaseCount('review_events', 160);
 });
 
 it('rejeita 1.0, formato de data inválido e obtenção externa de mídia', function (): void {

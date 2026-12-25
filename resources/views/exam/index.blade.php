@@ -15,6 +15,9 @@
             @endforeach
             <h2>{{ __('Configurar simulado') }}</h2>
             <p class="hint">{{ trans_choice(':count questão disponível|:count questões disponíveis', $available) }} · {{ __('A correção aparece no final.') }}</p>
+            @if ($defaultDuration !== null)
+                <p class="hint">{{ __('A sugestão para esta edição é de :count questões em :minutes minutos. Você pode ajustar os dois valores.', ['count' => $defaultCount, 'minutes' => $defaultDuration]) }}</p>
+            @endif
             @if ($filters && ! $activityTitle)
                 <p class="hint">{{ __('O simulado usa seus filtros do catálogo.') }}</p>
             @endif

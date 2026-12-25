@@ -25,13 +25,12 @@ final class CatalogController
             return to_route('catalog.index', $page['filters'] + ($lastPage > 1 ? ['page' => $lastPage] : []));
         }
 
-        [$editions] = $action->filtered(Arr::only($page['filters'], ['exam_series']));
+        $editions = $action->editions(Arr::only($page['filters'], ['exam_series']));
 
         return view('catalog.index', [
             ...$page,
             'subjects' => Subject::query()->with('parent.parent')->orderBy('label')->limit(500)->get()->groupBy('kind'),
-            'editions' => $editions->whereNotNull('import_metadata->source->exam')
-                ->selectRaw(ListEligibleQuestions::EXAM_EXPRESSION.' as edition')
+            'editions' => $editions->selectRaw(ListEligibleQuestions::EXAM_EXPRESSION.' as edition')
                 ->distinct()->orderBy('edition')->limit(250)->toBase()->pluck('edition'),
         ]);
     }

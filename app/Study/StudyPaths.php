@@ -41,6 +41,8 @@ final class StudyPaths
             'oab' => [
                 'title' => 'OAB', 'description' => 'Provas da 1ª fase do Exame de Ordem',
                 'activities' => [
+                    '47-exame' => ['title' => '47º Exame de Ordem', 'filter' => ['exam' => '47º Exame de Ordem Unificado'], 'exam_count' => 79, 'exam_duration' => 300],
+                    '46-exame' => ['title' => '46º Exame de Ordem', 'filter' => ['exam' => '46º Exame de Ordem Unificado'], 'exam_count' => 80, 'exam_duration' => 300],
                     '45-exame' => ['title' => '45º Exame de Ordem', 'filter' => ['exam' => '45º Exame de Ordem Unificado'], 'exam_count' => 80, 'exam_duration' => 300],
                     '44-exame' => ['title' => '44º Exame de Ordem', 'filter' => ['exam' => '44º Exame de Ordem Unificado'], 'exam_count' => 80, 'exam_duration' => 300],
                 ],
@@ -124,6 +126,20 @@ final class StudyPaths
         }
 
         return $context;
+    }
+
+    /** @return Activity|null */
+    public static function examPreset(string $edition): ?array
+    {
+        foreach (self::goals() as $goal) {
+            foreach ($goal['activities'] ?? [] as $activity) {
+                if (($activity['filter']['exam'] ?? null) === $edition) {
+                    return $activity;
+                }
+            }
+        }
+
+        return null;
     }
 
     /** @param array<string, mixed> $input */

@@ -136,7 +136,7 @@ final class StudySelectionController
         $expression = $kind === 'exam'
             ? ListEligibleQuestions::EXAM_EXPRESSION
             : "taxonomy_snapshot->'{$kind}'->>'key'";
-        [$query] = $this->catalog->filtered($filters);
+        $query = $kind === 'exam' ? $this->catalog->editions() : $this->catalog->filtered($filters)[0];
 
         return $query->whereIn(DB::raw($expression), array_unique($keys))
             ->selectRaw($expression.' as slug, count(*) as total')->groupBy('slug')->toBase()

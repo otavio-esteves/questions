@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Catalog\ListEligibleQuestions;
 use App\Actions\Editorial\ManageQuestionReview;
 use App\Actions\Editorial\PublishQuestionRevision;
 use App\Actions\Editorial\SaveQuestionDraft;
@@ -117,6 +118,34 @@ it('lista em provas somente edições com questões disponíveis e abre os fluxo
     $this->assertDatabaseHas('study_sessions', ['mode' => 'exam', 'item_count' => 2]);
 });
 
+it('oferece os mesmos padrões de simulado por edição e por trilha', function (): void {
+    $this->actingAs(User::factory()->create());
+    foreach (range(44, 47) as $number) {
+        $edition = $number.'º Exame de Ordem Unificado';
+        publishCatalogDraft(catalogOfficialDraft('Questão da edição '.$number, $edition));
+        $this->get(route('paper.index'))->assertSee(route('exam.index', ['exam' => $edition]));
+        $this->get(route('study.selection', ['objetivo' => 'oab']))->assertSeeText($number.'º Exame de Ordem');
+        $this->get(route('study.activity', ['objetivo' => 'oab', 'atividade' => $number.'-exame']))
+            ->assertOk()->assertSeeText('1 questão disponível');
+        $this->get(route('exam.index', ['exam' => $edition]))->assertOk()
+            ->assertViewHas('defaultDuration', 300)->assertViewHas('defaultCount', 1);
+        $this->get(route('exam.index', ['objetivo' => 'oab', 'atividade' => $number.'-exame']))->assertOk()
+            ->assertViewHas('defaultDuration', 300)->assertViewHas('defaultCount', 1);
+    }
+
+    $bank = ListEligibleQuestions::CNH_BANK;
+    foreach (range(1, 31) as $number) {
+        publishCatalogDraft(catalogOfficialDraft('Questão teórica '.$number, $bank));
+    }
+    foreach ([['exam' => $bank], ['objetivo' => 'cnh', 'atividade' => 'prova-teorica']] as $filters) {
+        $this->get(route('exam.index', $filters))->assertOk()->assertViewHas('available', 31)
+            ->assertViewHas('defaultCount', 30)->assertViewHas('defaultDuration', 60)
+            ->assertSeeText('Você pode ajustar os dois valores.');
+    }
+    $this->post(route('exam.start'), ['exam' => $bank, 'count' => 2])->assertRedirect();
+    $this->assertDatabaseHas('study_sessions', ['item_count' => 2, 'expires_at' => null]);
+});
+
 it('ativa uma questão oficial no treino comum sem parecer e limita direitos pendentes ao ambiente local', function (): void {
     config(['questions.official_catalog_only' => true]);
     $draft = catalogOfficialDraft('Questão oficial de teste', 'ENEM 2024');
@@ -151,8 +180,11 @@ it('ativa uma questão oficial no treino comum sem parecer e limita direitos pen
         ->set('selection', $option->public_id)->call('submit')->assertSeeText('Resposta correta')
         ->call('explain')->assertSeeText('MARCADOR_PRIVADO_EXPLICACAO');
     $this->assertDatabaseCount('attempts', 1);
+    $this->get(route('study.performance'))->assertOk()->assertSeeText('1 de 1 respostas corretas');
 
     config(['questions.local_content' => false]);
+    $this->get(route('study.performance'))->assertOk()->assertSeeText('Sem dados neste período.')
+        ->assertDontSeeText('1 de 1 respostas corretas');
     $this->get(route('catalog.index'))->assertDontSeeText($draft->stem_md);
     $this->get(route('practice.show', $id))->assertDontSeeText($draft->stem_md)
         ->assertDontSeeText('MARCADOR_PRIVADO_EXPLICACAO');

@@ -29,11 +29,21 @@ final class ListEligibleQuestions
         return ['questions' => $questions, 'filters' => $filters];
     }
 
+    /** @param array<string, mixed> $filters
+     * @return Builder<QuestionRevision>
+     */
+    public function editions(array $filters = []): Builder
+    {
+        [$query] = $this->filtered($filters);
+
+        return $query->where('origin', 'official_exam')->whereNotNull('import_metadata->source->exam');
+    }
+
     /** @return array<string, int> */
     public function examCounts(): array
     {
         $edition = self::EXAM_EXPRESSION;
-        $counts = QuestionRevision::query()->eligible()->whereNotNull('import_metadata->source->exam')
+        $counts = $this->editions()
             ->selectRaw($edition.' as edition, count(*) as total')->groupByRaw($edition)
             ->orderBy('edition')->limit(250)->toBase()->pluck('total', 'edition');
 
@@ -87,7 +97,7 @@ final class ListEligibleQuestions
             $query->whereRaw("lower(import_metadata->'source'->>'role') = lower(?)", [$filters['role']]);
         }
         if (isset($filters['exam'])) {
-            $query->whereRaw(self::EXAM_EXPRESSION.' = ?', [$filters['exam']]);
+            $query->where('origin', 'official_exam')->whereRaw(self::EXAM_EXPRESSION.' = ?', [$filters['exam']]);
         }
         if (($filters['exam_series'] ?? null) === 'enem') {
             $query->where('origin', 'official_exam')->whereRaw(self::EXAM_EXPRESSION.' ~ ?', ['^ENEM [0-9]{4}$']);
@@ -112,7 +122,7 @@ final class ListEligibleQuestions
             'type' => $revision->type,
             'difficulty' => $revision->difficulty,
             'origin' => $revision->origin,
-            'exam' => $revision->import_metadata?->source->exam ?? null,
+            'exam' => $revision->origin === 'official_exam' ? ($revision->import_metadata?->source->exam ?? null) : null,
         ];
     }
 }
