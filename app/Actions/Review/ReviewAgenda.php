@@ -60,10 +60,11 @@ final class ReviewAgenda
             ->get()->keyBy('question_id');
         $rebuild = [];
         $updates = [];
+        $local = QuestionRevision::allowsLocalContent();
         foreach ($answers as $id => $attempt) {
             $question = $questions[$id];
             $card = $cards->get($id);
-            if ($card === null || (int) $card->reconciled_state_version !== $question->content_state_version) {
+            if ($card === null || $card->local_content !== $local || (int) $card->reconciled_state_version !== $question->content_state_version) {
                 $rebuild[$id] = $question;
 
                 continue;
@@ -77,7 +78,7 @@ final class ReviewAgenda
             $updates[] = [
                 'user_id' => $userId, 'question_id' => $id, 'learning_generation' => $question->learning_generation,
                 'reconciled_state_version' => $question->content_state_version, 'stage' => $stage,
-                'due_at' => $this->date($next), 'suspended_at' => null,
+                'due_at' => $this->date($next), 'suspended_at' => null, 'local_content' => $local,
             ];
         }
 
@@ -123,6 +124,7 @@ final class ReviewAgenda
             ->join('questions', 'questions.current_revision_id', '=', 'question_revisions.id')
             ->join('review_cards', 'review_cards.question_id', '=', 'questions.id')
             ->where('review_cards.user_id', $userId)
+            ->where('review_cards.local_content', QuestionRevision::allowsLocalContent())
             ->whereColumn('review_cards.reconciled_state_version', 'questions.content_state_version')
             ->whereNotNull('review_cards.due_at')->toBase();
     }
@@ -172,7 +174,9 @@ final class ReviewAgenda
             ->join('questions', 'questions.id', '=', 'review_events.question_id')
             ->leftJoin('review_cards', fn ($join) => $join->on('review_cards.user_id', '=', 'review_events.user_id')
                 ->on('review_cards.question_id', '=', 'review_events.question_id'))
-            ->whereRaw('review_cards.reconciled_state_version IS DISTINCT FROM questions.content_state_version');
+            ->where(fn (Builder $query) => $query
+                ->whereRaw('review_cards.reconciled_state_version IS DISTINCT FROM questions.content_state_version')
+                ->orWhereRaw('review_cards.local_content IS DISTINCT FROM cast(? as boolean)', [QuestionRevision::allowsLocalContent()]));
     }
 
     /** @param array<int, Question> $questions */
@@ -183,6 +187,7 @@ final class ReviewAgenda
         }
 
         $ids = array_keys($questions);
+        $local = QuestionRevision::allowsLocalContent();
         $events = DB::table('review_events')->where('review_events.user_id', $userId)->whereIn('review_events.question_id', $ids)
             ->join('attempts', 'attempts.id', '=', 'review_events.attempt_id')
             ->join('question_revisions', 'question_revisions.id', '=', 'attempts.revision_id')
@@ -191,8 +196,9 @@ final class ReviewAgenda
                 review_events.question_id, review_events.sequence, attempts.effective_at, attempts.current_generation_at_accept AS generation,
                 CASE WHEN attempts.learning_generation = attempts.current_generation_at_accept
                     AND question_revisions.validity = 'valid' AND question_revisions.access = 'readable'
+                    AND (cast(? as boolean) OR question_revisions.license_code <> 'pending')
                     THEN attempts.outcome END AS kind
-                SQL);
+                SQL, [$local]);
         $manual = DB::table('review_actions')->where('user_id', $userId)->whereIn('question_id', $ids)
             ->select('question_id', 'sequence', 'effective_at', 'generation', 'kind');
         $publications = DB::table('question_revisions')->whereIn('question_id', $ids)->where('status', 'published')
@@ -225,6 +231,7 @@ final class ReviewAgenda
             $cards[] = [
                 'user_id' => $userId, 'question_id' => $id, 'learning_generation' => $question->learning_generation,
                 'reconciled_state_version' => $question->content_state_version, 'stage' => $stage,
+                'local_content' => $local,
                 'due_at' => $due === null ? null : $this->date($due),
                 'suspended_at' => $suspended === null ? null : $this->date($suspended),
             ];

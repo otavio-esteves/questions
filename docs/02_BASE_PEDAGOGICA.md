@@ -51,6 +51,6 @@ Simulado: `total=correct+incorrect+blank+invalid`; `valid_total=total-invalid`; 
 
 Taxa geral de respostas = correct/(correct+incorrect), excluindo brancos e inválidas, identificados separadamente. Usar taxonomia da revisão respondida e período `[início,fim)` convertido do fuso do usuário para UTC. Nenhum denominador significa “sem dados”, não 0%.
 
-Ao desativar o acervo local, os indicadores excluem as tentativas de revisões com licença pendente antes de selecionar a primeira resposta por questão. A reativação autorizada volta a incluir essas tentativas nos cálculos.
+Ao desativar o acervo local, os indicadores excluem as tentativas de revisões com licença pendente antes de selecionar a primeira resposta por questão. A agenda e o caderno de erros aplicam o mesmo critério à revisão respondida. A reativação autorizada volta a incluir essas tentativas nos cálculos. A reconstrução conserva as decisões manuais de suspensão e reativação.
 
 Erro reabre/incrementa entrada da geração atual; acerto posterior resolve; resolução manual tem evento próprio. Anulação e reconstrução devem preservar ações manuais e suspensão. Não misturar contagens de gerações diferentes como lacuna atual; histórico antigo continua consultável conforme direitos.

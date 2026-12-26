@@ -195,16 +195,62 @@ it('filtra por prova e libera somente o gabarito solicitado depois de responder'
 
     $session = StudySession::query()->sole();
     Livewire::test(PracticeSession::class, ['publicId' => $session->public_id])
+        ->assertSeeText('Caderno 1, página 2')
+        ->assertDontSee($question->references[0]->locator)
         ->assertDontSee('MARCADOR_PRIVADO_DO_GABARITO')
+        ->assertDontSee('https://example.test/gabarito')
         ->assertDontSee('Alternativa correta')
         ->set('selection', $question->options[0]->id)
         ->call('submit')
         ->assertSee('Ver gabarito')
+        ->assertDontSee('https://example.test/gabarito')
         ->assertDontSee('Alternativa correta')
         ->call('explain')
+        ->assertSee('https://example.test/gabarito')
         ->assertSee('Gabarito oficial')
         ->assertSee('Alternativa correta')
         ->assertDontSee('Análise das alternativas');
+});
+
+it('reconstrói a agenda por licença ao alternar o acervo local e preserva a suspensão', function (): void {
+    config(['questions.local_content' => true]);
+    $document = importExample();
+    $document->source = (object) [
+        'kind' => 'official_exam', 'organizer' => 'Banca fictícia', 'exam' => 'Prova de teste',
+        'year' => 2025, 'number' => '1', 'locator' => 'Questão 1',
+        'source_url' => 'https://example.test/prova', 'official_key_url' => 'https://example.test/gabarito',
+    ];
+    $import = fn (string $path) => $this->artisan('questions:import', [
+        'path' => $path, '--actor' => $this->administrator->id, '--publish' => true,
+    ])->assertSuccessful()->run();
+    importWithFile($document, $import);
+    $student = User::factory()->create();
+    $this->actingAs($student)->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    $study = StudySession::query()->sole();
+    Livewire::test(PracticeSession::class, ['publicId' => $study->public_id])->call('unknown');
+    $question = $study->items()->sole()->revision->question;
+    $agenda = app(ReviewAgenda::class);
+    $agenda->suspend($student, $question, true);
+    $document->revision++;
+    $document->change_kind = 'editorial';
+    $document->rights->license = 'CC0-1.0';
+    foreach ($document->options as $option) {
+        $option->id = (string) Str::uuid();
+    }
+    importWithFile($document, $import);
+    $this->get(route('review.index'))->assertOk()->assertSeeText('Suspensa');
+    config(['questions.local_content' => false]);
+    expect($agenda->queue($student)->total())->toBe(0);
+    $this->get(route('review.index'))->assertOk()->assertDontSeeText($document->stem_md);
+    $this->get(route('study.performance'))->assertSeeText('Sem dados neste período.');
+    $this->get(route('study.errors'))->assertDontSeeText($document->stem_md);
+    $this->assertDatabaseHas('review_cards', ['stage' => null, 'due_at' => null, 'local_content' => false]);
+    config(['questions.local_content' => true]);
+    $this->get(route('review.index'))->assertOk()->assertSeeText('Suspensa');
+    $agenda->suspend($student, $question, false);
+    $this->assertDatabaseHas('review_cards', ['stage' => 0, 'suspended_at' => null, 'local_content' => true]);
+    $this->assertDatabaseCount('attempts', 1);
+    $this->assertDatabaseCount('review_events', 1);
 });
 
 it('separa questões oficiais, originais e adaptadas com o mesmo nome de edição', function (): void {
