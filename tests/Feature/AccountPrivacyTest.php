@@ -29,6 +29,34 @@ beforeEach(function (): void {
     Queue::fake();
 });
 
+it('isola falhas de sincronização e avança após cem registros bloqueados', function (bool $drain): void {
+    $disk = Storage::disk('privacy');
+    $ids = array_map(fn () => (string) Str::uuid(), range(1, 102));
+    foreach ($ids as $index => $id) {
+        DB::table('recovery_ledger')->insert([
+            'kind' => 'erasure', 'subject_id' => $id, 'decided_at' => now()->subMinutes(120 - $index),
+        ]);
+    }
+    $interrupted = $this->createMock(Filesystem::class);
+    $interrupted->method('put')->willReturnCallback(fn ($path, $data) => $disk->put($path, $data));
+    $interrupted->method('move')->willReturnCallback(fn ($path, $to) => $to === "erasure-ledger/$ids[101].json" && $disk->move($path, $to));
+    $interrupted->method('delete')->willReturnCallback(fn ($path) => $disk->delete($path));
+    Storage::set('privacy', $interrupted);
+
+    $this->artisan('questions:sync-recovery-ledger', ['--drain' => $drain])->assertFailed();
+    if (! $drain) {
+        $this->artisan('questions:sync-recovery-ledger')->assertFailed();
+        $this->artisan('questions:sync-recovery-ledger')->assertSuccessful();
+    }
+    $disk->assertExists("erasure-ledger/$ids[101].json");
+    $disk->assertMissing("erasure-ledger/$ids[0].json");
+    expect(DB::table('recovery_ledger')->whereNull('mirrored_at')->whereNotNull('retry_at')->count())->toBe(101);
+    Storage::set('privacy', $disk);
+    $this->artisan('questions:sync-recovery-ledger', ['--drain' => true])->assertSuccessful();
+    expect(DB::table('recovery_ledger')->whereNull('mirrored_at')->count())->toBe(0);
+    $disk->assertExists("erasure-ledger/$ids[0].json");
+})->with([true, false]);
+
 it('exige senha recente e entrega exportação privada do dono sem segredos', function (): void {
     $owner = User::factory()->create();
     $this->actingAs($owner)->get(route('privacy.index'))->assertRedirect(route('password.confirm'));

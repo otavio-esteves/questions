@@ -13,9 +13,12 @@ final class SyncRecoveryLedger extends Command
 
     public function handle(RecoveryLedger $ledger): int
     {
-        do {
-            $synced = $ledger->sync();
-        } while ($this->option('drain') && $synced === 100);
+        $failures = $ledger->sync($this->option('drain') === true);
+        if ($failures > 0) {
+            $this->error("Registros de recuperação pendentes neste processamento: $failures.");
+
+            return self::FAILURE;
+        }
 
         return self::SUCCESS;
     }

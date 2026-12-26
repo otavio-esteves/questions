@@ -74,6 +74,8 @@ A mídia já recodificada fica no PostgreSQL privado. O dump preserva as imagens
 
 Antes de copiar os registros para o armazenamento externo, execute `php artisan questions:sync-recovery-ledger --drain` no banco de origem. Após a migração inicial, esse comando recria os registros antigos comprovados pelo PostgreSQL como arquivos da versão 2. Caso reste algum arquivo legado sem confirmação, separe-o para conferência com a auditoria original antes de abrir tráfego. Os comandos de restauração rejeitam arquivos legados. Registre início, fim, contagens e falhas de cada ensaio.
 
+O agendamento processa até 100 registros por execução. Uma falha de cópia adia a próxima tentativa daquele registro por cinco minutos e permite avançar no lote. O modo `--drain` tenta cada pendência existente no início da execução uma vez, inclusive as que aguardam nova tentativa. Se ainda houver pendências ao final, o comando retorna erro. Confirme a sincronização antes de copiar os arquivos para o armazenamento externo.
+
 Com o ambiente de recuperação isolado e o tráfego fechado, restaure o arquivo com `pg_restore --exit-on-error` para um banco novo e aponte os processos para ele. Confira o destino antes de executar os comandos de recuperação.
 
 ```sh

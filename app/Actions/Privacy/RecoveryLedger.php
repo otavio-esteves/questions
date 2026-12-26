@@ -36,15 +36,41 @@ final class RecoveryLedger
         });
     }
 
-    public function sync(): int
+    public function sync(bool $drain = false): int
     {
-        $rows = DB::table('recovery_ledger')->whereNull('mirrored_at')
-            ->orderBy('decided_at')->orderBy('kind')->orderBy('subject_id')->limit(100)->get(['kind', 'subject_id']);
-        foreach ($rows as $row) {
-            $this->mirror($row->kind, $row->subject_id);
-        }
+        $pending = DB::table('recovery_ledger')->whereNull('mirrored_at');
+        $due = 'coalesce(retry_at, decided_at)';
+        $cutoff = now()->format('Y-m-d H:i:s.uP');
+        $failures = 0;
+        $last = null;
+        do {
+            $batch = (clone $pending)->limit(100);
+            if ($drain) {
+                // A chave permanece estável mesmo quando a falha muda a data da próxima tentativa.
+                $batch->where('decided_at', '<=', $cutoff)->orderBy('decided_at');
+                if ($last !== null) {
+                    $batch->whereRaw('(decided_at, kind, subject_id) > (?, ?, ?)', [
+                        $last->decided_at, $last->kind, $last->subject_id,
+                    ]);
+                }
+            } else {
+                $batch->whereRaw("$due <= ?", [$cutoff])->orderByRaw($due);
+            }
+            $rows = $batch->orderBy('kind')->orderBy('subject_id')->get(['kind', 'subject_id', 'decided_at']);
+            foreach ($rows as $row) {
+                $last = $row;
+                try {
+                    $this->mirror($row->kind, $row->subject_id);
+                } catch (Throwable $error) {
+                    $failures++;
+                    (clone $pending)->where('kind', $row->kind)->where('subject_id', $row->subject_id)
+                        ->update(['retry_at' => now()->addMinutes(5)->format('Y-m-d H:i:s.uP')]);
+                    Log::error('Falha ao sincronizar registro de recuperação.', ['kind' => $row->kind, 'exception_type' => $error::class]);
+                }
+            }
+        } while ($drain && $rows->count() === 100);
 
-        return $rows->count();
+        return $drain ? $pending->count() : $failures;
     }
 
     private function mirror(string $kind, string $id): void
@@ -69,7 +95,7 @@ final class RecoveryLedger
             $disk->delete($temporary);
         }
 
-        DB::table('recovery_ledger')->where($key)->update(['mirrored_at' => now()]);
+        DB::table('recovery_ledger')->where($key)->update(['mirrored_at' => now(), 'retry_at' => null]);
     }
 
     /** @param key-of<self::RECORDS> $kind
