@@ -104,7 +104,8 @@ button, summary { cursor: pointer; }
     .personal-nav a { padding-inline: .25rem; font-size: .82rem; }
 }
 @media (max-width: 360px) {
-    .study-nav a { padding-inline: .12rem; font-size: .78rem; }
+    .study-nav { margin-inline: -.5rem; }
+    .study-nav a { padding-inline: .1rem; font-size: .78rem; letter-spacing: -.015em; }
     .account-nav { gap: .25rem; }
     .account-nav .compact-button { padding-inline: .45rem; }
 }
