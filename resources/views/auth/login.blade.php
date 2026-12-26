@@ -10,5 +10,8 @@
         <button class="button" type="submit">{{ __('Entrar') }}</button>
     </form>
 
-    <p><a href="{{ route('password.request') }}">{{ __('Esqueci minha senha') }}</a></p>
+    <div class="auth-links">
+        <a class="text-link" href="{{ route('password.request') }}">{{ __('Esqueci minha senha') }}</a>
+        <a class="text-link" href="{{ route('register') }}">{{ __('Criar conta') }}</a>
+    </div>
 </x-auth-layout>

@@ -52,6 +52,24 @@ async function assertAccessible(page, checkpoint) {
     assert.deepEqual(violations, [], checkpoint);
 }
 
+async function assertAlignment(page) {
+    const layout = await page.evaluate(() => {
+        const left = element => element.getBoundingClientRect().left;
+        const column = document.querySelector('main > section');
+        const back = document.querySelector('.context-back a');
+        const nav = [...document.querySelectorAll('.study-nav a')];
+        return {
+            offset: back ? Math.abs(left(column) - left(back)) : 0,
+            rows: new Set(nav.map(link => link.offsetTop)).size,
+            motion: getComputedStyle(column).animationName,
+            reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        };
+    });
+    assert.ok(layout.offset < 1, 'Voltar acompanha a coluna do conteúdo');
+    assert.equal(layout.rows, 1, 'A navegação principal ocupa uma linha');
+    if (layout.reduced) assert.equal(layout.motion, 'none');
+}
+
 (async () => {
     const browser = await engine.launch({ executablePath: process.env.QUESTIONS_BROWSER_BINARY });
     try {
@@ -116,6 +134,7 @@ async function assertAccessible(page, checkpoint) {
                 return document.activeElement === summary && !summary.closest('details').open;
             });
             await page.getByRole('heading', { name: 'O que você quer estudar?' }).waitFor();
+            await assertAlignment(page);
             await page.getByRole('link', { name: 'Treinos', exact: true }).waitFor();
             const resume = page.getByRole('link', { name: 'Continuar treino' });
             await resume.click();
@@ -191,6 +210,7 @@ async function assertAccessible(page, checkpoint) {
             await page.getByRole('link', { name: 'Montar simulado' }).click();
             await page.waitForURL('**/entrar');
             await assertAccessible(page, 'login');
+            await assertAlignment(page);
             await page.getByLabel('E-mail').fill('estudante@estudo.example.test');
             await page.getByLabel('Senha', { exact: true }).fill('senha-ficticia-do-laboratorio');
             await page.getByRole('button', { name: 'Entrar', exact: true }).click();
@@ -294,9 +314,11 @@ async function assertAccessible(page, checkpoint) {
             await page.locator('.profile summary').click();
             await page.getByRole('link', { name: 'Configurações' }).click();
             await page.getByRole('heading', { name: 'Configurações' }).waitFor();
+            await assertAlignment(page);
             await page.getByLabel('Fuso horário').waitFor();
             await page.goto(new URL('/historico', origin).href);
             await page.getByRole('heading', { name: 'Histórico' }).waitFor();
+            await assertAlignment(page);
             await page.goto(new URL('/revisoes', origin).href);
             await page.getByRole('heading', { name: 'Revisões' }).waitFor();
             await page.goto(new URL('/desempenho', origin).href);

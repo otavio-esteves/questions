@@ -2,7 +2,7 @@
     @foreach ([
         'study.history' => __('Histórico'),
         'study.bookmarks' => __('Favoritos'),
-        'study.errors' => __('Caderno de erros'),
+        'study.errors' => __('Erros'),
         'review.index' => __('Revisões'),
         'exam.index' => __('Simulados'),
         'study.performance' => __('Desempenho'),

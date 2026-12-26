@@ -1,7 +1,6 @@
 <x-layout :title="__('Minha conta')" :back="route('study.selection')" mode="account">
     <section class="screen account-screen" aria-labelledby="account-heading">
         <header class="lead"><h1 id="account-heading">{{ __('Minha conta') }}</h1></header>
-        <div class="actions"><a class="button" href="{{ route('study.selection') }}">{{ __('Ir para o estudo') }}</a></div>
         <dl class="account-details">
             <div>
                 <dt>{{ __('Nome') }}</dt>
@@ -13,10 +12,11 @@
             </div>
         </dl>
 
-        <div class="actions">
-            <a class="button ghost" href="{{ route('account.settings') }}">{{ __('Configurações') }}</a>
-            <a class="button ghost" href="{{ route('security.index') }}">{{ __('Segurança da conta') }}</a>
-            <a class="button ghost" href="{{ route('privacy.index') }}">{{ __('Meus dados') }}</a>
-        </div>
+        <nav class="account-links" aria-label="{{ __('Opções da conta') }}">
+            @foreach (['account.settings' => __('Configurações'), 'security.index' => __('Segurança da conta'), 'privacy.index' => __('Meus dados')] as $route => $label)
+                <a href="{{ route($route) }}">{{ $label }} <span class="choice-arrow" aria-hidden="true">→</span></a>
+            @endforeach
+        </nav>
+        <a class="button" href="{{ route('study.selection') }}">{{ __('Ir para o estudo') }}</a>
     </section>
 </x-layout>

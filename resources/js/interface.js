@@ -35,6 +35,12 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.data('catalogFilters', () => ({
         adjusted: false,
 
+        updateEdition(event) {
+            for (const field of this.$root.querySelectorAll('input[data-edition]')) {
+                field.disabled = field.dataset.edition !== event.target.value;
+            }
+        },
+
         init() {
             this.$nextTick(() => this.update(true));
         },

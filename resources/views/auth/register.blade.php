@@ -8,4 +8,5 @@
         <p class="hint">{{ __('Use de 12 a 128 caracteres na senha.') }}</p>
         <button class="button" type="submit">{{ __('Criar conta') }}</button>
     </form>
+    <div class="auth-links"><a class="text-link" href="{{ route('login') }}">{{ __('Já tenho conta') }}</a></div>
 </x-auth-layout>
