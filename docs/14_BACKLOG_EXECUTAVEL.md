@@ -12,7 +12,7 @@ Fila proposta, não tarefas já executadas. M0–M5 preservados. Cada fatia deve
 | Q-006 / M1 | Revisão nova, anulação e retirada | Q-003/Q-005 | histórico imutável, sem repontar, estado/mídia/cache/replay respeitam restrição, auditoria; base para as features seguintes |
 | Q-007 / M2 | Treino completo visitante/conta | Q-004/Q-005/Q-006 | lote pinado, seleção local, submit/unknown/pulo, feedback, ownership, TTL, idempotência e teste de browser sem vazamento |
 | Q-008 / M2 | Histórico, favoritos e erros | Q-007 | paginação, dados do dono, contagem/resolução, ação manual registrada, conteúdo retirado seguro, UX mobile/teclado |
-| Q-009 / M3 | Criar e retomar simulado | Q-007/Q-008 | 1–50 questões estáveis distintas, insuficiência, snapshot/ordem, timer opcional, seleção/marked/version e status de save |
+| Q-009 / M3 | Criar e retomar simulado | Q-007/Q-008 | 1–50 questões no personalizado, até 90 por edição identificada e 112 no INSS 2022, insuficiência, snapshot/ordem, timer opcional, seleção/marked/version e status de save. Na prévia autorizada, limitar o prazo à validade do visitante |
 | Q-010 / M3 | Finalizar e expirar sem corrida | Q-009 | fluxo comum manual/job/acesso, branco/invalid, prazo pós-lock, commit antes de conflito, unique result, duas conexões PostgreSQL |
 | Q-011 / M3 | Resultado original e corrigido | Q-010/Q-006 | contagens/nota, todos inválidos, revisão histórica, anulação posterior, nenhuma solução no exame ativo |
 | Q-012 / M4 | Revisão simple-v1 | Q-008/Q-010 | eventos uma vez, geração observada, estágio/due, antecipação, suspensão/reativação; vetores e duas sessões concorrentes |

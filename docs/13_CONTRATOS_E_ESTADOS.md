@@ -6,7 +6,7 @@ Detalhamento normativo proposto na v0.2. Não é código de aplicação já exec
 
 Questão = identidade estável. Revisão = conteúdo imutável publicado. Item = participação de uma revisão em uma sessão. Tentativa = resposta final do item. Nenhum identificador é autorização.
 
-Conta verificada para persistência, exame e revisão. Visitante só treina com guest_actor autenticado pela sessão do servidor; não há merge automático no login. Toda mutação tem ator/proprietário explícito. Jobs têm identidade de sistema limitada à operação, não bypass genérico.
+Conta verificada para persistência, exame e revisão. O visitante treina com guest_actor autenticado pela sessão do servidor. A prévia autorizada também admite simulados desse visitante. Não há merge automático no login. Toda mutação tem ator/proprietário explícito. Jobs têm identidade de sistema limitada à operação, não bypass genérico.
 
 `submitted_at` é a aceitação de treino/revisão ou materialização no fechamento do exame. `effective_at` é o horário que alimenta aprendizagem: aceitação no treino; fechamento no exame. Autosave guarda `saved_at`, mas não cria tentativa nem evento de revisão. Todos timezone-aware/UTC.
 
@@ -39,7 +39,7 @@ Revisão antiga pinada é avaliável se published, valid e readable e questão a
 | item de treino/revisão | pending → answered / skipped / unavailable | answered produz uma tentativa; demais não |
 | item de exame | pending e seleção mutável enquanto active; finalized/unavailable somente no fechamento | branco é kind/outcome de tentativa final, não erro de treino |
 
-Treino/revisão têm TTL operacional proposto de 24h; expiração não cria respostas ausentes nem modifica tentativas existentes. Guest tem retenção máxima de 7 dias; TTL de sessão pode terminar antes. Exame sem tempo tem expires_at=null, não é finalizado por inatividade; limite de sessões ativas controla acúmulo. Encerrar exame é finalizar, não “abandonar sem nota”.
+Treino/revisão têm TTL operacional de 24h; expiração não cria respostas ausentes nem modifica tentativas existentes. O visitante tem retenção máxima de 7 dias. O treino termina até o vencimento do visitante. Na prévia, o prazo de um simulado cronometrado deve terminar estritamente antes desse vencimento. A criação verifica a validade sob bloqueio após consultar o relógio do PostgreSQL. Exame sem tempo tem expires_at=null e pode ser retomado enquanto o visitante estiver válido. O limite de sessões ativas controla o acúmulo. Encerrar exame é finalizar, não “abandonar sem nota”.
 
 Itens, revisões e ordem são congelados na criação de um lote/exame. Não repetir questão estável, mesmo com revisões diferentes. Revisão do card atual não altera o item já pinado. Treino/revisão mostram quantidade disponível/confirmada; simulado exige exatamente a quantidade pedida ou retorna insuficiência. Opções mantêm ordem editorial.
 

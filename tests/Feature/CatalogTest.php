@@ -9,6 +9,7 @@ use App\Enums\UserRole;
 use App\Livewire\PracticeSession;
 use App\Models\LearningObjective;
 use App\Models\QuestionRevision;
+use App\Models\StudySession;
 use App\Models\User;
 use Database\Seeders\EditorialLaboratorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -64,6 +65,34 @@ function catalogOfficialDraft(string $prompt, string $exam): QuestionRevision
 
 beforeEach(fn () => $this->seed(EditorialLaboratorySeeder::class));
 
+it('usa a ordem do segundo caderno sem duplicar as questões ou aceitar tipos de outra prova', function (): void {
+    $edition = ListEligibleQuestions::MOTORISTA;
+    foreach ([1, 4, 15] as $number) {
+        $draft = catalogOfficialDraft('Item fictício '.$number, $edition);
+        $source = $draft->import_metadata;
+        $source->source->number = (string) $number;
+        $draft->forceFill(['import_metadata' => $source, 'content_hash' => EditorialRevision::hash($draft)])->save();
+        publishCatalogDraft($draft);
+    }
+
+    $this->actingAs(User::factory()->create());
+    $filters = ['exam' => $edition, 'paper_type' => 2];
+    $catalog = $this->get(route('catalog.index', $filters))->assertOk()->assertSeeText('Caderno · Tipo 2')
+        ->assertSeeInOrder(['Item fictício 15', 'Item fictício 4', 'Item fictício 1']);
+    $search = explode('</form>', explode('<form class="catalog-filters"', $catalog->getContent())[1])[0];
+    expect($search)->toContain('name="paper_type" value="2"', 'data-edition="'.$edition.'"');
+    $this->get(route('catalog.index', $filters + ['q' => 'Item']))->assertOk()
+        ->assertSeeInOrder(['Item fictício 15', 'Item fictício 4', 'Item fictício 1']);
+    $this->get(route('exam.index', $filters))->assertOk()->assertSeeText('Caderno tipo 2');
+    $this->post(route('exam.start'), $filters + ['count' => 3])->assertRedirect();
+    $items = StudySession::query()->sole()->items()->with('revision')->orderBy('position')->get();
+    expect($items->pluck('revision.stem_md')->all())->toBe(['Item fictício 15', 'Item fictício 4', 'Item fictício 1']);
+    $this->post(route('exam.start'), ['exam' => 'Outra prova'] + $filters)->assertSessionHasErrors('paper_type');
+    $this->post(route('exam.start'), ['paper_type' => 3] + $filters)->assertSessionHasErrors('paper_type');
+    $this->assertDatabaseCount('questions', 3);
+    $this->assertDatabaseCount('study_sessions', 1);
+});
+
 it('mantém a seleção de temas sem trocar um treino indisponível por um PDF', function (): void {
     config(['questions.official_catalog_only' => true]);
     $draft = catalogDraft('Questão criada para o laboratório');
@@ -100,13 +129,43 @@ it('inclui questões originais no treino quando o acervo local está habilitado'
     $this->from($catalog)->post(route('practice.start'), $payload)->assertRedirect($catalog)->assertSessionHasErrors('practice');
 });
 
+it('permite ao visitante da prévia responder e conferir a alternativa correta no Questions', function (): void {
+    config(['questions.public_preview' => true]);
+    $edition = 'Prova de teste';
+    $draft = catalogOfficialDraft('Enunciado da prova de teste', $edition);
+    publishCatalogDraft($draft);
+    $this->get(route('paper.index'))->assertOk()->assertSee(route('catalog.index', ['exam' => $edition]))
+        ->assertDontSeeText('Montar simulado');
+    $this->get(route('catalog.index'))->assertOk()->assertSeeText($draft->stem_md)->assertSeeText('Praticar questão');
+    $this->post(route('practice.start'), ['question' => $draft->question->public_id])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $wrong = $draft->options()->where('is_correct', false)->sole();
+    $page = $this->get(route('practice.show', $session->public_id))->assertOk()
+        ->assertSeeText($draft->stem_md)->assertSeeText('Opção secreta A')->assertSeeText('Opção secreta B')
+        ->assertDontSeeText('Alternativa correta')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+    preg_match('/wire:snapshot="([^"]+)"/', $page->getContent(), $matches);
+    $snapshot = html_entity_decode($matches[1]);
+    $call = function (string $method, array $updates = []) use (&$snapshot): string {
+        $result = $this->postJson(app('livewire')->getUpdateUri(), ['components' => [[
+            'snapshot' => $snapshot, 'updates' => $updates,
+            'calls' => [['path' => '', 'method' => $method, 'params' => []]],
+        ]]], ['X-Livewire' => 'true'])->assertOk();
+        $snapshot = $result->json('components.0.snapshot');
+
+        return $result->json('components.0.effects.html');
+    };
+    expect($call('submit', ['selection' => $wrong->public_id]))->toContain('Resposta incorreta');
+    expect($call('explain'))->toContain('Alternativa correta', 'MARCADOR_PRIVADO_EXPLICACAO');
+    $this->assertDatabaseCount('attempts', 1);
+});
+
 it('lista em provas somente edições com questões disponíveis e abre os fluxos internos', function (): void {
     $edition = 'Prova objetiva de teste';
     publishCatalogDraft(catalogOfficialDraft('Enunciado disponível no Questions', $edition));
     publishCatalogDraft(catalogOfficialDraft('Outro enunciado da mesma edição', $edition));
     catalogOfficialDraft('Questão em preparação', 'Edição sem questões disponíveis');
 
-    $this->get(route('study.selection'))->assertOk()->assertSee('Provas e simulados');
+    $this->get(route('study.selection'))->assertOk()->assertSee(route('paper.index'));
     $this->get(route('paper.index'))->assertOk()->assertSeeText($edition)->assertSeeText('2 questões no banco')
         ->assertSee(route('catalog.index', ['exam' => $edition]))->assertSee(route('exam.index', ['exam' => $edition]))
         ->assertDontSeeText('Edição sem questões disponíveis')->assertDontSee('.pdf');
@@ -225,6 +284,7 @@ it('lista somente revisões correntes elegíveis e não expõe soluções', func
 
     $this->get(route('catalog.index'))
         ->assertOk()->assertSeeText($active->stem_md)
+        ->assertSeeText('Questões de teste')
         ->assertDontSeeText($restricted->stem_md)->assertDontSeeText($withdrawn->stem_md)->assertDontSeeText($draft->stem_md)
         ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')->assertDontSee('MARCADOR_PRIVADO_DIREITOS')
         ->assertDontSeeText('Opção secreta A');

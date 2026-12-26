@@ -32,6 +32,7 @@ final class StudyPaths
                     'ciencias-da-natureza' => ['title' => 'Ciências da natureza', 'filter' => ['area' => 'ciencias-da-natureza', 'exam_series' => 'enem']],
                     'linguagens' => ['title' => 'Linguagens', 'filter' => ['area' => 'linguagens', 'exam_series' => 'enem']],
                     'ciencias-humanas' => ['title' => 'Ciências humanas', 'filter' => ['area' => 'ciencias-humanas', 'exam_series' => 'enem']],
+                    'enem-2025' => ['title' => 'ENEM 2025', 'filter' => ['exam' => 'ENEM 2025']],
                     'enem-2024' => ['title' => 'ENEM 2024', 'filter' => ['exam' => 'ENEM 2024']],
                     'enem-2023' => ['title' => 'ENEM 2023', 'filter' => ['exam' => 'ENEM 2023']],
                     'enem-2022' => ['title' => 'ENEM 2022', 'filter' => ['exam' => 'ENEM 2022']],
@@ -51,6 +52,8 @@ final class StudyPaths
                 'title' => 'CNH', 'description' => 'Prova teórica de habilitação',
                 'activities' => [
                     'prova-teorica' => ['title' => 'Simulado de prova teórica', 'filter' => ['exam' => ListEligibleQuestions::CNH_BANK], 'exam_count' => 30, 'exam_duration' => 60],
+                    'motorista' => ['title' => 'Concurso para Motorista II', 'filter' => ['exam' => ListEligibleQuestions::MOTORISTA], 'exam_count' => 40, 'exam_duration' => 180],
+                    'agente-de-transito' => ['title' => 'Concurso para Agente de Fiscalização de Trânsito', 'filter' => ['exam' => ListEligibleQuestions::AGENTE_TRANSITO], 'exam_count' => 48, 'exam_duration' => 180],
                     'sinalizacao' => ['title' => 'Placas, cores e caminhos', 'filter' => ['topic' => 'sinalizacao-e-circulacao']],
                     'direcao-segura' => ['title' => 'Na direção da segurança', 'filter' => ['topic' => 'direcao-segura']],
                     'convivencia' => ['title' => 'Escolhas e consequências', 'filter' => ['topic' => 'escolhas-e-consequencias']],
@@ -58,8 +61,11 @@ final class StudyPaths
                 ],
             ],
             'concurso-x' => [
-                'title' => 'Raciocínio lógico e português', 'description' => 'Preparação para concursos',
+                'title' => 'Concursos públicos', 'description' => 'CPNU, INSS, raciocínio lógico e português',
                 'activities' => [
+                    'cpnu-3' => ['title' => 'CPNU 2025 · Ciência, dados e tecnologia', 'filter' => ['exam' => 'CPNU 2025 · Bloco 3 · Ciência, dados e tecnologia'], 'exam_count' => 89, 'exam_duration' => 300],
+                    'cpnu-9' => ['title' => 'CPNU 2025 · Regulação', 'filter' => ['exam' => 'CPNU 2025 · Bloco 9 · Regulação'], 'exam_count' => 67, 'exam_duration' => 210],
+                    'inss-2022' => ['title' => ListEligibleQuestions::INSS_2022, 'filter' => ['exam' => ListEligibleQuestions::INSS_2022], 'exam_count' => 112, 'exam_duration' => 210],
                     'raciocinio-logico' => ['title' => 'Raciocínio lógico', 'filter' => ['topic' => 'raciocinio-logico']],
                     'lingua-portuguesa' => ['title' => 'Língua portuguesa', 'filter' => ['area' => 'lingua-portuguesa']],
                 ],

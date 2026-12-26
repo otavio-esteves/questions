@@ -23,25 +23,59 @@ final class StartStudySession
 
     public function __construct(private readonly ListEligibleQuestions $catalog, private readonly ReviewAgenda $agenda) {}
 
+    /** @return array{int, int} */
+    public static function limits(string|int|null $edition): array
+    {
+        return match ($edition) {
+            null => [50, 180],
+            ListEligibleQuestions::INSS_2022 => [112, self::EXAM_MAX_MINUTES],
+            default => [self::EXAM_MAX_ITEMS, self::EXAM_MAX_MINUTES],
+        };
+    }
+
+    /** @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public static function examFilters(array $input): array
+    {
+        if (ListEligibleQuestions::isEnem($input['exam'] ?? null)) {
+            $input['exam_day'] ??= in_array($input['area'] ?? null, ['matematica', 'ciencias-da-natureza'], true) ? 2 : 1;
+            if (in_array($input['exam_day'], [1, '1'], true) && ($input['topic'] ?? null) === 'espanhol') {
+                $input['language'] ??= 'espanhol';
+            }
+        }
+
+        return $input;
+    }
+
+    public static function guestMinutes(CarbonImmutable $time, CarbonImmutable $expiry): int
+    {
+        // O prazo precisa terminar estritamente antes da expiração da identidade.
+        return max(0, (int) ceil($time->diffInSeconds($expiry) / 60) - 1);
+    }
+
     /**
      * @param  array<string, mixed>  $input
      */
     public function handle(StudyActor $actor, array $input, string $mode = 'practice'): StudySession
     {
-        abort_unless(in_array($mode, ['practice', 'exam', 'review'], true) && ($mode === 'practice' || $actor->userId !== null), 403);
+        $guestExam = $mode === 'exam' && config('questions.preview_papers');
+        abort_unless(in_array($mode, ['practice', 'exam', 'review'], true) && ($mode === 'practice' || $actor->userId !== null || $guestExam), 403);
+        $byEdition = $mode === 'exam' || ($mode === 'practice' && ! isset($input['question']));
+        [$query, $filters] = $this->catalog->filtered($byEdition ? self::examFilters($input) : $input);
+        [$maxCount, $maxMinutes] = self::limits($mode === 'exam' ? ($filters['exam'] ?? null) : null);
         $data = Validator::make($input, [
-            'count' => ['sometimes', 'required', 'integer', 'between:1,'.($mode === 'exam' ? self::EXAM_MAX_ITEMS : 50)],
-            'duration' => ['nullable', 'integer', 'between:5,'.($mode === 'exam' ? self::EXAM_MAX_MINUTES : 180)],
+            'count' => ['sometimes', 'required', 'integer', 'between:1,'.$maxCount],
+            'duration' => ['nullable', 'integer', 'between:5,'.$maxMinutes],
             'question' => $mode === 'practice' ? ['sometimes', 'required', 'uuid'] : ['prohibited'],
         ])->validate();
         $count = isset($data['question']) ? 1 : (int) ($data['count'] ?? 10);
-        [$query, $filters] = $this->catalog->filtered($input);
         if (isset($data['question'])) {
             $query->whereHas('question', fn ($questions) => $questions->where('public_id', $data['question']));
         }
 
         return DB::transaction(function () use ($actor, $data, $query, $filters, $mode, $count): StudySession {
-            $actor->lock();
+            $guestExpiry = $actor->lock();
             $limit = $mode === 'exam' ? 5 : 3;
             $active = StudySession::query()->where('mode', $mode)->where('status', 'active')
                 ->where('user_id', $actor->userId)->where('guest_actor_id', $actor->guestId)
@@ -55,6 +89,7 @@ final class StartStudySession
             }
 
             $candidatesQuery = (clone $query)->select('question_revisions.id', 'question_revisions.question_id');
+            $filters = $this->catalog->pinEdition($candidatesQuery, $filters);
             $reviewing = $mode === 'review' && $actor->userId !== null;
             $reviewQuestions = $reviewing ? $this->agenda->dueQuestions($actor->userId) : [];
             if ($reviewing) {
@@ -80,8 +115,7 @@ final class StartStudySession
                     PARTITION BY taxonomy_snapshot->'topic'->>'key' ORDER BY random()
                 ), random()");
             } elseif ($mode === 'exam' && isset($filters['exam'])) {
-                $candidatesQuery->orderByRaw("CASE WHEN import_metadata->'source'->>'number' ~ '^[0-9]{1,3}$'
-                    THEN (import_metadata->'source'->>'number')::integer END ASC NULLS LAST");
+                $this->catalog->orderByPaper($candidatesQuery, $filters);
             }
             $candidates = $candidatesQuery->orderByDesc('question_revisions.id')->limit($count)->get();
             Question::query()->whereKey($candidates->pluck('question_id')->all())->orderBy('id')->lock('FOR SHARE')->get(['id']);
@@ -110,6 +144,18 @@ final class StartStudySession
             $time = CarbonImmutable::parse((string) DB::scalar('select clock_timestamp()'));
             $expiresAt = $mode !== 'exam' ? $time->addHours(24)
                 : (isset($data['duration']) ? $time->addMinutes((int) $data['duration']) : null);
+            if ($guestExpiry !== null) {
+                abort_if($time->gte($guestExpiry), 404);
+                if ($mode === 'exam' && $expiresAt?->gte($guestExpiry)) {
+                    $minutes = self::guestMinutes($time, $guestExpiry);
+                    throw ValidationException::withMessages(['duration' => $minutes < 5
+                        ? __('Sua sessão de visitante termina em breve. Deixe o tempo em branco ou volte após o vencimento.')
+                        : __('Sua sessão de visitante termina antes do prazo escolhido. Use até :minutes minutos ou deixe o tempo em branco.', ['minutes' => $minutes])]);
+                }
+                if ($mode === 'practice' && $expiresAt->gt($guestExpiry)) {
+                    $expiresAt = $guestExpiry;
+                }
+            }
             $session = new StudySession;
             $session->forceFill([
                 'public_id' => (string) Str::uuid(), 'user_id' => $actor->userId, 'guest_actor_id' => $actor->guestId,

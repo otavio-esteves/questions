@@ -20,7 +20,7 @@ final class PracticeController
         $input = $request->except('_token');
         $path = StudyPaths::activity($input);
         try {
-            $session = StudyActorFromRequest::startPractice($request, $action, ($path['activity']['filter'] ?? []) + $input);
+            $session = StudyActorFromRequest::start($request, $action, ($path['activity']['filter'] ?? []) + $input);
         } catch (InsufficientPracticeQuestions $shortage) {
             return response()->view('practice.confirm-count', [
                 'requested' => $shortage->requested,

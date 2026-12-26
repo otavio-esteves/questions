@@ -8,7 +8,15 @@
             @endif
         </header>
         @if ($count > 0)
+            @php($byDay = \App\Actions\Catalog\ListEligibleQuestions::isEnem($filters['exam'] ?? null))
             <div class="activity-mode">
+                @if ($byDay)
+                    <section class="editor-card">
+                        <h2>{{ __('Treino') }}</h2>
+                        <p>{{ __('Pratique por dia e idioma, com correção imediata.') }}</p>
+                        <a class="button" href="{{ route('catalog.index', $filters) }}#exam-days">{{ __('Escolher dia e idioma') }}</a>
+                    </section>
+                @else
                 <form method="post" action="{{ route('practice.start') }}" class="editor-card">
                     @csrf
                     @foreach ($filters + $context as $field => $value)
@@ -16,23 +24,26 @@
                     @endforeach
                     <input type="hidden" name="count" value="{{ min(10, $count) }}">
                     <h2>{{ __('Treino') }}</h2>
-                    <p>{{ trans_choice(':count questão com correção sob demanda.|:count questões com correção sob demanda e no final.', min(10, $count)) }}</p>
+                    <p>{{ trans_choice(':count questão com correção imediata.|:count questões com correção imediata.', min(10, $count)) }}</p>
                     <button class="button" type="submit">{{ __('Começar treino') }}</button>
                 </form>
-                @unless ($isInterview)
+                @endif
+                @unless ($isInterview || (config('questions.public_preview') && ! config('questions.preview_papers')))
                     <section class="editor-card">
                         <h2>{{ __('Simulado') }}</h2>
                         <p>{{ __('Escolha a quantidade de questões e veja a correção no final.') }}</p>
-                        @unless (auth()->user()?->hasVerifiedEmail())
-                            <p class="hint">{{ __('É preciso entrar com uma conta verificada.') }}</p>
+                        @unless (auth()->user()?->hasVerifiedEmail() || config('questions.preview_papers'))
+                            <p class="hint">{{ __('Requer conta verificada.') }}</p>
                         @endunless
                         <a class="button secondary" href="{{ route('exam.index', $filters + $context) }}">{{ __('Montar simulado') }}</a>
                     </section>
                 @endunless
             </div>
-            <div class="actions">
-                <a class="button secondary" href="{{ route('catalog.index', $filters) }}">{{ __('Ver todas as questões') }}</a>
-            </div>
+            @unless ($byDay)
+                <div class="actions">
+                    <a class="text-link" href="{{ route('catalog.index', $filters) }}">{{ __('Ver todas as questões') }}</a>
+                </div>
+            @endunless
         @endif
         @if ($count === 0 && ! $isInterview)
             <div class="editor-card">

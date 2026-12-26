@@ -1,9 +1,10 @@
-<section @class(['screen study', 'result' => $current['phase'] === 'result']) x-data="studySubmission" x-bind:data-submission-pending="locked" x-on:exam-updated.window="$refs.title.focus()"
+<section @class(['screen study', 'underline-emphasis' => str_starts_with($current['attribution'] ?? '', 'FGV · '), 'result' => $current['phase'] === 'result']) x-data="studySubmission" x-bind:data-submission-pending="locked" x-on:exam-updated.window="$refs.title.focus()"
     x-on:exam-confirmation.window="$refs.confirmation.focus()"
     x-on:exam-review.window="focusExamReview()"
     x-on:exam-draft-discarded.window="focusExamAnswer()"
     x-on:beforeunload.window="warnAboutExamDraft" aria-labelledby="exam-heading">
     @php
+        $official = isset($current['edition']);
         $promptUrl = fn (string $id) => in_array($id, $current['prompt_media'] ?? [], true)
             ? route('study.media', ['simulado', $publicId, $current['position'], 'questao', $id]) : null;
         $feedbackUrl = fn (string $id) => in_array($id, $current['feedback_media'] ?? [], true)
@@ -14,7 +15,7 @@
     @endif
 
     @if (in_array($current['phase'], ['active', 'unavailable'], true))
-        <x-question-context :title="$activityTitle ?? __('Simulado')" :position="$current['position']" :total="$current['total']">
+        <x-question-context :title="$official ? ($current['attribution'] ?: $current['edition']) : $activityTitle ?? __('Simulado')" :locator="$current['reference_locator'] ?? null" :position="$current['position']" :total="$current['total']">
             <div class="question-controls">
                 @if ($current['remaining_ms'] !== null)
                     @php
@@ -27,19 +28,17 @@
         </x-question-context>
 
         @if ($current['phase'] === 'active')
-            @isset($current['reference_locator'])
-                <p class="hint">{{ $current['reference_locator'] }}</p>
-            @endisset
-            <div class="markdown question-title" id="exam-heading" role="heading" aria-level="1" x-ref="title" tabindex="-1" wire:key="exam-prompt-{{ $current['position'] }}" data-study-change>
+            <div @class(['markdown question-title', 'official-prompt' => $official]) id="exam-heading" role="heading" aria-level="1" x-ref="title" tabindex="-1" wire:key="exam-prompt-{{ $current['position'] }}" data-study-change>
                 {{ $markdown->render($current['stem'], $promptUrl) }}
             </div>
+            <x-question-credits :show-attribution="!$official" :question="$current" :prompt-url="$promptUrl" />
             <form class="editor-form" x-on:submit.prevent="send('save', true)" wire:key="exam-answer-{{ $current['position'] }}">
                 <fieldset class="practice-options" x-ref="examOptions" x-bind:disabled="locked" aria-describedby="exam-selection-error">
                     <legend class="sr-only">{{ __('Alternativas') }}</legend>
                     @foreach ($current['options'] as $option)
                         <label class="practice-option">
                             <input type="radio" name="exam-selection" value="{{ $option['id'] }}" wire:model="selection">
-                            <span>{{ $markdown->render($option['text'], $promptUrl, inline: true) }}</span>
+                            <span><x-question-option :question="$current" :option="$option" :index="$loop->index" :markdown="$markdown" :prompt-url="$promptUrl" /></span>
                         </label>
                     @endforeach
                     <div class="actions answer-controls">
@@ -119,7 +118,7 @@
         </details>
         <div class="actions question-actions">
             <button type="button" class="button secondary" wire:click="showResult">{{ __('Voltar ao resultado') }}</button>
-            @if ($current['outcome'] !== 'invalid')
+            @if ($current['outcome'] !== 'invalid' && ! config('questions.public_preview'))
                 <x-context-menu :label="__('Opções da questão')">
                     <a class="nav-link" href="{{ route('study.report', ['mode' => 'simulado', 'session' => $publicId, 'position' => $current['position']]) }}">{{ __('Denunciar questão') }}</a>
                 </x-context-menu>
@@ -133,7 +132,7 @@
         @if ($current['original'] !== $current['current'])
             <x-exam-score :counts="$current['original']" :title="__('Resultado original')" />
             <x-exam-score :counts="$current['current']" :title="__('Resultado corrigido')" />
-            <p class="hint">{{ __('Correção atualizada em :date', ['date' => $current['as_of']->setTimezone(auth()->user()->timezone)->format('d/m/Y H:i')]) }}</p>
+            <p class="hint">{{ __('Correção atualizada em :date', ['date' => $current['as_of']->setTimezone(auth()->user()?->timezone ?? 'America/Sao_Paulo')->format('d/m/Y H:i')]) }}</p>
         @else
             <x-exam-score :counts="$current['original']" />
         @endif

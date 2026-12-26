@@ -8,6 +8,7 @@ use App\Actions\Review\ReviewAgenda;
 use App\Http\StudyActorFromRequest;
 use App\Models\User;
 use App\Study\StudyPaths;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -81,13 +82,16 @@ final class StudySelectionController
         ]);
     }
 
-    public function activity(Request $request, string $objetivo, string $atividade): View
+    public function activity(Request $request, string $objetivo, string $atividade): View|RedirectResponse
     {
         $selected = StudyPaths::activity(['objetivo' => $objetivo, 'atividade' => $atividade] + $request->query());
         abort_unless($selected !== null && (! $request->query->has('profissao') || isset($selected['context']['profissao'])), 404);
         $context = $selected['context'];
         $choice = $selected['activity'];
         [$questions, $filters] = $this->catalog->filtered($choice['filter']);
+        if (isset($filters['exam']) && $this->catalog->ambiguousEdition($questions)) {
+            return to_route('paper.index', $filters);
+        }
 
         return view('study.activity', [
             'title' => __($choice['title']), 'subtitle' => __($selected['group']),

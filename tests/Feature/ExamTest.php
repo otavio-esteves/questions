@@ -1,14 +1,23 @@
 <?php
 
 use App\Actions\Exam\ExamSession;
+use App\Actions\Practice\StartStudySession;
+use App\Editorial\EditorialRevision;
 use App\Livewire\ExamRoom;
+use App\Models\GuestActor;
 use App\Models\StudySession;
 use App\Models\User;
+use App\Study\StudyActor;
 use Database\Seeders\EditorialLaboratorySeeder;
+use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 uses(RefreshDatabase::class);
 
@@ -18,6 +27,76 @@ beforeEach(function (): void {
     publishCatalogDraft(catalogDraft('Problema de simulado B'));
     $this->student = User::factory()->create();
     $this->actor = practiceActor($this->student);
+});
+
+it('corrige o simulado temporário de visitante na prévia e protege a sessão de outros visitantes', function (): void {
+    $guest = new GuestActor;
+    $guest->forceFill(['secret_hash' => hash('sha256', Str::random(32)), 'expires_at' => now()->addDay()])->save();
+    $actor = StudyActor::forGuest($guest);
+    $start = app(StartStudySession::class);
+    $exam = app(ExamSession::class);
+    config(['questions.public_preview' => true, 'questions.preview_papers' => true,
+        'questions.preview_authorization' => 'Autorização de teste']);
+    foreach (['A', 'B'] as $item) {
+        $draft = catalogOfficialDraft('Questão '.$item, 'Prova de teste');
+        $draft->forceFill(['license_code' => 'permission-specific', 'rights_evidence' => 'Autorização de teste']);
+        $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
+        publishCatalogDraft($draft);
+    }
+    $session = $start->handle($actor, ['exam' => 'Prova de teste', 'count' => 2, 'duration' => 5], 'exam');
+    $first = $session->items()->where('position', 1)->sole();
+    $correct = $first->revision->options()->where('is_correct', true)->sole();
+    expect($exam->save($actor, $session->public_id, 1, 0, $correct->public_id, false, (string) Str::uuid()))->toBe('saved');
+    expect($exam->view($actor, $session->public_id, 1, true))->not->toHaveKey('explanation');
+    $other = new GuestActor;
+    $other->forceFill(['secret_hash' => hash('sha256', Str::random(32)), 'expires_at' => now()->addDay()])->save();
+    expect(fn () => $exam->view(StudyActor::forGuest($other), $session->public_id, 1))
+        ->toThrow(NotFoundHttpException::class);
+    DB::table('study_sessions')->where('id', $session->id)->update(['expires_at' => DB::raw('clock_timestamp()')]);
+    $this->artisan('questions:expire-exams')->assertSuccessful();
+    $this->assertDatabaseHas('exam_results', ['session_id' => $session->id, 'correct' => 1, 'blank' => 1]);
+    $this->assertDatabaseEmpty('review_events');
+    expect($exam->view($actor, $session->public_id, 1, true))->toHaveKey('explanation');
+    $active = $start->handle($actor, ['count' => 1], 'exam');
+    config(['questions.preview_authorization' => 'Outro lote']);
+    $correction = $exam->view($actor, $session->public_id, 1, true);
+    expect($correction['original']['correct'])->toBe(1)
+        ->and($correction['current']['invalid'])->toBe(2)
+        ->and($correction)->not->toHaveKeys(['stem', 'explanation', 'options', 'prompt_media']);
+    expect($exam->view($actor, $active->public_id, 1)['phase'])->toBe('unavailable');
+    expect($exam->save($actor, $active->public_id, 1, 0, null, false, (string) Str::uuid()))->toBe('unavailable');
+    config(['questions.preview_papers' => false, 'questions.preview_authorization' => null]);
+    expect($first->revision->availableForStudy())->toBeFalse();
+    expect(fn () => $exam->view($actor, $session->public_id, 1, true))->toThrow(HttpException::class);
+});
+
+it('limita o cronômetro à validade do visitante e mantém a opção sem tempo', function (): void {
+    config(['questions.public_preview' => true, 'questions.preview_papers' => true, 'questions.preview_authorization' => 'Teste']);
+    $draft = catalogOfficialDraft('Questão de duração', 'Prova de teste');
+    $draft->forceFill(['license_code' => 'permission-specific', 'rights_evidence' => 'Teste']);
+    $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
+    publishCatalogDraft($draft);
+    $guest = new GuestActor;
+    $token = Str::random(32);
+    $guest->forceFill(['secret_hash' => hash('sha256', $token), 'expires_at' => now()->addMinutes(2)])->save();
+    $actor = StudyActor::forGuest($guest);
+    $start = app(StartStudySession::class);
+    expect(fn () => $start->handle($actor, ['count' => 1, 'duration' => 5], 'exam'))->toThrow(ValidationException::class);
+    $this->assertDatabaseEmpty('study_sessions');
+    $time = now();
+    expect(StartStudySession::guestMinutes($time, $time->addMinutes(5)))->toBe(4)
+        ->and(StartStudySession::guestMinutes($time, $time->addMinutes(5)->addMicrosecond()))->toBe(5);
+    $this->withoutMiddleware([Authenticate::class, EnsureEmailIsVerified::class]);
+    $this->get(route('exam.index'))->assertOk()->assertSeeText('por até sete dias');
+    $this->withSession(['study_guest_token' => $token])->get(route('exam.index'))->assertOk()
+        ->assertSeeText('Restam menos de cinco minutos')->assertDontSee('name="duration"', false);
+    $session = $start->handle($actor, ['count' => 1], 'exam');
+    expect($session->expires_at)->toBeNull();
+    $practice = $start->handle($actor, ['count' => 1]);
+    expect($practice->expires_at->equalTo($guest->expires_at))->toBeTrue();
+    $guest->forceFill(['expires_at' => now()->addMinutes(10)])->save();
+    $timed = $start->handle($actor, ['count' => 1, 'duration' => 5], 'exam');
+    expect($timed->expires_at->lt($guest->expires_at))->toBeTrue();
 });
 
 it('oferece simulado opcional sem tempo, fixa itens e protege a sessão e a correção', function (): void {
@@ -30,7 +109,7 @@ it('oferece simulado opcional sem tempo, fixa itens e protege a sessão e a corr
     $first = $session->items()->where('position', 1)->sole();
     $correct = $first->revision->options()->where('is_correct', true)->sole();
     $this->get(route('exam.show', $session->public_id))->assertOk()->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')
-        ->assertDontSee('Alternativa correta');
+        ->assertDontSee('Alternativa correta')->assertSeeText('Questões de teste')->assertDontSee('MARCADOR_PRIVADO_DIREITOS');
 
     Livewire::test(ExamRoom::class, ['publicId' => $session->public_id])->call('seeCorrection')->assertForbidden();
     Livewire::test(ExamRoom::class, ['publicId' => $session->public_id])
@@ -40,6 +119,13 @@ it('oferece simulado opcional sem tempo, fixa itens e protege a sessão e a corr
     $this->assertDatabaseHas('session_items', ['id' => $first->id, 'marked' => true, 'version' => 1, 'selected_option_id' => $correct->id]);
     $this->assertDatabaseCount('attempts', 0);
     $this->actingAs(User::factory()->create())->get(route('exam.show', $session->public_id))->assertNotFound();
+});
+
+it('limita a configuração personalizada na tela e na criação', function (): void {
+    $this->actingAs($this->student)->get(route('exam.index'))->assertOk()->assertViewHas('maxMinutes', 180);
+    $this->post(route('exam.start'), ['count' => 51, 'duration' => 181])->assertSessionHasErrors(['count', 'duration']);
+    $this->post(route('exam.start'), ['count' => 1, 'duration' => 180])->assertRedirect();
+    $this->assertDatabaseCount('study_sessions', 1);
 });
 
 it('trata reenvio e versão de abas diferentes antes do fechamento atômico', function (): void {
@@ -61,6 +147,8 @@ it('trata reenvio e versão de abas diferentes antes do fechamento atômico', fu
     expect($exam->finalize($this->actor, $session->public_id, true))->toBe('result');
     $this->assertDatabaseCount('attempts', 2);
     $this->assertDatabaseHas('exam_results', ['session_id' => $session->id, 'correct' => 1, 'blank' => 1]);
+    Livewire::test(ExamRoom::class, ['publicId' => $session->public_id])->call('seeCorrection')
+        ->assertSeeText('Questões de teste')->assertDontSee('MARCADOR_PRIVADO_DIREITOS');
 });
 
 it('retoma a última questão visitada sem salvar respostas nem gravar a navegação da correção', function (): void {

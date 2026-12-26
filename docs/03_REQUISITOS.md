@@ -45,11 +45,13 @@ P0 obrigatório antes do MVP público. P1/P2 não devem atrasar P0. Todos os req
 
 ## Regras transversais
 
-Visitante usa sessão do servidor com TTL e limites; não há migração automática de histórico de convidado para conta no P0. Treino público não é avaliação certificada. Conta verificada necessária para persistir histórico, favoritos, simulados e revisão. Administração exige autorização e MFA antes de produção. Estados vazios, falhas, carregamento, expiração e repetição devem ser explícitos em todos os fluxos.
+Visitante usa sessão do servidor com TTL e limites; não há migração automática de histórico de convidado para conta no P0. Treino público não é avaliação certificada. Conta verificada necessária para persistir histórico, favoritos, simulados e revisão. A prévia de desenvolvimento autorizada admite simulados temporários de visitante. Administração exige autorização e MFA antes de produção. Estados vazios, falhas, carregamento, expiração e repetição devem ser explícitos em todos os fluxos.
 
 ## Precisões de aceite v0.2
 
 FR03/FR09: timeout mantém payload e request_id; retry não pode mudar opção silenciosamente. Autosave e marcação compartilham versão do item; duas abas não usam last-write-wins. Simulado ativo não libera feedback nem por chamada direta a métodos Livewire.
+
+FR01/FR08/FR09. A edição oficial combina nome, ano e banca. Se os filtros identificarem mais de uma edição com o mesmo nome, a pessoa escolhe a edição antes de iniciar. O simulado de uma edição admite até 90 itens e 330 minutos. O INSS 2022 admite 112 itens. O personalizado mantém 50 itens e 180 minutos. O tempo continua opcional. No ENEM, a seleção por edição usa um dia e, no primeiro dia, um idioma. O catálogo também permite consultar todos os itens.
 
 FR07/FR11: ações manuais são registradas para reconstrução; geração pedagógica evita que resultado antigo promova conteúdo novo. FR10: invalidados são classe própria e nota nula quando todos inválidos; deadline é exclusivo, decidido após obter locks; expiração deve ser commitada mesmo quando o save tardio retorna conflito.
 

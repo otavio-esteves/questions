@@ -24,7 +24,7 @@ final class QuestionReportController
     public function create(Question $question): View
     {
         $revision = QuestionRevision::query()->eligible()->where('question_id', $question->id)->firstOrFail([
-            'id', 'question_id', 'revision_no', 'stem_md', 'taxonomy_snapshot', 'type', 'difficulty', 'origin',
+            'id', 'question_id', 'revision_no', 'stem_md', 'taxonomy_snapshot', 'type', 'difficulty', 'origin', 'attribution', 'import_metadata',
         ]);
         $revision->setRelation('question', $question);
 

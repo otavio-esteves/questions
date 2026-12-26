@@ -20,14 +20,19 @@
             @if ($mode !== 'home')
                 <nav class="study-nav" aria-label="{{ __('Estudo') }}">
                     <a href="{{ route('study.selection') }}" @if (request()->routeIs('study.selection', 'study.activity')) aria-current="page" @endif>{{ __('Estudar') }}</a>
+                    @if (!config('questions.public_preview') || config('questions.preview_papers'))
+                        <a href="{{ route('paper.index') }}" @if (request()->routeIs('paper.*', 'exam.*')) aria-current="page" @endif>{{ __('Provas') }}<span class="sr-only"> {{ __('e simulados') }}</span></a>
+                    @endif
                     <a href="{{ route('catalog.index') }}" @if (request()->routeIs('catalog.*')) aria-current="page" @endif>{{ __('Questões') }}</a>
                     <a href="{{ route('practice.index') }}" @if (request()->routeIs('practice.*')) aria-current="page" @endif>{{ __('Treinos') }}</a>
                     @if (auth()->user()?->hasVerifiedEmail())
-                        <a href="{{ route('study.history') }}" @if (request()->routeIs('study.history', 'study.bookmarks', 'study.errors', 'study.performance', 'review.*', 'exam.*')) aria-current="page" @endif>{{ __('Meu estudo') }}</a>
+                        <a href="{{ route('study.history') }}" @if (request()->routeIs('study.history', 'study.bookmarks', 'study.errors', 'study.performance', 'review.*')) aria-current="page" @endif>{{ __('Meu estudo') }}</a>
                     @endif
                 </nav>
             @endif
-            @if ($mode === 'home' && auth()->guest())
+            @if (config('questions.public_preview'))
+                <span class="hint visitor-label">{{ __('Visitante') }}</span>
+            @elseif ($mode === 'home' && auth()->guest())
                 <nav class="account-nav" aria-label="{{ __('Acesso à conta') }}">
                     <a class="button compact-button login-link" href="{{ route('login') }}">{{ __('Fazer login') }}</a>
                     <a class="button compact-button register-link" href="{{ route('register') }}">{{ __('Criar conta') }}</a>

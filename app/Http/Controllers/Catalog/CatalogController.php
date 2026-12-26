@@ -25,13 +25,20 @@ final class CatalogController
             return to_route('catalog.index', $page['filters'] + ($lastPage > 1 ? ['page' => $lastPage] : []));
         }
 
-        $editions = $action->editions(Arr::only($page['filters'], ['exam_series']));
+        $editions = $action->editions(Arr::only($page['filters'], ['exam_series', 'year', 'organization']))
+            ->selectRaw(ListEligibleQuestions::EXAM_EXPRESSION.' as edition')
+            ->groupByRaw(ListEligibleQuestions::EXAM_EXPRESSION)->orderBy('edition')
+            ->toBase()->paginate(50, ['*'], 'edition_page')->appends($page['filters']);
+        if ($editions->currentPage() > $editions->lastPage()) {
+            return redirect()->to($editions->url($editions->lastPage()));
+        }
+        $ambiguous = isset($page['filters']['exam']) && $action->ambiguousEdition($action->filtered($page['filters'])[0]);
 
         return view('catalog.index', [
             ...$page,
             'subjects' => Subject::query()->with('parent.parent')->orderBy('label')->limit(500)->get()->groupBy('kind'),
-            'editions' => $editions->selectRaw(ListEligibleQuestions::EXAM_EXPRESSION.' as edition')
-                ->distinct()->orderBy('edition')->limit(250)->toBase()->pluck('edition'),
+            'editions' => $editions,
+            'ambiguous' => $ambiguous,
         ]);
     }
 }

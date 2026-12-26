@@ -20,19 +20,19 @@ final class StudyActorFromRequest
     }
 
     /** @param array<string, mixed> $input */
-    public static function startPractice(Request $request, StartStudySession $start, array $input): StudySession
+    public static function start(Request $request, StartStudySession $start, array $input, string $mode = 'practice'): StudySession
     {
         $actor = self::existingActor($request);
         if ($actor !== null) {
-            return $start->handle($actor, $input);
+            return $start->handle($actor, $input, $mode);
         }
 
         $token = bin2hex(random_bytes(32));
-        $session = DB::transaction(function () use ($start, $input, $token): StudySession {
+        $session = DB::transaction(function () use ($start, $input, $token, $mode): StudySession {
             $guest = new GuestActor;
             $guest->forceFill(['secret_hash' => hash('sha256', $token), 'expires_at' => now()->addDays(7)])->save();
 
-            return $start->handle(StudyActor::forGuest($guest), $input);
+            return $start->handle(StudyActor::forGuest($guest), $input, $mode);
         }, 3);
         $request->session()->put(self::SESSION_KEY, $token);
 

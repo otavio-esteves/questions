@@ -31,13 +31,13 @@ Route::get('/treino/{session}', [PracticeController::class, 'show'])->whereUuid(
     ->middleware('cache.headers:private;no_store')->name('practice.show');
 Route::post('/treino/{session}/encerrar', [PracticeController::class, 'abandon'])->whereUuid('session')->name('practice.abandon');
 Route::get('/estudo/{mode}/{session}/questoes/{position}/denunciar', [QuestionReportController::class, 'studyCreate'])
-    ->whereIn('mode', ['treino', 'simulado'])->whereUuid('session')->where('position', '[1-9][0-9]?')
+    ->whereIn('mode', ['treino', 'simulado'])->whereUuid('session')->where('position', '[1-9][0-9]{0,2}')
     ->middleware('cache.headers:private;no_store')->name('study.report');
 Route::post('/estudo/{mode}/{session}/questoes/{position}/denunciar', [QuestionReportController::class, 'studyStore'])
-    ->whereIn('mode', ['treino', 'simulado'])->whereUuid('session')->where('position', '[1-9][0-9]?')
+    ->whereIn('mode', ['treino', 'simulado'])->whereUuid('session')->where('position', '[1-9][0-9]{0,2}')
     ->middleware('throttle:question-reports')->name('study.report.store');
 Route::get('/midia/{mode}/{session}/{position}/{scope}/{asset}', StudyMediaController::class)
-    ->whereIn('mode', ['treino', 'simulado'])->whereUuid(['session', 'asset'])->where('position', '[1-9][0-9]?')
+    ->whereIn('mode', ['treino', 'simulado'])->whereUuid(['session', 'asset'])->where('position', '[1-9][0-9]{0,2}')
     ->whereIn('scope', ['questao', 'explicacao'])->middleware('cache.headers:private;no_store')->name('study.media');
 
 Route::view('/conta', 'account')
@@ -72,9 +72,10 @@ Route::middleware(['auth', 'verified', 'cache.headers:private;no_store'])->name(
         ->whereUuid('question')->name('errors.resolve');
 });
 
-Route::middleware(['auth', 'verified', 'cache.headers:private;no_store'])->name('exam.')->group(function (): void {
+$examAccess = config('questions.preview_papers') ? [] : ['auth', 'verified'];
+Route::middleware([...$examAccess, 'cache.headers:private;no_store'])->name('exam.')->group(function (): void {
     Route::get('/simulados', [ExamController::class, 'index'])->name('index');
-    Route::post('/simulados', [ExamController::class, 'start'])->name('start');
+    Route::post('/simulados', [ExamController::class, 'start'])->middleware('throttle:practice-starts')->name('start');
     Route::get('/simulados/{session}', [ExamController::class, 'show'])->whereUuid('session')->name('show');
 });
 

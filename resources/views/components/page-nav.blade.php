@@ -1,6 +1,6 @@
-@props(['page', 'anchor' => ''])
+@props(['page', 'anchor' => '', 'label' => __('Paginação')])
 @if ($page->hasPages())
-    <nav class="catalog-actions" aria-label="{{ __('Paginação') }}">
+    <nav class="catalog-actions" aria-label="{{ $label }}">
         @if ($page->previousPageUrl())
             <a class="button secondary" rel="prev" href="{{ $page->previousPageUrl() }}{{ $anchor }}">{{ __('Anterior') }}</a>
         @endif

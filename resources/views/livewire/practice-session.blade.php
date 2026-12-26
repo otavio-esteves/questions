@@ -1,10 +1,11 @@
-<section @class(['screen study', 'result' => in_array($current['phase'], ['expired', 'finalized'], true)])
+<section @class(['screen study', 'underline-emphasis' => str_starts_with($current['attribution'] ?? '', 'FGV · '), 'result' => in_array($current['phase'], ['expired', 'finalized'], true)])
     x-data="studySubmission" x-on:practice-updated.window="$refs.title.focus()"
     x-on:practice-explained.window="$refs.explanation.focus()"
     x-on:practice-explanation-hidden.window="$refs.explanationTrigger.focus()"
     x-on:practice-result-opened.window="focusPracticeResult($event.detail.position)"
     aria-labelledby="practice-heading">
     @php
+        $official = isset($current['edition']);
         $promptUrl = fn (string $id) => in_array($id, $current['prompt_media'] ?? [], true)
             ? route('study.media', ['treino', $publicId, $current['position'], 'questao', $id]) : null;
         $feedbackUrl = fn (string $id) => in_array($id, $current['feedback_media'] ?? [], true)
@@ -13,7 +14,7 @@
             && in_array($current['phase'], ['answered', 'unavailable'], true);
     @endphp
     @if (in_array($current['phase'], ['pending', 'answered', 'unavailable', 'skipped'], true))
-        <x-question-context :title="$activityTitle ?? ($current['topic'] ?? __('Treino'))" :position="$current['position']" :total="$current['total']">
+        <x-question-context :title="$official ? ($current['attribution'] ?: $current['edition']) : $activityTitle ?? ($current['topic'] ?? __('Treino'))" :locator="$current['reference_locator'] ?? null" :position="$current['position']" :total="$current['total']">
             @unless ($current['completed'])
                 <x-question-navigation :position="$current['position']" :total="$current['total']" :next-through="$current['cursor']"
                     :next-action="$advanceWithArrow ? 'next' : null" method="read" x-bind:inert="locked" />
@@ -25,12 +26,10 @@
     @endif
 
     @if ($current['phase'] === 'pending')
-        @isset($current['reference_locator'])
-            <p class="hint">{{ $current['reference_locator'] }}</p>
-        @endisset
-        <div class="markdown question-title" id="practice-heading" role="heading" aria-level="1" x-ref="title" tabindex="-1" wire:key="practice-prompt-{{ $current['position'] }}" data-study-change>
+        <div @class(['markdown question-title', 'official-prompt' => $official]) id="practice-heading" role="heading" aria-level="1" x-ref="title" tabindex="-1" wire:key="practice-prompt-{{ $current['position'] }}" data-study-change>
             {{ $markdown->render($current['stem'], $promptUrl) }}
         </div>
+        <x-question-credits :show-attribution="!$official" :question="$current" :prompt-url="$promptUrl" />
         @if ($current['position'] === 1 && $current['repeated'] > 0)
             <p class="hint">{{ $current['repeated'] === $current['total']
                 ? __('Você já viu todas as questões disponíveis para esta seleção.')
@@ -42,7 +41,7 @@
                 @foreach ($current['options'] as $option)
                     <label class="practice-option">
                         <input type="radio" value="{{ $option['id'] }}" name="selection" wire:model="selection">
-                        <span>{{ $markdown->render($option['text'], $promptUrl, inline: true) }}</span>
+                        <span><x-question-option :question="$current" :option="$option" :index="$loop->index" :markdown="$markdown" :prompt-url="$promptUrl" /></span>
                     </label>
                 @endforeach
             </fieldset>
@@ -75,7 +74,10 @@
         <header class="lead" wire:key="practice-feedback-{{ $current['position'] }}" data-study-change>
             <h1 id="practice-heading" x-ref="title" tabindex="-1">{{ $status }}</h1>
         </header>
-        <div class="markdown explanation-prompt">{{ $markdown->render($current['stem'], $promptUrl) }}</div>
+        <div @class(['markdown explanation-prompt', 'official-prompt' => $official])>{{ $markdown->render($current['stem'], $promptUrl) }}</div>
+        @unless (isset($current['explanation']))
+            <x-question-credits :show-attribution="!$official" :question="$current" :prompt-url="$promptUrl" />
+        @endunless
         <div class="actions question-actions">
             @if ($current['completed'])
                 <button type="button" class="button secondary" wire:click="showResults">{{ __('Voltar ao resultado') }}</button>
@@ -93,6 +95,7 @@
                     {{ isset($current['explanation']) ? __('Ocultar explicação') : __('Ver explicação') }}
                 @endif
             </button>
+            @unless (config('questions.public_preview'))
             <x-context-menu :label="__('Opções da questão')">
                 @if (auth()->user()?->hasVerifiedEmail())
                     <form action="{{ route('study.bookmarks.store', $current['question_id']) }}" method="post">
@@ -102,6 +105,7 @@
                 @endif
                 <a class="nav-link" href="{{ route('study.report', ['mode' => 'treino', 'session' => $publicId, 'position' => $current['position']]) }}">{{ __('Denunciar questão') }}</a>
             </x-context-menu>
+            @endunless
         </div>
         @if (isset($current['explanation']))
             <div class="explanation-reveal" id="practice-explanation" role="region" x-ref="explanation" tabindex="-1" aria-label="{{ $officialKey ? __('Gabarito oficial') : __('Explicação') }}" data-study-change>
@@ -120,7 +124,8 @@
         @endif
     @elseif ($current['phase'] === 'skipped')
         <h1 id="practice-heading" x-ref="title" tabindex="-1">{{ __('Questão pulada') }}</h1>
-        <div class="markdown practice-prompt">{{ $markdown->render($current['stem'], $promptUrl) }}</div>
+        <div @class(['markdown practice-prompt', 'official-prompt' => $official])>{{ $markdown->render($current['stem'], $promptUrl) }}</div>
+        <x-question-credits :show-attribution="!$official" :question="$current" :prompt-url="$promptUrl" />
     @else
         <header class="lead">
             @if ($activityTitle)<p class="hint">{{ $activityTitle }}</p>@endif

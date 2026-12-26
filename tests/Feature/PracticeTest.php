@@ -191,6 +191,7 @@ it('libera a explicação sob demanda depois da tentativa e permite revisá-la n
         ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')->assertDontSee('Alternativa correta')
         ->call('explain')
         ->assertSee('MARCADOR_PRIVADO_EXPLICACAO')
+        ->assertSeeText('Questões de teste')
         ->assertDontSee('MARCADOR_PRIVADO_DIREITOS')
         ->call('hideExplanation')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')
         ->call('next')->assertSee('Treino concluído')->assertSee('Correção das questões')

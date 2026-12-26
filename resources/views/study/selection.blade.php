@@ -8,7 +8,7 @@
         @if (isset($resume) || ($hasDue ?? false))
             <div class="study-resume">
                 @isset($resume)
-                    <div>
+                    <div class="resume-item">
                         <p class="hint">{{ __('Questão :index de :total', ['index' => $resume->cursor, 'total' => $resume->item_count]) }}</p>
                         <a class="button" href="{{ route('practice.show', $resume->public_id) }}">{{ $resume->mode === 'review' ? __('Continuar revisão') : __('Continuar treino') }}</a>
                     </div>
@@ -23,13 +23,6 @@
         @endif
 
         <ul class="choice-list">
-            @if ($catalogLink ?? false)
-                <li>
-                    <a class="choice" href="{{ route('paper.index') }}">
-                        <x-choice-copy :choice="['title' => __('Provas e simulados'), 'description' => __('Leia e responda às questões por edição no Questions')]" />
-                    </a>
-                </li>
-            @endif
             @foreach ($choices as $choice)
                 <li>
                     @if ($choice['url'])
@@ -44,8 +37,11 @@
                 </li>
             @endforeach
         </ul>
-        @if ($catalogLink ?? false)
-            <div class="actions"><a class="button secondary" href="{{ route('catalog.index') }}">{{ __('Explorar catálogo') }}</a></div>
+        @if (($catalogLink ?? false) && config('questions.public_preview') && ! config('questions.preview_papers'))
+            <div class="actions study-options">
+                <a class="button secondary" href="{{ route('paper.index') }}">{{ config('questions.public_preview') ? __('Provas') : __('Provas e simulados') }}</a>
+                <a class="button secondary" href="{{ route('catalog.index') }}">{{ __('Explorar catálogo') }}</a>
+            </div>
         @endif
     </section>
 </x-layout>

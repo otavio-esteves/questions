@@ -3,15 +3,15 @@
 @php($feedbackKind = $question['feedback_kind'] ?? 'analysis')
 <div class="feedback-body">
     @if ($showPrompt)
-        <div class="markdown explanation-prompt">{{ $markdown->render($question['stem'], $promptUrl) }}</div>
+        <div @class(['markdown explanation-prompt', 'official-prompt' => isset($question['edition'])])>{{ $markdown->render($question['stem'], $promptUrl) }}</div>
     @endif
     <div class="feedback-summary">
         @foreach ($question['options'] as $option)
             @if ($selection === $option['id'])
-                <p>{{ __('Sua resposta') }} · {{ $markdown->render($option['text'], $promptUrl, inline: true) }}</p>
+                <p>{{ __('Sua resposta') }} · <x-question-option :question="$question" :option="$option" :index="$loop->index" :markdown="$markdown" :prompt-url="$promptUrl" /></p>
             @endif
             @if ($option['correct'])
-                <p class="success">{{ __('Alternativa correta') }} · {{ $markdown->render($option['text'], $promptUrl, inline: true) }}</p>
+                <p class="success">{{ __('Alternativa correta') }} · <x-question-option :question="$question" :option="$option" :index="$loop->index" :markdown="$markdown" :prompt-url="$promptUrl" /></p>
             @endif
         @endforeach
     </div>
@@ -31,8 +31,15 @@
             </ul>
         </section>
     @endif
-    <p class="hint">
-        @if ($feedbackKind === 'official_key'){{ __('Gabarito oficial') }} · @endif{{ $question['reference_title'] }} · {{ $question['reference_locator'] }}
-        @if ($feedbackKind === 'analysis') · {{ __('Revisão :number', ['number' => $question['revision']]) }}@endif
-    </p>
+    @if ($showPrompt || ($question['edition'] ?? null) !== $question['reference_title'] || $feedbackKind === 'analysis')
+        <p class="hint">
+            @if ($feedbackKind === 'official_key'){{ __('Gabarito oficial') }} · @endif
+            {{ $question['reference_title'] }} · {{ $question['reference_locator'] }}
+            @if ($feedbackKind === 'analysis') · {{ __('Revisão :number', ['number' => $question['revision']]) }}@endif
+        </p>
+    @endif
+    @isset($question['official_key_url'])
+        <a class="text-link" href="{{ $question['official_key_url'] }}" target="_blank" rel="noopener noreferrer">{{ __('Consultar gabarito da banca') }}</a>
+    @endisset
+    <x-question-credits :show-attribution="$showPrompt || !isset($question['edition'])" :question="$question" :prompt-url="$promptUrl" />
 </div>

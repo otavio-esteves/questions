@@ -8,15 +8,22 @@ use App\Models\QuestionRevision;
 
 final class PracticeQuestionView
 {
-    /** @return array{type: string, stem: string, topic: string, revision: int, prompt_media: list<string>, feedback_kind: string, reference_locator?: string} */
+    /** @return array{type: string, stem: string, topic: string, revision: int, attribution: string, prompt_media: list<string>, prompt_credits: list<string>, feedback_kind: string, reference_locator?: string, edition?: string} */
     public static function prompt(QuestionRevision $revision): array
     {
+        $credits = EditorialMedia::credits($revision->media_bindings['prompt'] ?? []);
+        $source = $revision->origin === 'official_exam' ? $revision->import_metadata?->source : null;
+        $locator = $source->locator ?? null;
+        $edition = $source->exam ?? null;
+
         return [
             'type' => $revision->type, 'stem' => $revision->stem_md,
             'topic' => $revision->taxonomy_snapshot['topic']['label'], 'revision' => $revision->revision_no,
-            'prompt_media' => EditorialMedia::available($revision->media_bindings['prompt'] ?? []),
+            'attribution' => $revision->attribution ?? '',
+            'prompt_media' => array_keys($credits), 'prompt_credits' => array_values($credits),
             'feedback_kind' => $revision->feedbackKind(),
-        ] + ($revision->origin === 'official_exam' ? ['reference_locator' => $revision->reference_locator] : []);
+        ] + (is_string($locator) ? ['reference_locator' => $locator] : [])
+            + (is_string($edition) ? ['edition' => $edition] : []);
     }
 
     /** @return list<array{id: string, text: string}> */
@@ -26,20 +33,23 @@ final class PracticeQuestionView
             ->map(fn (Option $option): array => ['id' => $option->public_id, 'text' => $option->text_md])->all());
     }
 
-    /** @return array{selected: ?string, feedback_media: list<string>, explanation: string, reference_title: string, reference_locator: string, options: list<array{id: string, text: string, correct: bool, explanation: string}>} */
+    /** @return array{selected: ?string, feedback_media: list<string>, feedback_credits: list<string>, explanation: string, reference_title: string, reference_locator: string, official_key_url?: string, options: list<array{id: string, text: string, correct: bool, explanation: string}>} */
     public static function feedback(QuestionRevision $revision, int|string|null $selected): array
     {
         $options = $revision->options()->get(['id', 'public_id', 'text_md', 'is_correct', 'explanation_md']);
+        $credits = EditorialMedia::credits($revision->media_bindings['feedback'] ?? []);
+        $keyUrl = $revision->import_metadata?->source->official_key_url ?? null;
 
         return [
             'selected' => is_int($selected) ? $options->firstWhere('id', $selected)?->public_id : $selected,
-            'feedback_media' => EditorialMedia::available($revision->media_bindings['feedback'] ?? []),
+            'feedback_media' => array_keys($credits), 'feedback_credits' => array_values($credits),
             'explanation' => $revision->explanation_md, 'reference_title' => $revision->reference_title,
             'reference_locator' => $revision->reference_locator,
             'options' => array_values($options->map(fn (Option $option): array => [
                 'id' => $option->public_id, 'text' => $option->text_md,
                 'correct' => $option->is_correct, 'explanation' => $option->explanation_md,
             ])->all()),
-        ];
+        ] + ($revision->feedbackKind() === 'official_key' && is_string($keyUrl) && str_starts_with($keyUrl, 'https://')
+            ? ['official_key_url' => $keyUrl] : []);
     }
 }

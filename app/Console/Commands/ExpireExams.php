@@ -19,12 +19,15 @@ final class ExpireExams extends Command
     {
         $sessions = DB::transaction(function () {
             $due = 'coalesce(study_sessions.expiry_retry_at, study_sessions.expires_at)';
-            $sessions = StudySession::query()->join('users', 'users.id', '=', 'study_sessions.user_id')
-                ->where('mode', 'exam')->where('status', 'active')->where('users.account_status', 'active')
-                ->whereNotNull('users.email_verified_at')->whereRaw('expires_at <= statement_timestamp()')
+            $sessions = StudySession::query()->leftJoin('users', 'users.id', '=', 'study_sessions.user_id')
+                ->leftJoin('guest_actors', 'guest_actors.id', '=', 'study_sessions.guest_actor_id')
+                ->where('mode', 'exam')->where('status', 'active')
+                ->where(fn ($owners) => $owners->where('users.account_status', 'active')->whereNotNull('users.email_verified_at')
+                    ->orWhereRaw('guest_actors.expires_at > statement_timestamp()'))
+                ->whereRaw('study_sessions.expires_at <= statement_timestamp()')
                 ->whereRaw("$due <= statement_timestamp()")
                 ->orderByRaw($due)->orderBy('study_sessions.id')->limit(100)->lock('FOR UPDATE OF study_sessions SKIP LOCKED')
-                ->get(['study_sessions.id', 'study_sessions.user_id']);
+                ->get(['study_sessions.id', 'study_sessions.user_id', 'study_sessions.guest_actor_id']);
 
             StudySession::query()->whereKey($sessions->modelKeys())
                 ->update(['expiry_retry_at' => DB::raw("statement_timestamp() + interval '5 minutes'")]);
@@ -35,7 +38,7 @@ final class ExpireExams extends Command
         $failures = 0;
         foreach ($sessions as $session) {
             try {
-                $exams->expireDue($session->user_id, $session->id);
+                $exams->expireDue($session->user_id, $session->id, $session->guest_actor_id);
             } catch (Throwable $error) {
                 $failures++;
                 Log::error('Falha ao expirar simulado.', ['session_id' => $session->id, 'exception_type' => $error::class]);

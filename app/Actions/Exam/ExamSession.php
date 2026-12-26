@@ -2,9 +2,10 @@
 
 namespace App\Actions\Exam;
 
+use App\Actions\Practice\PracticeQuestionView;
 use App\Actions\Review\ReviewAgenda;
-use App\Editorial\EditorialMedia;
 use App\Models\Attempt;
+use App\Models\GuestActor;
 use App\Models\Option;
 use App\Models\Question;
 use App\Models\QuestionRevision;
@@ -23,7 +24,7 @@ use stdClass;
 /**
  * @phpstan-type Counts array{total:int,correct:int,incorrect:int,blank:int,invalid:int}
  * @phpstan-type Context array{StudySession, Collection<int, SessionItem>, Collection<int, Question>, Collection<int, QuestionRevision>, CarbonImmutable}
- * @phpstan-type ExamView array{phase:string,position:int,total:int,items:list<array{position:int,state:string,marked:bool,outcome?:string}>,remaining_ms?:?int,version?:int,marked?:bool,selection?:?string,stem?:string,options?:list<array{id:string,text:string,correct?:bool,explanation?:string}>,original?:Counts,current?:Counts,as_of?:CarbonImmutable,outcome?:string,question_id?:string,explanation?:string,revision?:int,reference_title?:string,reference_locator?:string,prompt_media?:list<string>,feedback_media?:list<string>,feedback_kind?:string}
+ * @phpstan-type ExamView array{phase:string,position:int,total:int,items:list<array{position:int,state:string,marked:bool,outcome?:string}>,remaining_ms?:?int,version?:int,marked?:bool,selection?:?string,stem?:string,options?:list<array{id:string,text:string,correct?:bool,explanation?:string}>,original?:Counts,current?:Counts,as_of?:CarbonImmutable,outcome?:string,question_id?:string,explanation?:string,revision?:int,reference_title?:string,reference_locator?:string,attribution?:string,prompt_media?:list<string>,prompt_credits?:list<string>,feedback_media?:list<string>,feedback_credits?:list<string>,feedback_kind?:string}
  */
 final class ExamSession
 {
@@ -66,20 +67,13 @@ final class ExamSession
                     return $base + ['phase' => 'correction', 'outcome' => 'invalid'] + $scores;
                 }
 
-                $options = $revision->options()->get(['id', 'public_id', 'text_md', 'is_correct', 'explanation_md']);
+                $feedback = PracticeQuestionView::feedback($revision, $attempt->option_id);
+                $feedback['selection'] = $feedback['selected'];
+                unset($feedback['selected']);
 
                 return $base + [
-                    'phase' => 'correction', 'outcome' => $attempt->outcome, 'stem' => $revision->stem_md,
-                    'revision' => $revision->revision_no, 'question_id' => $question->public_id, 'reference_title' => $revision->reference_title,
-                    'reference_locator' => $revision->reference_locator,
-                    'selection' => $options->firstWhere('id', $attempt->option_id)?->public_id,
-                    'prompt_media' => EditorialMedia::available($revision->media_bindings['prompt'] ?? []),
-                    'feedback_media' => EditorialMedia::available($revision->media_bindings['feedback'] ?? []),
-                    'feedback_kind' => $revision->feedbackKind(),
-                    'explanation' => $revision->explanation_md, 'options' => array_values($options->map(fn (Option $option): array => [
-                        'id' => $option->public_id, 'text' => $option->text_md, 'correct' => $option->is_correct, 'explanation' => $option->explanation_md,
-                    ])->all()),
-                ] + $scores;
+                    'phase' => 'correction', 'outcome' => $attempt->outcome, 'question_id' => $question->public_id,
+                ] + $scores + $feedback + PracticeQuestionView::prompt($revision);
             }
 
             if ($rememberPosition && ! $correction && $session->cursor !== $position) {
@@ -96,14 +90,17 @@ final class ExamSession
 
             $options = $revision->options()->get(['id', 'public_id', 'text_md']);
 
+            $prompt = PracticeQuestionView::prompt($revision);
+            if (($session->filters['paper_type'] ?? null) === 2) {
+                $prompt['reference_locator'] = __('Caderno tipo 2');
+            }
+
             return $current + [
-                'stem' => $revision->stem_md,
-                'prompt_media' => EditorialMedia::available($revision->media_bindings['prompt'] ?? []),
                 'selection' => $options->firstWhere('id', $item->selected_option_id)?->public_id,
                 'options' => array_values($options->map(fn (Option $option): array => [
                     'id' => $option->public_id, 'text' => $option->text_md,
                 ])->all()),
-            ] + ($revision->origin === 'official_exam' ? ['reference_locator' => $revision->reference_locator] : []);
+            ] + $prompt;
         }, 3);
     }
 
@@ -190,15 +187,19 @@ final class ExamSession
         }, 3);
     }
 
-    public function expireDue(int $ownerId, int $sessionId): void
+    public function expireDue(?int $ownerId, int $sessionId, ?int $guestId = null): void
     {
-        DB::transaction(function () use ($ownerId, $sessionId): void {
-            $owner = User::query()->whereKey($ownerId)->lockForUpdate()->first();
-            if (! $owner?->isActive() || ! $owner->hasVerifiedEmail()) {
+        DB::transaction(function () use ($ownerId, $sessionId, $guestId): void {
+            if ($ownerId !== null) {
+                $owner = User::query()->whereKey($ownerId)->lockForUpdate()->first();
+                if (! $owner?->isActive() || ! $owner->hasVerifiedEmail()) {
+                    return;
+                }
+            } elseif ($guestId === null || ! GuestActor::query()->whereKey($guestId)->lockForUpdate()->first()?->expires_at->isFuture()) {
                 return;
             }
 
-            $session = StudySession::query()->whereKey($sessionId)->where('user_id', $ownerId)
+            $session = StudySession::query()->whereKey($sessionId)->where('user_id', $ownerId)->where('guest_actor_id', $guestId)
                 ->where('mode', 'exam')->where('status', 'active')->first();
             if ($session !== null) {
                 $this->expire($this->context($session));
@@ -248,12 +249,10 @@ final class ExamSession
         }
 
         DB::table('attempts')->insert($attempts);
-        $recorded = Attempt::query()->whereIn('session_item_id', $items->modelKeys())->orderBy('id')->get();
-        $this->agenda->recordBatch(
-            $session->user_id ?? throw new \LogicException('Simulado sem conta.'),
-            array_values($recorded->all()),
-            $questions->all(),
-        );
+        if ($session->user_id !== null) {
+            $recorded = Attempt::query()->whereIn('session_item_id', $items->modelKeys())->orderBy('id')->get();
+            $this->agenda->recordBatch($session->user_id, array_values($recorded->all()), $questions->all());
+        }
         DB::table('session_items')->where('session_id', $session->id)->update(['state' => 'finalized']);
         DB::table('exam_results')->insert($counts + ['session_id' => $session->id, 'finalized_at' => $now->format('Y-m-d H:i:s.uP')]);
         $session->forceFill(['status' => $status, 'finalized_at' => $now, 'expiry_retry_at' => null])->save();
@@ -298,7 +297,7 @@ final class ExamSession
 
     private function session(StudyActor $actor, string $id): StudySession
     {
-        abort_if($actor->userId === null, 403);
+        abort_if($actor->userId === null && ! config('questions.preview_papers'), 403);
         $session = StudySession::query()->where('mode', 'exam')->where('public_id', $id)->firstOrFail();
         abort_unless($actor->owns($session), 404);
 

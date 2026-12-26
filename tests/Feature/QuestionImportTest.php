@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Catalog\ListEligibleQuestions;
 use App\Actions\Editorial\ManageQuestionReview;
 use App\Actions\Editorial\StoreEditorialMedia;
 use App\Actions\Exam\ExamSession;
@@ -321,6 +322,150 @@ it('separa questões oficiais, originais e adaptadas com o mesmo nome de ediçã
     $this->actingAs(User::factory()->create())->post(route('exam.start'), ['exam' => $edition, 'count' => 2])->assertSessionHasErrors('count');
     $this->post(route('exam.start'), ['exam' => $edition, 'count' => 1])->assertRedirect();
     expect(StudySession::query()->sole()->items()->sole()->revision->origin)->toBe('official_exam');
+});
+
+it('distingue edições homônimas e pagina a lista de provas e o seletor do catálogo', function (): void {
+    $batch = [];
+    $metadata = [['Prova anual', 2024, 'Banca A'], ['Prova anual', 2025, 'Banca A'], ['Prova anual', 2025, 'Banca B']];
+    foreach (range(1, 251) as $number) {
+        $metadata[] = [sprintf('Edição %03d', $number), 2025, 'Banca A'];
+    }
+    foreach ($metadata as [$edition, $year, $organization]) {
+        $doc = importExample();
+        $doc->id = (string) Str::uuid();
+        $doc->stem_md = "Questão fictícia $edition $year $organization";
+        $doc->rights->license = 'CC0-1.0';
+        foreach ($doc->options as $option) {
+            $option->id = (string) Str::uuid();
+        }
+        $doc->source = (object) [
+            'kind' => 'official_exam', 'exam' => $edition, 'year' => $year, 'organizer' => $organization,
+            'number' => '1', 'locator' => 'Questão 1', 'source_url' => 'https://example.test/prova',
+            'official_key_url' => 'https://example.test/gabarito',
+        ];
+        $batch[] = $doc;
+    }
+    importWithFile($batch, fn ($path) => $this->artisan('questions:import', [
+        'path' => $path, '--actor' => $this->administrator->id, '--publish' => true,
+    ])->assertSuccessful()->run());
+    $this->get(route('paper.index', ['year' => 2025, 'page' => 13]))->assertOk()->assertSeeText('Edição 251')
+        ->assertSee('year=2025&amp;page=12', false);
+    $this->get(route('catalog.index', ['edition_page' => 6, 'year' => 2025]))->assertOk()
+        ->assertSee('value="Edição 251"', false)->assertSee('year=2025&amp;edition_page=5', false);
+    $filter = ['exam' => 'Prova anual'];
+    $selected = $filter + ['year' => 2025, 'organization' => 'Banca B'];
+    $this->get(route('paper.index', $filter))->assertOk()->assertSeeText('Prova anual · 2024 · Banca A')
+        ->assertSeeText('Prova anual · 2025 · Banca B')->assertSee(route('exam.index', $selected));
+    $this->actingAs(User::factory()->create())->get(route('exam.index', $filter))->assertRedirect(route('paper.index', $filter));
+    $this->post(route('exam.start'), $filter + ['count' => 2])->assertSessionHasErrors('exam');
+    $this->post(route('practice.start'), $filter + ['year' => 2025, 'count' => 1])->assertSessionHasErrors('exam');
+    $this->assertDatabaseCount('study_sessions', 0);
+    $this->post(route('exam.start'), $selected + ['count' => 1])->assertRedirect();
+    $item = StudySession::query()->sole()->items()->sole();
+    expect($item->revision->question->public_id)->toBe($batch[2]->id);
+});
+
+it('separa os dias do ENEM e fixa apenas a língua escolhida no simulado', function (): void {
+    $batch = [];
+    foreach ([['Inglês', 1], ['Espanhol', 1], [null, 136]] as [$language, $number]) {
+        $question = importExample();
+        $question->id = (string) Str::uuid();
+        $question->stem_md = 'Item fictício '.($language ?? 'Matemática');
+        foreach ($question->options as $option) {
+            $option->id = (string) Str::uuid();
+        }
+        $question->source = (object) [
+            'kind' => 'official_exam', 'organizer' => 'Banca fictícia', 'exam' => 'ENEM 2024',
+            'year' => 2024, 'number' => (string) $number, 'locator' => "Questão {$number}",
+            'source_url' => 'https://example.test/prova', 'official_key_url' => 'https://example.test/gabarito',
+        ];
+        if ($language !== null) {
+            $question->source->role = $language;
+            $question->taxonomy->area = 'linguagens';
+            $question->taxonomy->discipline = 'idiomas';
+            $question->taxonomy->topic = 'leitura';
+            $question->objective_key = 'leitura';
+        } else {
+            $question->taxonomy = (object) ['area' => 'matematica', 'discipline' => 'aritmetica', 'topic' => 'divisibilidade'];
+            $question->objective_key = 'multiplos-de-quatro';
+        }
+        $question->rights->license = 'CC0-1.0';
+        $batch[] = $question;
+    }
+    $parent = null;
+    $kind = null;
+    foreach (['area' => 'linguagens', 'discipline' => 'idiomas', 'topic' => 'leitura'] as $level => $slug) {
+        $parent = DB::table('subjects')->insertGetId(['slug' => $slug, 'label' => $slug, 'kind' => $level, 'parent_id' => $parent, 'parent_kind' => $kind]);
+        $kind = $level;
+    }
+    DB::table('learning_objectives')->insert(['key' => 'leitura', 'label' => 'Leitura', 'topic_id' => $parent]);
+    importWithFile($batch, fn ($path) => $this->artisan('questions:import', [
+        'path' => $path, '--actor' => $this->administrator->id, '--publish' => true,
+    ])->assertSuccessful()->run());
+
+    $this->actingAs(User::factory()->create());
+    $filters = ['exam' => 'ENEM 2024', 'exam_day' => 1, 'language' => 'espanhol'];
+    $this->get(route('catalog.index', $filters))->assertOk()->assertSeeText('Item fictício Espanhol')
+        ->assertDontSeeText('Item fictício Inglês')->assertDontSeeText('Item fictício Matemática');
+    $this->get(route('exam.index', $filters))->assertOk()->assertViewHas('defaultDuration', 330);
+    $this->post(route('exam.start'), $filters + ['count' => 1])->assertRedirect();
+    $session = StudySession::query()->sole();
+    expect($session->filters['language'])->toBe('espanhol')
+        ->and($session->items()->sole()->revision->stem_md)->toBe('Item fictício Espanhol');
+    $this->get(route('exam.index', ['exam' => 'ENEM 2024', 'exam_day' => 2]))
+        ->assertOk()->assertViewHas('available', 1)->assertViewHas('defaultDuration', 300);
+    $this->post(route('exam.start'), ['exam_day' => 2] + $filters)->assertSessionHasErrors('exam_day');
+    $this->post(route('exam.start'), ['exam' => 'Outra prova'] + $filters)->assertSessionHasErrors('exam_day');
+    $this->assertDatabaseCount('study_sessions', 1);
+    $edition = ['exam' => 'ENEM 2024'];
+    $fromMath = $edition + ['area' => 'matematica', 'topic' => 'divisibilidade'];
+    $dayOne = $edition + ['exam_day' => 1, 'language' => 'ingles'];
+    $this->get(route('exam.index', $fromMath))->assertOk()->assertSee(route('exam.index', $dayOne))
+        ->assertSeeText('Ao trocar de dia ou idioma');
+    $this->get(route('exam.index', $dayOne))->assertOk()->assertViewHas('available', 1);
+    $this->get(route('catalog.index', $filters + ['area' => 'linguagens']))->assertOk()
+        ->assertSee(route('catalog.index', $edition + ['exam_day' => 2]));
+    $this->get(route('catalog.index', $edition))->assertOk()->assertSeeText('Escolha o dia e o idioma');
+    $this->post(route('practice.start'), $edition + ['count' => 1])->assertRedirect();
+    $practice = StudySession::where('mode', 'practice')->sole();
+    expect($practice->items()->sole()->revision->stem_md)->toBe('Item fictício Inglês');
+});
+
+it('recebe denúncias até a última posição do simulado de INSS', function (): void {
+    $batch = [];
+    $edition = ListEligibleQuestions::INSS_2022;
+    foreach (range(1, 112) as $number) {
+        $doc = importExample();
+        $doc->id = (string) Str::uuid();
+        $doc->stem_md = "Questão fictícia $number";
+        $doc->rights->license = 'CC0-1.0';
+        foreach ($doc->options as $option) {
+            $option->id = (string) Str::uuid();
+        }
+        $doc->source = (object) [
+            'kind' => 'official_exam', 'exam' => $edition, 'organizer' => 'Banca fictícia', 'year' => 2022,
+            'number' => (string) $number, 'locator' => "Questão $number", 'source_url' => 'https://example.test/prova',
+            'official_key_url' => 'https://example.test/gabarito',
+        ];
+        $batch[] = $doc;
+    }
+    importWithFile($batch, fn ($path) => $this->artisan('questions:import', [
+        'path' => $path, '--actor' => $this->administrator->id, '--publish' => true,
+    ])->assertSuccessful()->run());
+    $student = User::factory()->create();
+    $this->actingAs($student)->post(route('exam.start'), ['exam' => $edition, 'count' => 112])->assertRedirect();
+    $session = StudySession::query()->sole();
+    app(ExamSession::class)->finalize(practiceActor($student), $session->public_id, true);
+    foreach ([99, 100, 112] as $position) {
+        $params = ['simulado', $session->public_id, $position];
+        $back = route('exam.show', ['session' => $session->public_id, 'questao' => $position]);
+        $this->get($back)->assertOk()->assertSee(route('study.report', $params));
+        $this->get(route('study.report', $params))->assertOk()->assertSeeText("Questão fictícia $position");
+        $this->post(route('study.report.store', $params), ['revision' => 1, 'category' => 'error', 'description' => 'Conferir questão.'])->assertRedirect($back);
+    }
+    $this->get(route('study.report', ['simulado', $session->public_id, 113]))->assertNotFound();
+    $this->actingAs(User::factory()->create())->get(route('study.report', ['simulado', $session->public_id, 112]))->assertNotFound();
+    $this->assertDatabaseCount('question_reports', 3);
 });
 
 it('encerra uma prova completa de 80 questões na ordem do caderno', function (): void {

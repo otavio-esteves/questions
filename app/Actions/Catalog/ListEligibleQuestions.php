@@ -8,13 +8,45 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use stdClass;
 
-/** @phpstan-type Summary array{id: string, revision: int, prompt: string, discipline: string, topic: string, type: string, difficulty: string, origin: string, exam: ?string} */
+/** @phpstan-type Summary array{id: string, revision: int, prompt: string, discipline: string, topic: string, type: string, difficulty: string, origin: string, exam: ?string, number: ?string, attribution: string} */
 final class ListEligibleQuestions
 {
     public const EXAM_EXPRESSION = "import_metadata->'source'->>'exam'";
 
+    private const ORGANIZATION = "coalesce(import_metadata->'source'->>'organizer', import_metadata->'source'->>'organization')";
+
+    private const YEAR = "import_metadata->'source'->>'year'";
+
     public const CNH_BANK = 'Banco Nacional de Questões da CNH';
+
+    public const INSS_2022 = 'INSS 2022 · Técnico do Seguro Social';
+
+    public const MOTORISTA = 'Motorista II · Caraguatatuba 2024';
+
+    public const AGENTE_TRANSITO = 'Agente de Fiscalização de Trânsito · Caraguatatuba 2024';
+
+    // Os dois cadernos da FGV usam as mesmas alternativas. A posição no tipo 2 aponta para o número no tipo 1.
+    public const TYPE_TWO_ORDER = [
+        self::MOTORISTA => [
+            15, 4, 2, 12, 3, 1, 10, 14, 8, 11, 13, 9, 5, 7, 6, 17, 28, 16, 30, 23,
+            20, 25, 19, 27, 18, 24, 29, 26, 22, 21, 38, 39, 32, 31, 36, 37, 40, 34, 35, 33,
+        ],
+        self::AGENTE_TRANSITO => [
+            8, 1, 10, 5, 6, 7, 4, 3, 2, 9, 17, 15, 14, 18, 12, 11, 16, 13, 22, 24,
+            26, 23, 20, 19, 21, 25, 30, 27, 28, 29, 50, 31, 47, 40, 42, 41, 34, 37, 38, 43,
+            35, 39, 49, 36, 33, 45, 32, 46, 44, 48,
+        ],
+    ];
+
+    public const ENEM_LANGUAGES = ['ingles' => 'Inglês', 'espanhol' => 'Espanhol'];
+
+    public static function isEnem(mixed $edition): bool
+    {
+        return is_string($edition) && preg_match('/^ENEM [0-9]{4}$/D', $edition) === 1;
+    }
 
     /** @param array<string, mixed> $input
      * @return array{questions: LengthAwarePaginator<int, Summary>, filters: array<string, string|int>}
@@ -22,11 +54,28 @@ final class ListEligibleQuestions
     public function handle(array $input): array
     {
         [$query, $filters] = $this->filtered($input);
+        if (isset($filters['exam']) && $filters['exam'] !== self::CNH_BANK) {
+            $this->orderByPaper($query, $filters);
+        }
         $questions = $query->with('question:id,public_id')->orderByDesc('id')->paginate(20, [
-            'id', 'question_id', 'revision_no', 'stem_md', 'taxonomy_snapshot', 'type', 'difficulty', 'origin', 'import_metadata',
+            'id', 'question_id', 'revision_no', 'stem_md', 'taxonomy_snapshot', 'type', 'difficulty', 'origin', 'import_metadata', 'attribution',
         ])->appends($filters)->through(self::summary(...));
 
         return ['questions' => $questions, 'filters' => $filters];
+    }
+
+    /** @param Builder<QuestionRevision> $query
+     * @param  array<string, int|string>  $filters
+     */
+    public function orderByPaper(Builder $query, array $filters): void
+    {
+        $number = "CASE WHEN import_metadata->'source'->>'number' ~ '^[0-9]{1,3}$'
+            THEN (import_metadata->'source'->>'number')::integer END";
+        if (($filters['paper_type'] ?? null) === 2) {
+            $order = self::TYPE_TWO_ORDER[$filters['exam']] ?? throw new \LogicException('Caderno indisponível.');
+            $query->orderByRaw("array_position(?::integer[], $number) ASC NULLS LAST", ['{'.implode(',', $order).'}']);
+        }
+        $query->orderByRaw("$number ASC NULLS LAST");
     }
 
     /** @param array<string, mixed> $filters
@@ -39,18 +88,81 @@ final class ListEligibleQuestions
         return $query->where('origin', 'official_exam')->whereNotNull('import_metadata->source->exam');
     }
 
-    /** @return array<string, int> */
-    public function examCounts(): array
+    /** @param array<string, mixed> $input
+     * @return LengthAwarePaginator<int|string, covariant array{filters: non-empty-array<string, int|string>, title: string, count: int}>
+     */
+    public function examCounts(array $input = []): LengthAwarePaginator
     {
+        [$query, $filters] = $this->filtered($input);
         $edition = self::EXAM_EXPRESSION;
-        $counts = $this->editions()
-            ->selectRaw($edition.' as edition, count(*) as total')->groupByRaw($edition)
-            ->orderBy('edition')->limit(250)->toBase()->pluck('total', 'edition');
+        $page = $this->groupEditions($query)->selectRaw("$edition as edition, count(*) as total")
+            ->groupByRaw($edition)->orderBy('edition')->orderBy('year')->orderBy('organization')
+            ->paginate(20)->appends($filters);
 
-        /** @var array<string, int> $counts */
-        $counts = $counts->map(static fn (mixed $count): int => (int) $count)->all();
+        return $page->through(function (stdClass $row) use ($filters): array {
+            $identity = ['exam' => (string) $row->edition];
+            if ($row->year !== null) {
+                $identity['year'] = (string) $row->year;
+            }
+            if ($row->organization !== null) {
+                $identity['organization'] = (string) $row->organization;
+            }
 
-        return $counts;
+            $title = (string) $row->edition;
+            if ($row->year !== null && ! str_contains($title, (string) $row->year)) {
+                $title .= ' · '.$row->year;
+            }
+            if ($row->organization !== null) {
+                $title .= ' · '.$row->organization;
+            }
+
+            return [
+                'filters' => $identity + $filters,
+                'title' => $title,
+                'count' => (int) $row->total,
+            ];
+        });
+    }
+
+    /** @param Builder<QuestionRevision> $query */
+    private function groupEditions(Builder $query): \Illuminate\Database\Query\Builder
+    {
+        $organization = self::ORGANIZATION;
+        $year = self::YEAR;
+
+        return (clone $query)->where('origin', 'official_exam')->whereNotNull('import_metadata->source->exam')
+            ->toBase()->select([])->selectRaw("min($organization) as organization, $year as year")
+            ->groupByRaw("lower($organization), $year");
+    }
+
+    /** @param Builder<QuestionRevision> $query */
+    public function ambiguousEdition(Builder $query): bool
+    {
+        return $this->groupEditions($query)->offset(1)->limit(1)->exists();
+    }
+
+    /** @param Builder<QuestionRevision> $query
+     * @param  array<string, int|string>  $filters
+     * @return array<string, int|string>
+     */
+    public function pinEdition(Builder $query, array $filters): array
+    {
+        if (! isset($filters['exam'])) {
+            return $filters;
+        }
+        $editions = $this->groupEditions($query)->limit(2)->get();
+        if ($editions->count() > 1) {
+            throw ValidationException::withMessages(['exam' => __('Escolha a edição pela banca e pelo ano antes de começar.')]);
+        }
+        $edition = $editions->first();
+        if ($edition !== null) {
+            // Fixar a identidade também quando o link antigo só trazia o nome.
+            $query->whereRaw('lower('.self::ORGANIZATION.') IS NOT DISTINCT FROM lower(?)', [$edition->organization])
+                ->whereRaw(self::YEAR.' IS NOT DISTINCT FROM ?', [$edition->year]);
+            $filters += array_filter(['organization' => $edition->organization, 'year' => $edition->year], fn ($value) => $value !== null);
+        }
+
+        return $filters;
     }
 
     /**
@@ -66,13 +178,33 @@ final class ListEligibleQuestions
             'area' => $slug, 'discipline' => $slug, 'topic' => $slug,
             'type' => ['nullable', Rule::in(['single_choice', 'true_false'])],
             'difficulty' => ['nullable', Rule::in(['easy', 'medium', 'hard'])],
-            'organization' => ['nullable', 'string', 'max:200'],
+            'organization' => ['nullable', 'string', 'max:200', 'not_regex:/\x00/'],
             'exam' => ['nullable', 'string', 'max:300', 'not_regex:/\x00/'],
             'exam_series' => ['nullable', Rule::in(['enem'])],
+            'exam_day' => ['nullable', 'integer', Rule::in([1, 2])],
+            'language' => ['nullable', 'string', Rule::in(array_keys(self::ENEM_LANGUAGES))],
+            'paper_type' => ['nullable', 'integer', Rule::in([1, 2])],
             'year' => ['nullable', 'integer', 'between:1900,2100'],
             'role' => ['nullable', 'string', 'max:200'],
         ])->validate();
         $filters = array_filter($valid, static fn (string|int|null $value): bool => $value !== null);
+        if (isset($filters['paper_type'])) {
+            if (! isset(self::TYPE_TWO_ORDER[$filters['exam'] ?? ''])) {
+                throw ValidationException::withMessages(['paper_type' => __('Escolha um caderno disponível para esta prova.')]);
+            }
+            $filters['paper_type'] = (int) $filters['paper_type'];
+        }
+        if (isset($filters['exam_day']) || isset($filters['language'])) {
+            if (! self::isEnem($filters['exam'] ?? null) || ! isset($filters['exam_day'])
+                || (int) $filters['exam_day'] === 2 && isset($filters['language'])) {
+                throw ValidationException::withMessages(['exam_day' => __('Escolha um dia e uma língua compatíveis com a edição do ENEM.')]);
+            }
+            $firstDay = (int) $filters['exam_day'] === 1;
+            $filters['exam_day'] = $firstDay ? 1 : 2;
+            if ($firstDay) {
+                $filters['language'] ??= 'ingles';
+            }
+        }
         $query = QuestionRevision::query()->eligible();
         if (isset($filters['q'])) {
             $query->whereRaw('strpos(lower(stem_md), lower(?)) > 0', [$filters['q']]);
@@ -91,13 +223,22 @@ final class ListEligibleQuestions
         }
 
         if (isset($filters['organization'])) {
-            $query->whereRaw("lower(coalesce(import_metadata->'source'->>'organizer', import_metadata->'source'->>'organization')) = lower(?)", [$filters['organization']]);
+            $query->whereRaw('lower('.self::ORGANIZATION.') = lower(?)', [$filters['organization']]);
         }
         if (isset($filters['role'])) {
             $query->whereRaw("lower(import_metadata->'source'->>'role') = lower(?)", [$filters['role']]);
         }
         if (isset($filters['exam'])) {
             $query->where('origin', 'official_exam')->whereRaw(self::EXAM_EXPRESSION.' = ?', [$filters['exam']]);
+        }
+        if (isset($filters['exam_day'])) {
+            $areas = $filters['exam_day'] === 1 ? ['linguagens', 'ciencias-humanas'] : ['ciencias-da-natureza', 'matematica'];
+            $query->whereIn('taxonomy_snapshot->area->key', $areas);
+            if ($filters['exam_day'] === 1) {
+                $language = self::ENEM_LANGUAGES[$filters['language']] ?? throw new \LogicException('Língua inválida.');
+                $query->where(fn (Builder $scope) => $scope->whereNull('import_metadata->source->role')
+                    ->orWhere('import_metadata->source->role', $language));
+            }
         }
         if (($filters['exam_series'] ?? null) === 'enem') {
             $query->where('origin', 'official_exam')->whereRaw(self::EXAM_EXPRESSION.' ~ ?', ['^ENEM [0-9]{4}$']);
@@ -113,16 +254,25 @@ final class ListEligibleQuestions
     /** @return Summary */
     public static function summary(QuestionRevision $revision): array
     {
+        $prompt = preg_replace('/!\[(.*?)\]\(asset:[a-f0-9-]{36}\)/u', '$1', $revision->stem_md) ?? $revision->stem_md;
+        $source = $revision->origin === 'official_exam' ? $revision->import_metadata?->source : null;
+        if ($source !== null) {
+            $prompt = preg_replace('/^Questão \d+(?: do ENEM \d{4})?\. (?:Enunciado(?: e alternativas)?\. )?/u', '', $prompt) ?? $prompt;
+            $prompt = str_replace('**', '', $prompt);
+        }
+
         return [
             'id' => $revision->question->public_id,
             'revision' => $revision->revision_no,
-            'prompt' => Str::limit(Str::squish(strip_tags($revision->stem_md)), 280),
+            'prompt' => Str::limit(Str::squish(strip_tags($prompt)), 280),
             'discipline' => $revision->taxonomy_snapshot['discipline']['label'],
             'topic' => $revision->taxonomy_snapshot['topic']['label'],
             'type' => $revision->type,
             'difficulty' => $revision->difficulty,
             'origin' => $revision->origin,
-            'exam' => $revision->origin === 'official_exam' ? ($revision->import_metadata?->source->exam ?? null) : null,
+            'attribution' => $revision->attribution ?? '',
+            'exam' => $source->exam ?? null,
+            'number' => is_string($source->number ?? null) && ctype_digit($source->number) ? $source->number : null,
         ];
     }
 }
