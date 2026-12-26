@@ -66,6 +66,23 @@ function reviewEvent(User $user, CarbonImmutable $time, bool $correct): Attempt
     });
 }
 
+it('usa a meia-noite local como limite exclusivo no histórico e no desempenho', function (string $day, string $instant, int $expected): void {
+    $this->student->forceFill(['timezone' => 'America/New_York'])->save();
+    $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    reviewEvent($this->student, CarbonImmutable::parse($instant), true);
+
+    $filters = ['from' => $day, 'through' => $day];
+    $history = $this->get(route('study.history', $filters))->assertOk()->viewData('entries');
+    $performance = $this->get(route('study.performance', $filters))->assertOk();
+    expect($history->total())->toBe($expected)
+        ->and($performance->viewData('overall')[0]->total ?? 0)->toBe($expected)
+        ->and($performance->viewData('first')[0]->total ?? 0)->toBe($expected);
+})->with([
+    'dia de 23 horas' => ['2026-03-08', '2026-03-09T04:30:00Z', 0],
+    'dia de 25 horas' => ['2026-11-01', '2026-11-02T04:30:00Z', 1],
+    'início do dia seguinte' => ['2026-11-01', '2026-11-02T05:00:00Z', 0],
+]);
+
 it('agenda simple-v1, preserva acerto antecipado e respeita suspensão', function (): void {
     $first = CarbonImmutable::parse('2026-12-01T12:00:00Z');
     $answer = function (string $at, bool $right): void {

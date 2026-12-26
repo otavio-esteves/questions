@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -48,6 +49,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isActive(): bool
     {
         return $this->account_status === 'active';
+    }
+
+    public function studyPeriodEnd(string $through): CarbonImmutable
+    {
+        return CarbonImmutable::parse($through, $this->timezone)->addDay()->startOfDay()->utc();
     }
 
     public function sendPasswordResetNotification($token): void

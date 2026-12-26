@@ -21,7 +21,7 @@ final class StudyPerformance
             'through' => $through ?? $today->toDateString(),
         ], ['from' => ['required', 'date_format:Y-m-d'], 'through' => ['required', 'date_format:Y-m-d', 'after_or_equal:from']])->validate();
         $start = CarbonImmutable::parse($period['from'], $user->timezone)->utc();
-        $end = CarbonImmutable::parse($period['through'], $user->timezone)->addDay()->utc();
+        $end = $user->studyPeriodEnd($period['through']);
 
         $ranked = DB::table('attempts')
             ->join('question_revisions', 'question_revisions.id', '=', 'attempts.revision_id')

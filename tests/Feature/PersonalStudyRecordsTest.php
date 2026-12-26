@@ -1,6 +1,9 @@
 <?php
 
+use App\Actions\Editorial\CreateQuestionRevision;
+use App\Actions\Editorial\RestrictQuestionRevision;
 use App\Actions\Practice\PracticeItem;
+use App\Enums\UserRole;
 use App\Models\StudySession;
 use App\Models\User;
 use Database\Seeders\EditorialLaboratorySeeder;
@@ -46,6 +49,42 @@ it('mostra histórico e favoritos do dono e oculta conteúdo retirado', function
     $this->get(route('study.bookmarks'))->assertOk()->assertSeeText('Questão indisponível')
         ->assertDontSeeText('Enunciado pessoal de teste');
     $this->delete(route('study.bookmarks.destroy', $id))->assertRedirect(route('study.bookmarks'));
+    $this->assertDatabaseCount('bookmarks', 0);
+});
+
+it('oferece treino somente quando a revisão atual está elegível nas três telas pessoais', function (): void {
+    $question = $this->revision->question;
+    $this->actingAs($this->student)->post(route('practice.start'), ['question' => $question->public_id])->assertRedirect();
+    $session = StudySession::query()->sole();
+    app(PracticeItem::class)->submit($this->actor, $session->public_id, 1, (string) Str::uuid(), 'unknown', null);
+    $this->post(route('study.bookmarks.store', $question->public_id))->assertRedirect();
+    $practice = 'action="'.route('practice.start').'"';
+    $pages = ['study.history', 'study.bookmarks', 'study.errors'];
+
+    config(['questions.official_catalog_only' => true]);
+    foreach ($pages as $page) {
+        $this->get(route($page))->assertOk()->assertSeeText($this->revision->stem_md)->assertDontSee($practice, false);
+    }
+    $this->post(route('practice.start'), ['question' => $question->public_id])->assertSessionHasErrors('practice');
+    $this->assertDatabaseCount('study_sessions', 1);
+
+    config(['questions.local_content' => true]);
+    $new = app(CreateQuestionRevision::class)->handle(catalogActor(UserRole::Author), $this->revision);
+    $new->forceFill(['change_kind' => 'editorial', 'explanation_md' => 'Explicação revisada.'])->save();
+    publishCatalogDraft($new);
+    foreach ($pages as $page) {
+        $this->get(route($page))->assertOk()->assertSee($practice, false);
+    }
+    $this->post(route('practice.start'), ['question' => $question->public_id])->assertRedirect();
+    expect(StudySession::query()->latest('id')->firstOrFail()->items()->sole()->revision_id)->toBe($new->id);
+
+    app(RestrictQuestionRevision::class)->handle(catalogActor(UserRole::Admin), $new->refresh(), 'Anulação de teste', false);
+    foreach ($pages as $page) {
+        $this->get(route($page))->assertOk()->assertDontSee($practice, false);
+    }
+    $this->get(route('study.history'))->assertSeeText($this->revision->stem_md);
+    $this->get(route('study.errors'))->assertSeeText($this->revision->stem_md);
+    $this->delete(route('study.bookmarks.destroy', $question->public_id))->assertRedirect(route('study.bookmarks'));
     $this->assertDatabaseCount('bookmarks', 0);
 });
 

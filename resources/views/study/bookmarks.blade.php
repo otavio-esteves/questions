@@ -10,7 +10,7 @@
                 <li>
                     <p>{{ $entry->prompt === null ? __('Questão indisponível') : \Illuminate\Support\Str::limit($entry->prompt, 280) }}</p>
                     <div class="actions record-actions">
-                        @if ($entry->prompt !== null)
+                        @if ($entry->prompt !== null && $entry->can_practice)
                             <x-practice-question :question="$entry->question_id" />
                         @endif
                         <form method="post" action="{{ route('study.bookmarks.destroy', $entry->question_id) }}">
