@@ -30,7 +30,10 @@ final class StudyActorFromRequest
         $token = bin2hex(random_bytes(32));
         $session = DB::transaction(function () use ($start, $input, $token, $mode): StudySession {
             $guest = new GuestActor;
-            $guest->forceFill(['secret_hash' => hash('sha256', $token), 'expires_at' => now()->addDays(7)])->save();
+            $guest->forceFill([
+                'secret_hash' => hash('sha256', $token),
+                'expires_at' => now()->addMinutes(GuestActor::LIFETIME_MINUTES),
+            ])->save();
 
             return $start->handle(StudyActor::forGuest($guest), $input, $mode);
         }, 3);

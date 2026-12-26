@@ -15,7 +15,7 @@ it('serve a página pública em português', function () {
 });
 
 it('limita a prévia pública ao estudo como visitante', function () {
-    config(['questions.public_preview' => true]);
+    config(['questions.public_preview' => true, 'session.lifetime' => 120]);
     $this->get(route('home'))->assertOk()->assertSeeText('questões fictícias')->assertDontSeeText('Criar conta')
         ->assertSee(route('catalog.index').'#catalog-results');
     $this->get(route('catalog.index'))->assertOk()->assertSeeText('Acervo fictício');
@@ -25,6 +25,7 @@ it('limita a prévia pública ao estudo como visitante', function () {
         $this->get(route($name))->assertNotFound();
     }
     $this->post(route('register.store'))->assertNotFound();
+    expect(config('session.lifetime'))->toBe(120);
 });
 
 it('persiste uma conta no PostgreSQL de teste', function () {

@@ -13,6 +13,7 @@ use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -69,6 +70,37 @@ it('corrige o simulado temporário de visitante na prévia e protege a sessão d
     expect($first->revision->availableForStudy())->toBeFalse();
     expect(fn () => $exam->view($actor, $session->public_id, 1, true))->toThrow(HttpException::class);
 });
+
+it('mantém a retomada na prévia após inatividade e encerra o acesso no vencimento do visitante', function (?int $duration): void {
+    config([
+        'questions.public_preview' => true, 'questions.preview_papers' => true, 'questions.preview_authorization' => 'Teste',
+        'session.driver' => 'database', 'session.lifetime' => 120, 'session.expire_on_close' => true,
+    ]);
+    $this->withoutMiddleware([Authenticate::class, EnsureEmailIsVerified::class]);
+    $draft = catalogOfficialDraft('Questão de retomada', 'Prova de teste');
+    $draft->forceFill(['license_code' => 'permission-specific', 'rights_evidence' => 'Teste']);
+    $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
+    publishCatalogDraft($draft);
+
+    $response = $this->post(route('exam.start'), ['exam' => 'Prova de teste', 'count' => 1, 'duration' => $duration]);
+    $exam = StudySession::query()->sole();
+    $guest = GuestActor::query()->sole();
+    $url = route('exam.show', $exam->public_id);
+    $response->assertRedirect($url);
+    $cookie = $response->getCookie(config('session.cookie'));
+    expect($cookie->getExpiresTime())->toBeGreaterThanOrEqual($guest->expires_at->timestamp);
+
+    $this->withCookie($cookie->getName(), $cookie->getValue());
+    $updated = DB::table('sessions')->where('id', $cookie->getValue())->update(['last_activity' => now()->subMinutes(121)->timestamp]);
+    expect($updated)->toBe(1);
+    Session::forgetDrivers();
+    $this->get(route('exam.index'))->assertOk()->assertSee($url)->assertSeeText('Retomar simulado');
+    $this->get($url)->assertOk()->assertSeeText('Questão de retomada');
+
+    $this->travelTo($guest->expires_at);
+    $this->get($url)->assertNotFound();
+    $this->get(route('exam.index'))->assertOk()->assertDontSee($url);
+})->with([330, null]);
 
 it('limita o cronômetro à validade do visitante e mantém a opção sem tempo', function (): void {
     config(['questions.public_preview' => true, 'questions.preview_papers' => true, 'questions.preview_authorization' => 'Teste']);
