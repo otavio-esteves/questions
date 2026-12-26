@@ -4,6 +4,10 @@ Plataforma educacional gratuita para praticar questões e entender o raciocínio
 
 Visitantes podem filtrar o catálogo e praticar questões com feedback imediato. Uma conta verificada acrescenta histórico, favoritos, caderno de erros, simulados, revisão espaçada e indicadores. O laboratório editorial dá acesso a importação, revisão independente, publicação e retirada. [Registro de decisões e progresso](docs/DECISOES_E_PROGRESSO.md)
 
+Na prévia de desenvolvimento com autorização específica, visitantes também podem fazer simulados. A sessão temporária dura até sete dias. A configuração de cada simulado mostra o prazo de retomada e limita o cronômetro ao tempo disponível. O catálogo, a correção e a mídia conferem a autorização vigente. [Regras da prévia](docs/06_PADRAO_DE_CONTEUDO.md#workflow)
+
+O simulado personalizado admite até 50 questões e 180 minutos. As edições oficiais admitem até 90 questões e 330 minutos, com 112 questões para o INSS 2022. No ENEM, escolha o dia e, no primeiro dia, o idioma. [Provas e simulados](docs/ACERVO_PROVAS_COMPLETAS.md)
+
 ## Ambiente local com Docker
 
 Na raiz do repositório, use Docker com o plugin `docker compose`.

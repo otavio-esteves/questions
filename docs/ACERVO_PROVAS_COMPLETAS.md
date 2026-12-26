@@ -1,24 +1,64 @@
 # Provas e simulados no Questions
 
-A página [Provas e simulados](http://localhost:18080/provas) lista edições com questões liberadas no banco. **Montar simulado** abre a seleção da quantidade de itens e **Praticar questões** abre o catálogo da edição. Os dois fluxos apresentam os enunciados e as alternativas no Questions. O simulado mostra a pontuação e a revisão depois de finalizar. O treino libera a explicação após a resposta.
+O Questions tem **3.078 questões oficiais em 15 entradas**. Na [prévia pública](https://debian.tail2cf92e.ts.net/questions/provas), o visitante pode escolher **Simulado**, ajustar quantidade e tempo e ver a correção no final. Em **Praticar**, pode responder a um item ou iniciar um treino de dez questões. O [catálogo](https://debian.tail2cf92e.ts.net/questions/questoes) oferece filtros de prova, área, banca e cargo.
 
-O texto das questões oficiais foi preparado a partir dos cadernos ou da transcrição preservada. A referência da banca fica vinculada ao item para consulta e o gabarito aparece na correção. A nota do simulado é a contagem de acertos nas questões válidas.
+Na [instância local](http://localhost:18080/provas), o simulado exige conta verificada. A prévia pública usa sessões temporárias de visitante e a autorização específica do mantenedor para o acervo de desenvolvimento.
 
-O catálogo de provas e as trilhas por edição usam questões de origem oficial. A OAB sugere 300 minutos para as 80 questões das edições 44 a 46 e para os 79 itens válidos da edição 47. A CNH sugere 30 questões em 60 minutos. A quantidade inicial respeita os itens disponíveis. É possível ajustar a quantidade ou deixar o tempo em branco.
+A correção informa a alternativa certa, o localizador e a fonte. A CNH inclui comentários oficiais. Para as provas com gabarito, o link da banca aparece após solicitar a correção ou concluir o simulado. A pontuação é a contagem de acertos entre os itens válidos. As provas com conteúdo visual trazem os recortes do caderno e permitem ampliar a imagem.
 
-## Edições no banco local
+## ENEM
 
-| Banco ou edição | Questões | Origem e recorte |
+As cinco edições incluem os dois dias da aplicação regular, nos cadernos azuis 1 e 7. O banco soma **917 questões objetivas** porque inclui as duas línguas estrangeiras. No primeiro dia, escolha inglês ou espanhol. Cada opção inclui as cinco questões da língua escolhida e os 85 itens comuns. O segundo dia exclui os itens anulados pelo Inep. O tempo sugerido é de 330 e 300 minutos, respectivamente. A redação fica fora do treino objetivo. [Provas e gabaritos do Inep](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos)
+
+| Edição | Banco | 1º dia | 2º dia | Anuladas |
+|---|---:|---:|---:|---|
+| 2020 | 183 | 90 | 88 | 135, 157 |
+| 2022 | 184 | 90 | 89 | 157 |
+| 2023 | 184 | 90 | 89 | 164 |
+| 2024 | 184 | 90 | 89 | 129 |
+| 2025 | 182 | 90 | 87 | 123, 132, 174 |
+
+## OAB, CNH e concursos
+
+| Banco ou edição | Questões | Cobertura |
 |---|---:|---|
-| ENEM 2020, 2022 e 2023 | 171 | Seleções de 50, 63 e 58 questões das edições, respectivamente. [Inep · provas e gabaritos](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos) |
-| 44º, 45º e 46º Exames de Ordem | 240 | Primeira fase, caderno branco tipo 1, com 80 questões de cada edição. [OAB · 44º](https://oab.fgv.br/home.aspx?key=647) · [OAB · 45º](https://oab.fgv.br/home.aspx?key=648) · [OAB · 46º](https://oab.fgv.br/NovoSec.aspx?codSec=5136&key=OR4zDmS%2FuHY%3D) |
-| 47º Exame de Ordem | 79 | Primeira fase, caderno branco tipo 1, com os 79 itens válidos após a anulação da questão 47. [OAB · 47º](https://examedeordem.oab.org.br/EditaisProvas?NumeroExame=18197) |
-| INSS 2022 | 109 | Aplicação de 27/11 para Técnico do Seguro Social. São 63 itens válidos de Conhecimentos Específicos e 46 de Conhecimentos Básicos. O recorte básico deixa de fora um item anulado e três dependentes de figuras. [Básicos](https://cdn.cebraspe.org.br/concursos/INSS_22/arquivos/GAB_DEFINITIVO_760_INSS_CB1_01.PDF) · [Específicos](https://cdn.cebraspe.org.br/concursos/INSS_22/arquivos/GAB_DEFINITIVO_760_INSS_001_01.PDF) |
-| Banco Nacional de Questões da CNH | 117 | Seleção dos quatro módulos para treino e geração de simulados. [Biblioteca do Detran-RS](https://www.detran.rs.gov.br/) |
-| Entrevistas | 56 | Cenários originais comentados em oito temas para desenvolvimento de software, design de produto e análise de dados. Entrada em **Estudar → Entrevista**. |
+| 44º, 45º e 46º Exames de Ordem | 240 | Primeira fase, caderno branco tipo 1, 80 questões por edição. [44º](https://www.oab.org.br/noticia/63314/divulgado-o-gabarito-preliminar-da-1-fase-do-44-exame-de-ordem-unificado) · [45º](https://www.oab.org.br/noticia/63747/confira-o-gabarito-preliminar-da-prova-objetiva-do-45-eou) · [46º](https://oab.fgv.br/NovoSec.aspx?codSec=5136&key=OR4zDmS%2FuHY%3D) |
+| 47º Exame de Ordem | 79 | Primeira fase, tipo 1, com a questão 47 anulada. Os quatro simulados da OAB sugerem 300 minutos. [OAB](https://examedeordem.oab.org.br/EditaisProvas?NumeroExame=18197) |
+| CNH | 1.486 | Banco Nacional de Questões v1.0, quatro módulos. A seleção elimina 11 enunciados repetidos e três itens com referência visual insuficiente. Cada simulado sorteia 30 questões em 60 minutos, com sete ou oito por módulo. [Biblioteca do Detran-RS](https://biblioteca.detran.rs.gov.br/cgi-bin/koha/opac-detail.pl?biblionumber=1861) |
+| CPNU 2025 | 156 | Bloco 3, Ciência, dados e tecnologia, 89 questões. Bloco 9, Regulação, 67. Tipo 1, com as questões 51 e 38 anuladas nos respectivos blocos. [FGV](https://conhecimento.fgv.br/cpnu2) |
+| INSS 2022 | 112 | Técnico do Seguro Social, 49 itens básicos e 63 específicos, inclusive os itens com figuras. Excluídos 49, 54, 65, 68, 72, 74, 104 e 106. [Básicos](https://cdn.cebraspe.org.br/concursos/INSS_22/arquivos/GAB_DEFINITIVO_760_INSS_CB1_01.PDF) · [Específicos](https://cdn.cebraspe.org.br/concursos/INSS_22/arquivos/GAB_DEFINITIVO_760_INSS_001_01.PDF) |
+| Caraguatatuba 2024 | 88 | Motorista II, 40 questões. Agente de Fiscalização de Trânsito, 48, após anulação da 12 e da 40 no tipo 1. Ambos têm os cadernos tipo 1 e tipo 2. [FGV](https://conhecimento.fgv.br/concursos/prefcaraguatatuba/1) |
+
+A ordem do tipo 2 é uma permutação das questões do tipo 1. O simulado grava a ordem escolhida e a correção mantém a referência ao caderno usado na importação. Treinos, histórico e revisão usam uma identidade por questão.
 
 ## Acesso e restauração
 
-O acervo local tem 772 questões. Os lotes e suas taxonomias ficam no diretório privado ignorado pelo Git. A instância de desenvolvimento usa a autorização local do mantenedor. A prévia usa outro banco na mesma máquina e restringe o acesso às contas de demonstração habilitadas. O titular vê enunciados e correção dentro do aplicativo.
+Os lotes, imagens, fontes e manifesto SHA-256 ficam em `storage/app/private/acervo-local`, ignorado pelo Git. A instância local usa `QUESTIONS_LOCAL_CONTENT=true` no banco `questions_dev` com as revisões originais de licença pendente. Em 25/12/2026, o mantenedor autorizou a distribuição e a inclusão direta na prévia pública de desenvolvimento. A prévia usa seu próprio banco e registra a autorização como `permission-specific`, com referência privada ao inventário das questões e imagens autorizadas. A declaração do mantenedor é a base registrada para essa distribuição. A prévia tem zero pareceres para esse acervo.
 
-O importador da instância local fica em `storage/app/private/acervo-local/import.php`. Ele verifica a configuração local e o nome do banco, usa os validadores do contrato 1.1, preserva as identidades e só aplica uma mudança em modo `apply`. Os lotes aceitos são `provas`, `entrevistas`, `oab` e `inss`. Os textos com direitos pendentes permanecem fora de distribuições públicas. [Contrato de conteúdo](../content/README.md) · [Fluxo editorial](06_PADRAO_DE_CONTEUDO.md)
+Para verificar o acervo nesta máquina, execute o comando abaixo. O modo `check` valida e reverte a transação. O modo `apply` aplica o lote no banco local autorizado. Cada lote inclui sua taxonomia e as mídias referenciadas. O importador verifica a identidade e os hashes já registrados.
+
+```sh
+docker compose exec -T php php storage/app/private/acervo-local/import.php check enem2024
+```
+
+Os lotes são `cnh1`, `cnh2`, `oab`, `cpnu`, `inss`, `transito`, `enem2020`, `enem2022`, `enem2023`, `enem2024` e `enem2025`. Para restaurar em uma instância local vazia, preserve o diretório privado e a configuração, aplique as migrations e execute `apply` para cada lote. A reimportação recupera o acervo. A restauração de contas, tentativas e retiradas exige o backup do banco e os registros de recuperação. [Contrato de conteúdo](../content/README.md) · [Procedimento de recuperação](09_SEGURANCA_PRIVACIDADE_OPERACAO.md)
+
+## Revisões em texto
+
+Em 25/12/2026, a instância local e a prévia pública passaram a usar 227 revisões em texto, 215 do ENEM e 12 de trânsito. Cada banco mantém as 3.078 identidades. Os 424 enunciados que ainda usam recortes incluem questões com figuras, fórmulas e casos pendentes de conferência. As versões originais permanecem disponíveis para as sessões e tentativas vinculadas a elas.
+
+Na prévia pública, os lotes privados de `release-text-20261225/content` registram a autorização específica da prévia. O arquivo `revisions.json` associa as revisões ao inventário original e `expected.json` registra os hashes conferidos. Para reproduzir a atualização na cópia da prévia com as revisões originais, monte esse diretório em `/release` e execute `php /release/update.php check`, `php /release/update.php apply` e `php /release/update.php verify` no ambiente de console autorizado.
+
+Na restauração local, depois dos lotes originais, valide e importe os três arquivos privados `texto-v2.json`, `texto-v2-complemento.json` e `texto-v2-formatacao.json`. Substitua `ID_DO_OPERADOR` pelo identificador do operador autorizado na instância de destino. Repita o comando para cada arquivo e retire `--dry-run` após a validação.
+
+```sh
+docker compose exec -T php php artisan questions:import storage/app/private/acervo-local/texto-v2.json --actor=ID_DO_OPERADOR --dry-run
+```
+
+| Lote | Questões | SHA-256 |
+|---|---:|---|
+| `texto-v2.json` | 206 | `468d694c644a1d647d1d89533305cb5c7b76c15bf3c0eb254362ddb10d5458b4` |
+| `texto-v2-complemento.json` | 14 | `1cd90af97c76290ebe0f818358c68e5da284a0cf0c8fa7104a64e824683fc0bc` |
+| `texto-v2-formatacao.json` | 7 | `7d8ce1e47793904948a8da79d556b05bd7bd5710abaefc0bfdd07cd8e1c45a34` |
+
+A conferência automatizada cobre numeração, alternativas, gabaritos, anulações e integridade dos arquivos. Os recortes visuais têm textos alternativos extraídos dos enunciados. Ainda é necessária a revisão humana das descrições, especialmente dos diagramas, fórmulas e gráficos.
