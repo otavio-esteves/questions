@@ -21,7 +21,7 @@ use stdClass;
 
 /**
  * @phpstan-type OptionView array{id: string, text: string, correct?: bool, explanation?: string}
- * @phpstan-type PracticeView array{phase: string, position: int, total: int, cursor: int, repeated: int, completed: bool, type?: string, stem?: string, topic?: string, options?: list<OptionView>, revision?: int, kind?: string, outcome?: string, explanation?: string, reference_title?: string, reference_locator?: string, selected?: ?string, question_id?: string, prompt_media?: list<string>, feedback_media?: list<string>, feedback_kind?: string, score?: array{correct: int, answered: int, blank: int, unavailable: int}, review_positions?: list<int>}
+ * @phpstan-type PracticeView array{phase: string, position: int, total: int, cursor: int, repeated: int, completed: bool, type?: string, stem?: string, topic?: string, options?: list<OptionView>, revision?: int, kind?: string, outcome?: string, explanation?: string, reference_title?: string, reference_locator?: string, selected?: ?string, question_id?: string, attribution?: string, prompt_media?: list<string>, prompt_credits?: list<string>, feedback_media?: list<string>, feedback_credits?: list<string>, feedback_kind?: string, score?: array{correct: int, answered: int, blank: int, unavailable: int}, review_positions?: list<int>}
  */
 final class PracticeItem
 {
@@ -100,15 +100,14 @@ final class PracticeItem
     {
         $items = DB::table('session_items')->where('session_items.session_id', $session->id)
             ->join('questions', 'questions.id', '=', 'session_items.question_id')
-            ->join('question_revisions', 'question_revisions.id', '=', 'session_items.revision_id')
+            ->leftJoinSub(QuestionRevision::query()->studyAccess()->select('id', 'access', 'validity'), 'revision', 'revision.id', '=', 'session_items.revision_id')
             ->leftJoin('attempts', 'attempts.session_item_id', '=', 'session_items.id')
             ->select('session_items.position', 'session_items.state')
             ->selectRaw(<<<'SQL'
-                case when questions.visibility <> 'active' or question_revisions.validity <> 'valid'
-                    or question_revisions.access <> 'readable' or session_items.state = 'unavailable'
-                    or (not cast(? as boolean) and question_revisions.license_code = 'pending') then 'unavailable'
+                case when questions.visibility <> 'active' or revision.id is null or revision.validity <> 'valid'
+                    or revision.access <> 'readable' or session_items.state = 'unavailable' then 'unavailable'
                     when attempts.outcome is null then 'blank' else attempts.outcome end as outcome
-                SQL, [QuestionRevision::allowsLocalContent()])
+                SQL)
             ->orderBy('session_items.position')->get();
         $counts = $items->countBy('outcome');
         $correct = $counts->get('correct', 0);

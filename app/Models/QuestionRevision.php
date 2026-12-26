@@ -30,6 +30,14 @@ class QuestionRevision extends Model
 
     public function availableForStudy(): bool
     {
+        if (config('questions.preview_papers')) {
+            return $this->origin === 'official_exam' && $this->license_code === 'permission-specific'
+                && $this->rights_evidence === config('questions.preview_authorization');
+        }
+        if (config('questions.public_preview') && $this->license_code === 'permission-specific') {
+            return false;
+        }
+
         return $this->license_code !== 'pending' || self::allowsLocalContent();
     }
 
@@ -39,13 +47,24 @@ class QuestionRevision extends Model
     }
 
     /** @param Builder<QuestionRevision> $query */
+    public function scopeStudyAccess(Builder $query): void
+    {
+        if (config('questions.preview_papers')) {
+            $query->where('question_revisions.origin', 'official_exam')
+                ->where('question_revisions.license_code', 'permission-specific')
+                ->where('question_revisions.rights_evidence', config('questions.preview_authorization'));
+
+            return;
+        }
+        $query->when(! self::allowsLocalContent(), fn (Builder $revisions) => $revisions->where('question_revisions.license_code', '<>', 'pending'))
+            ->when(config('questions.public_preview'), fn (Builder $revisions) => $revisions->where('question_revisions.license_code', '<>', 'permission-specific'));
+    }
+
+    /** @param Builder<QuestionRevision> $query */
     public function scopeEligible(Builder $query): void
     {
-        $local = self::allowsLocalContent();
-
-        $query->where('question_revisions.status', 'published')->where('question_revisions.validity', 'valid')->where('question_revisions.access', 'readable')
-            ->when(! $local, fn (Builder $revisions) => $revisions->where('question_revisions.license_code', '<>', 'pending'))
-            ->when(! $local && config('questions.official_catalog_only'), fn (Builder $revisions) => $revisions->where('question_revisions.origin', 'official_exam'))
+        $query->studyAccess()->where('question_revisions.status', 'published')->where('question_revisions.validity', 'valid')->where('question_revisions.access', 'readable')
+            ->when(! self::allowsLocalContent() && config('questions.official_catalog_only'), fn (Builder $revisions) => $revisions->where('question_revisions.origin', 'official_exam'))
             ->whereExists(fn ($questions) => $questions->selectRaw('1')->from('questions')
                 ->whereColumn('questions.current_revision_id', 'question_revisions.id')->where('questions.visibility', 'active'));
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Study;
 
 use App\Actions\Exam\ExamSession;
 use App\Actions\Practice\PracticeItem;
+use App\Editorial\EditorialMedia;
 use App\Http\StudyActorFromRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -30,8 +31,7 @@ final class StudyMediaController
 
     public static function image(string $asset): ?Response
     {
-        if (DB::table('media_assets')->where('public_id', $asset)->lock('FOR SHARE')->first(['public_id']) === null
-            || DB::table('media_withdrawals')->where('asset_id', $asset)->exists()) {
+        if (! EditorialMedia::lockAvailable([$asset])) {
             return null;
         }
 

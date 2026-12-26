@@ -92,6 +92,38 @@ it('publica direto na importação sem criar parecer e rejeita licença pendente
     $this->assertDatabaseCount('revision_events', 2);
 });
 
+it('limita a inclusão direta da prévia ao acervo autorizado pelo mantenedor', function (): void {
+    $question = importExample();
+    $question->source = (object) [
+        'kind' => 'official_exam', 'organizer' => 'Banca fictícia', 'exam' => 'Prova de teste',
+        'year' => 2025, 'number' => '1', 'locator' => 'Questão 1',
+        'source_url' => 'https://example.test/prova', 'official_key_url' => 'https://example.test/gabarito',
+    ];
+    $question->rights->license = 'permission-specific';
+    $question->rights->evidence = 'Autorização de teste';
+    $args = ['--actor' => $this->administrator->id, '--publish' => true];
+    config(['questions.public_preview' => true, 'questions.preview_papers' => true,
+        'questions.preview_authorization' => 'Outro lote']);
+    try {
+        $this->app->instance('env', 'preview');
+        importWithFile($question, function (string $path) use ($args): void {
+            $this->artisan('questions:import', ['path' => $path] + $args)->assertFailed();
+            config(['questions.preview_authorization' => 'Autorização de teste']);
+            $this->app->instance('env', 'production');
+            $this->artisan('questions:import', ['path' => $path] + $args)->assertFailed();
+            $this->app->instance('env', 'preview');
+            $this->artisan('questions:import', ['path' => $path] + $args)->assertSuccessful();
+        });
+        $this->assertDatabaseCount('revision_reviews', 0);
+        $this->assertDatabaseHas('revision_events', ['kind' => 'published', 'reason' => 'Inclusão direta na prévia por autorização do mantenedor.']);
+        expect(QuestionRevision::eligible()->count())->toBe(1);
+        config(['questions.preview_authorization' => 'Outro lote']);
+        expect(QuestionRevision::eligible()->count())->toBe(0);
+    } finally {
+        $this->app->instance('env', 'testing');
+    }
+});
+
 it('simula a mesma cadeia de publicação e identifica mudança editorial incompatível', function (): void {
     $first = importExample();
     $first->rights->license = 'CC0-1.0';

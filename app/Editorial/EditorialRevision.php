@@ -104,6 +104,10 @@ class EditorialRevision
         }
 
         self::assertMediaAvailable($revision);
+        if ($revision->media_bindings !== [] && DB::table('media_assets')
+            ->whereIn('public_id', EditorialMedia::ids($revision->media_bindings))->where('license_code', 'pending')->exists()) {
+            throw ValidationException::withMessages(['media' => __('As imagens precisam de direitos verificados para publicação.')]);
+        }
     }
 
     public static function assertMediaAvailable(QuestionRevision $revision): void

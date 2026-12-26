@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ContentSecurityPolicy;
 use App\Http\Middleware\EnsureActiveAccount;
+use App\Http\Middleware\RestrictPublicPreview;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
-        $middleware->web(append: [EnsureActiveAccount::class, ContentSecurityPolicy::class]);
+        $middleware->web(prepend: [RestrictPublicPreview::class], append: [EnsureActiveAccount::class, ContentSecurityPolicy::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->report(function (QueryException $exception): ?bool {

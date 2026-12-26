@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+final class RestrictPublicPreview
+{
+    /** @param Closure(Request): Response $next */
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (config('questions.public_preview')) {
+            if (config('questions.preview_papers') && $request->routeIs('exam.*')) {
+                return $next($request);
+            }
+
+            abort_unless($request->routeIs('home', 'study.selection', 'study.activity', 'catalog.index', 'paper.index',
+                'practice.*', 'study.media', 'livewire.update', 'default-livewire.update'), 404);
+        }
+
+        return $next($request);
+    }
+}

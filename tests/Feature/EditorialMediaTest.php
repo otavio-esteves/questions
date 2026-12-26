@@ -3,6 +3,7 @@
 use App\Actions\Editorial\SaveQuestionDraft;
 use App\Actions\Exam\ExamSession;
 use App\Actions\Practice\PracticeItem;
+use App\Editorial\EditorialRevision;
 use App\Enums\UserRole;
 use App\Livewire\PracticeSession;
 use App\Models\LearningObjective;
@@ -19,6 +20,42 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
+it('revalida o lote da prévia no treino, na correção e na mídia', function (): void {
+    $this->seed(EditorialLaboratorySeeder::class);
+    $author = catalogActor(UserRole::Author);
+    $this->actingAs($author)->post(route('editorial.media.store'), [
+        'image' => UploadedFile::fake()->image('figura.png', 40, 40),
+        'license_code' => 'permission-specific', 'rights_evidence' => 'Lote A', 'attribution' => 'Imagem fictícia',
+    ])->assertRedirect();
+    $asset = session('asset');
+    $draft = catalogOfficialDraft("Item fictício ![Figura](asset:$asset)", 'Prova fictícia');
+    $draft->forceFill(['license_code' => 'permission-specific', 'rights_evidence' => 'Lote A']);
+    $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
+    publishCatalogDraft($draft);
+    config(['questions.public_preview' => true, 'questions.preview_papers' => true, 'questions.preview_authorization' => 'Lote A']);
+    $student = User::factory()->create();
+    $this->actingAs($student)->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $media = route('study.media', ['treino', $session->public_id, 1, 'questao', $asset]);
+    $back = route('practice.show', ['session' => $session->public_id, 'questao' => 1]);
+    $this->get($media)->assertOk();
+    $actor = StudyActor::forUser($student);
+    $practice = app(PracticeItem::class);
+    $requestId = (string) Str::uuid();
+    $practice->submit($actor, $session->public_id, 1, $requestId, 'unknown', null);
+    $practice->advance($actor, $session->public_id, 1, (string) Str::uuid());
+    $this->get($back)->assertOk()->assertSeeText('MARCADOR_PRIVADO_EXPLICACAO');
+    config(['questions.preview_authorization' => 'Lote B']);
+    $practice->submit($actor, $session->public_id, 1, $requestId, 'unknown', null);
+    $this->assertDatabaseCount('attempts', 1);
+    $this->get($back)->assertOk()->assertSeeText('Questão indisponível')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+    $this->get($media)->assertNotFound();
+    expect($practice->view($actor, $session->public_id)['review_positions'])->toBe([]);
+    config(['questions.preview_papers' => false, 'questions.preview_authorization' => null]);
+    $this->get($media)->assertNotFound();
+    $this->get($back)->assertOk()->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+});
+
 it('entrega imagens PNG somente no contexto e na fase autorizados', function (): void {
     Storage::fake('privacy');
     $this->seed(EditorialLaboratorySeeder::class);
@@ -32,9 +69,9 @@ it('entrega imagens PNG somente no contexto e na fase autorizados', function ():
     $this->actingAs($student)->post(route('editorial.media.store'), $file())->assertForbidden();
     $this->actingAs($author)->post(route('editorial.media.store'), [...$file(), 'license_code' => 'pending', 'image' => UploadedFile::fake()->create('ativa.svg', 12, 'image/svg+xml')])
         ->assertSessionHasErrors(['license_code', 'image']);
-    $this->post(route('editorial.media.store'), $file())->assertRedirect(route('editorial.media.create'));
+    $this->post(route('editorial.media.store'), [...$file(), 'attribution' => 'Crédito da pergunta'])->assertRedirect(route('editorial.media.create'));
     $prompt = session('asset');
-    $this->post(route('editorial.media.store'), $file())->assertRedirect(route('editorial.media.create'));
+    $this->post(route('editorial.media.store'), [...$file(), 'attribution' => 'Crédito da solução'])->assertRedirect(route('editorial.media.create'));
     $feedback = session('asset');
 
     $revision = app(SaveQuestionDraft::class)->handle($author, [
@@ -59,6 +96,7 @@ it('entrega imagens PNG somente no contexto e na fase autorizados', function ():
     $signedFeedbackRoute = URL::signedRoute('study.media', $feedbackParams, absolute: false);
 
     $this->get(route('practice.show', $study->public_id))->assertOk()->assertSee($promptRoute, false)
+        ->assertSeeText('Crédito da pergunta')->assertDontSeeText('Crédito da solução')->assertDontSee('DIREITOS_DA_IMAGEM_PRIVADOS')
         ->assertSee('alt="Ilustração da alternativa"', false)->assertDontSee($feedback)->assertDontSee('Descrição exclusiva da solução');
     $response = $this->get($promptRoute)->assertOk()->assertHeader('Content-Type', 'image/png');
     expect($response->getContent())->toStartWith("\x89PNG");
@@ -69,14 +107,16 @@ it('entrega imagens PNG somente no contexto e na fase autorizados', function ():
     $this->actingAs($student)->get($feedbackRoute)->assertNotFound();
     $this->get(route('practice.show', $study->public_id))->assertOk()->assertDontSee($feedback);
     Livewire::test(PracticeSession::class, ['publicId' => $study->public_id])
-        ->call('explain')->assertSee($signedFeedbackRoute)->assertSee('Descrição exclusiva da solução');
+        ->call('explain')->assertSee($signedFeedbackRoute)->assertSee('Descrição exclusiva da solução')
+        ->assertSeeText('Crédito da solução')->assertDontSee('DIREITOS_DA_IMAGEM_PRIVADOS');
     $this->get($signedFeedbackRoute)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
     $this->actingAs(User::factory()->create())->get($signedFeedbackRoute)->assertNotFound();
     $this->actingAs(catalogActor(UserRole::Admin))->post(route('editorial.media.withdraw', [$revision, $feedback]), ['reason' => 'Retirada de teste'])
         ->assertRedirect(route('editorial.show', $revision));
     Storage::disk('privacy')->assertExists('media-withdrawal-ledger/'.$feedback.'.json');
     $this->actingAs($student)->get($signedFeedbackRoute)->assertNotFound();
-    $this->get(route('practice.show', $study->public_id))->assertOk()->assertDontSee('Descrição exclusiva da solução');
+    Livewire::test(PracticeSession::class, ['publicId' => $study->public_id])
+        ->call('explain')->assertDontSee('Descrição exclusiva da solução')->assertDontSeeText('Crédito da solução');
     expect($revision->fresh()->validity)->toBe('valid');
 
     $this->post(route('exam.start'), ['count' => 1])->assertRedirect();

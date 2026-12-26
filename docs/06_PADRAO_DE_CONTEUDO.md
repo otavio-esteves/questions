@@ -19,6 +19,10 @@ CommonMark com subset de parágrafos, listas, ênfase, código, links HTTPS e f�
 
 No fluxo com parecer, `draft -> in_review -> approved -> published`. Um item devolvido pode voltar a rascunho, e uma alteração invalida a aprovação. A publicação pela interface e pelos comandos exige aprovação independente da revisão fora dos ambientes `local` e `testing`. Nesses dois ambientes, o operador pode publicar diretamente um lote com direitos verificados. Com a configuração local autorizada, as questões oficiais com direitos pendentes entram no treino para avaliação pelo mantenedor. Esse recorte fica fora do Git e de distribuições públicas. A publicação fixa o conteúdo por hash e registra o responsável e a data.
 
+Na prévia de desenvolvimento `APP_ENV=preview`, a decisão do mantenedor de 25/12/2026 autoriza a inclusão direta do acervo oficial identificado por `QUESTIONS_PREVIEW_AUTHORIZATION`. O operador autorizado usa o console com licença `permission-specific` e evidência correspondente à referência privada da autorização. O catálogo da prévia seleciona esse acervo. O fluxo com parecer continua obrigatório em produção. Para revisão posterior, o procedimento editorial usa nova versão e preserva a publicação anterior.
+
+Na prévia, a leitura de uma sessão já iniciada verifica a autorização atual da revisão e das mídias com permissão específica. A troca do lote oculta o conteúdo anterior nas projeções de estudo e preserva o resultado original. A remoção da autorização desativa os simulados de visitante e exclui os itens com permissão específica do treino da prévia.
+
 Cada nova versão substitui o ponteiro sem apagar a anterior. Anulação e retirada registram motivo, ator e data. Uma denúncia não altera o gabarito automaticamente. Priorize risco jurídico, privacidade ou gabarito incorreto, depois ambiguidade e apresentação.
 
 ## Produção assistida por IA (offline)

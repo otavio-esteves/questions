@@ -42,7 +42,7 @@ class PublishQuestionRevision
 
             $previous = $question->current_revision_id === null ? null
                 : $question->revisions()->whereKey($question->current_revision_id)->firstOrFail();
-            $direct = $direct && app()->environment(['local', 'testing']);
+            $direct = $direct && $this->allowsDirectPublication($revision);
             $this->assertPublishable($revision, $previous, $direct, $local);
             $generation = $question->learning_generation + (int) ($revision->change_kind !== 'editorial');
 
@@ -59,6 +59,7 @@ class PublishQuestionRevision
 
             $reason = match (true) {
                 $local && $revision->license_code === 'pending' => 'Ativação direta para uso local. Direitos pendentes.',
+                $direct && app()->environment('preview') => 'Inclusão direta na prévia por autorização do mantenedor.',
                 $direct => 'Publicação direta por operador autorizado.',
                 default => null,
             };
@@ -72,7 +73,19 @@ class PublishQuestionRevision
     public function validateImportPublication(User $actor, QuestionRevision $revision, ?QuestionRevision $previous, bool $local): void
     {
         $this->authorize($actor, $revision, $local);
-        $this->assertPublishable($revision, $previous, app()->environment(['local', 'testing']), $local);
+        $this->assertPublishable($revision, $previous, $this->allowsDirectPublication($revision), $local);
+    }
+
+    private function allowsDirectPublication(QuestionRevision $revision): bool
+    {
+        if (app()->environment(['local', 'testing'])) {
+            return true;
+        }
+
+        return app()->environment('preview') && app()->runningInConsole()
+            && config('questions.preview_papers') && $revision->origin === 'official_exam'
+            && $revision->license_code === 'permission-specific'
+            && $revision->rights_evidence === config('questions.preview_authorization');
     }
 
     private function authorize(User $actor, QuestionRevision $revision, bool $local): void
