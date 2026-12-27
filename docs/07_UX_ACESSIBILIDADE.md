@@ -34,12 +34,17 @@ Assunto > tópico                                Questão 3
 ( ) B  Alternativa
 ( ) C  Alternativa
 ( ) D  Alternativa
-[Confirmar resposta]  [Não sei]  [Pular]
+( ) Deixar em branco  [ ] Marcar para conferir neste treino
+[Enviar resposta]  [Outras ações]
 ```
+
+Treino e simulado exibem os dois controles logo abaixo das alternativas. No treino, **Deixar em branco** habilita **Avançar sem responder** e registra a questão como pulada. O menu **Outras ações** oferece **Não sei** e **Pular questão**. A marcação acompanha o envio ou o avanço e aparece com uma estrela e o rótulo “Marcada” na correção do treino.
 
 Selecionar não dispara requisição. Confirmar desabilita enquanto pendente e preserva a seleção se houver falha. Após confirmar, o foco vai para o título com o resultado textual. **Ver explicação** abre a correção da questão respondida, com a escolha, a alternativa correta, a explicação e a fonte. **Ocultar explicação** devolve o foco ao controle. O resultado do treino agrega as explicações das questões respondidas e puladas e devolve o foco ao número selecionado quando a pessoa volta da leitura. As setas circulares permitem voltar a itens já visitados com rótulos acessíveis, e o foco acompanha o título da questão. Uma nova sessão mantém o histórico da tentativa anterior.
 
 ## Simulado
+
+O mapa do simulado e os mapas de correção usam quadrados iguais em colunas alinhadas. O número fica acima dos símbolos de estado e da estrela. O rótulo acessível de cada botão informa a questão e a marcação.
 
 Timer visual calcula `expires_at - estimatedServerNow`, ressincroniza ao retornar à aba, sem request por segundo; servidor decide. Alterações salvas com status “salvando/salvo/falhou”; não navegar silenciosamente com erro, permitir retry. Navegação por número com estado textual/aria (respondida, em branco, marcada), não por cor. Finalizar pede confirmação se brancos; expiração mostra resultado ou erro recuperável. Sem feedback, gabarito ou dica antes de finalização. Duração opcional e opção sem tempo por padrão. Nenhuma pontuação perdida por simples falha de rede sem mensagem; prazo real continua valendo.
 

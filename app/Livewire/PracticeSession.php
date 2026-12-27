@@ -33,6 +33,8 @@ final class PracticeSession extends Component
 
     public ?string $selection = null;
 
+    public bool $marked = false;
+
     #[Locked]
     public ?string $activityTitle = null;
 
@@ -68,6 +70,12 @@ final class PracticeSession extends Component
 
     public function submit(PracticeItem $action): void
     {
+        if ($this->selection === '') {
+            $this->skip($action);
+
+            return;
+        }
+
         $this->answer($action, 'selected', $this->selection);
     }
 
@@ -143,20 +151,22 @@ final class PracticeSession extends Component
     private function answer(PracticeItem $action, string $kind, ?string $selection): void
     {
         abort_if($this->readingPosition !== null, 409);
-        $this->position = $action->submit(StudyActorFromRequest::resolve(request()), $this->publicId, $this->position, $this->intentId, $kind, $selection);
+        $this->position = $action->submit(StudyActorFromRequest::resolve(request()), $this->publicId, $this->position, $this->intentId, $kind, $selection, $this->marked);
         $this->afterMutation();
     }
 
     private function advance(PracticeItem $action, bool $skip): void
     {
         abort_if($this->readingPosition !== null, 409);
-        $this->position = $action->advance(StudyActorFromRequest::resolve(request()), $this->publicId, $this->position, $this->intentId, $skip);
+        $this->position = $action->advance(StudyActorFromRequest::resolve(request()), $this->publicId, $this->position, $this->intentId, $skip, $skip && $this->marked);
         $this->afterMutation();
     }
 
     private function afterMutation(): void
     {
+        $this->resetValidation('selection');
         $this->selection = null;
+        $this->marked = false;
         $this->explanationVisible = false;
         $this->intentId = (string) Str::uuid();
         $this->dispatch('practice-updated');

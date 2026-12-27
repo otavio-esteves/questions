@@ -79,6 +79,21 @@ async function assertControlRow(page, selector) {
     assert.ok(Math.abs(boxes[0].top - boxes[1].top) < 1 && Math.abs(boxes[0].bottom - boxes[1].bottom) < 1, selector);
 }
 
+async function assertExamMap(page) {
+    const boxes = await page.locator('.exam-map-item').evaluateAll(buttons => buttons.map(button => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return { x, y, width, height, fits: button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight };
+    }));
+    const first = boxes[0];
+    const columns = boxes.filter(box => box.y === first.y).length;
+    assert.ok(columns < boxes.length, 'O mapa ocupa mais de uma linha');
+    for (const [index, box] of boxes.entries()) {
+        assert.ok(box.width >= 44 && box.width === first.width && box.height === first.width && box.fits);
+        assert.equal(box.x, boxes[index % columns].x, 'Os botões ficam alinhados por coluna');
+        assert.equal(box.y, boxes[index - index % columns].y, 'Os botões ficam alinhados por linha');
+    }
+}
+
 (async () => {
     const browser = await engine.launch({ executablePath: process.env.QUESTIONS_BROWSER_BINARY });
     try {
@@ -148,11 +163,15 @@ async function assertControlRow(page, selector) {
             await resume.click();
             await page.locator('[data-question-position="1"]').waitFor();
             assert.equal(page.url(), shortPractice);
-            await page.getByRole('radio').first().check();
-            await page.getByRole('button', { name: 'Enviar resposta' }).click();
-            await page.getByRole('button', { name: 'Ver resultado' }).click();
-            const review = page.getByRole('button', { name: 'Ver correção da questão 1' });
+            const beforeBlank = mutations;
+            await page.getByRole('radio', { name: 'Deixar em branco' }).check();
+            await page.getByRole('checkbox', { name: 'Marcar para conferir neste treino' }).press('Space');
+            assert.equal(mutations, beforeBlank);
+            await page.getByRole('button', { name: 'Avançar sem responder' }).click();
+            const review = page.getByRole('button', { name: 'Ver correção da questão 1 · Marcada' });
             await review.waitFor();
+            assert.equal(mutations, beforeBlank + 1);
+            assert.match(await review.innerText(), /★/);
             assert.equal(await page.locator('#practice-explanation').count(), 0);
             await review.press('Enter');
             await page.waitForFunction(() => document.activeElement.id === 'practice-explanation');
@@ -211,13 +230,16 @@ async function assertControlRow(page, selector) {
             const next = page.getByRole('button', { name: 'Questão seguinte' });
             await next.click();
             await page.locator('[data-question-position="2"]').waitFor();
-            const radio = page.getByRole('radio').last();
+            const radio = page.locator('.practice-option input').last();
             await radio.check();
+            const mark = page.getByRole('checkbox', { name: 'Marcar para conferir neste treino' });
+            await mark.check();
             await page.getByRole('button', { name: 'Questão anterior' }).click();
             await page.getByRole('button', { name: 'Ver explicação', exact: true }).waitFor();
             await page.getByRole('button', { name: 'Questão seguinte' }).click();
             await page.locator('[data-question-position="2"]').waitFor();
             assert.equal(await radio.isChecked(), true, 'practice draft survives both arrows');
+            assert.equal(await mark.isChecked(), true);
             await page.getByRole('link', { name: 'Voltar', exact: true }).click();
             await page.getByRole('link', { name: /^Matemática/ }).click();
             await page.getByRole('link', { name: 'Montar simulado' }).click();
@@ -273,7 +295,7 @@ async function assertControlRow(page, selector) {
             await page.getByRole('button', { name: /^Treinar \d+ questões/ }).waitFor();
             await page.getByRole('link', { name: 'Montar simulado' }).click();
             assert.match(page.url(), /simulados\?/);
-            await page.getByLabel('Quantidade de questões').fill('3');
+            await page.getByLabel('Quantidade de questões').fill('12');
             const untimed = page.getByRole('checkbox', { name: 'Sem cronômetro' });
             await untimed.check();
             assert.equal(await page.getByLabel('Tempo em minutos').isDisabled(), true);
@@ -302,6 +324,7 @@ async function assertControlRow(page, selector) {
                 assert.equal(mutations, beforeDiscard + 1);
             }
             const beforeNetwork = mutations;
+            await page.getByRole('radio', { name: 'Deixar em branco' }).check();
             await answers.nth(1).check();
             await page.getByText('Marcar para conferir neste simulado', { exact: true }).click();
             await page.getByText('Alterações ainda não salvas.').waitFor();
@@ -336,6 +359,7 @@ async function assertControlRow(page, selector) {
             const blank = page.getByRole('button', { name: /Questão 3 · Em branco/ });
             assert.match(await answered.innerText(), /✓.*★/);
             assert.match(await blank.innerText(), /–/);
+            await assertExamMap(page);
             await assertAccessible(page, 'mapa do simulado');
             await blank.click();
             await page.locator('[data-question-position="3"]').waitFor();
@@ -358,6 +382,7 @@ async function assertControlRow(page, selector) {
             await page.waitForFunction(() => document.activeElement.id === 'exam-heading');
             await assertAccessible(page, 'resultado do simulado');
             await page.getByText('Escolher questão para corrigir').click();
+            await assertExamMap(page);
             await page.getByRole('button', { name: /Questão 3 · Em branco/ }).click();
             await page.locator('[data-question-position="3"]').waitFor();
             await page.getByText('Mapa da correção', { exact: true }).click();

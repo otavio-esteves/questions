@@ -51,10 +51,7 @@
                             <span><x-question-option :question="$current" :option="$option" :index="$loop->index" :markdown="$markdown" :prompt-url="$promptUrl" /></span>
                         </label>
                     @endforeach
-                    <div class="actions answer-controls">
-                        <label class="check-row"><input type="radio" name="exam-selection" value="" wire:model="selection"> {{ __('Deixar em branco') }}</label>
-                        <label class="check-row"><input type="checkbox" wire:model="marked"> {{ __('Marcar para conferir neste simulado') }}</label>
-                    </div>
+                    <x-answer-controls exam />
                 </fieldset>
                 <div class="selection-error" id="exam-selection-error">@error('selection')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
                 <div class="exam-save">

@@ -206,6 +206,26 @@ it('libera a explicação sob demanda depois da tentativa e permite revisá-la n
     $this->actingAs(User::factory()->create())->get(route('practice.show', $session->public_id))->assertNotFound();
 });
 
+it('distingue a escolha em branco da falta de seleção e conserva as marcações na correção', function (): void {
+    publishCatalogDraft(catalogDraft('Outra questão para conferir'));
+    $this->actingAs(User::factory()->create())->post(route('practice.start'), ['count' => 2])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $option = $session->items()->where('position', 2)->sole()->revision->options()->firstOrFail();
+
+    Livewire::test(PracticeSession::class, ['publicId' => $session->public_id])
+        ->assertSeeText('Deixar em branco')->assertSeeText('Marcar para conferir neste treino')
+        ->set('marked', true)->call('submit')->assertHasErrors('selection')->assertSet('position', 1)
+        ->set('selection', '')->call('submit')->assertHasNoErrors()->assertSet('position', 2)
+        ->assertSet('marked', false)->assertSet('selection', null)
+        ->set('selection', $option->public_id)->set('marked', true)->call('submit')
+        ->call('next')->assertSee('Ver correção da questão 1 · Marcada')->assertSee('Ver correção da questão 2 · Marcada')
+        ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+
+    $this->assertDatabaseCount('attempts', 1);
+    $this->assertDatabaseHas('session_items', ['session_id' => $session->id, 'position' => 1, 'state' => 'skipped', 'marked' => true]);
+    $this->assertDatabaseHas('session_items', ['session_id' => $session->id, 'position' => 2, 'state' => 'answered', 'marked' => true]);
+});
+
 it('retém a autoria do visitante no servidor e não transfere para a conta ao entrar', function (): void {
     $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
     $session = StudySession::query()->sole();
@@ -238,6 +258,8 @@ it('reexecuta a mesma intenção sem duplicar e recusa uma alternativa de outra 
     $action->submit($actor, $session->public_id, 1, $requestId, 'selected', $option->public_id);
     $this->assertDatabaseCount('attempts', 1);
     $this->assertDatabaseCount('study_intentions', 1);
+    expect(fn () => $action->submit($actor, $session->public_id, 1, $requestId, 'selected', $option->public_id, true))
+        ->toThrow(HttpException::class);
     expect(fn () => $action->submit($actor, $session->public_id, 1, $requestId, 'unknown', null))
         ->toThrow(HttpException::class);
 

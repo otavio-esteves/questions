@@ -1,6 +1,6 @@
 @props(['items', 'position' => null, 'graded' => false, 'fromResult' => false])
 
-<nav class="exam-navigation" aria-label="{{ $graded ? __('Mapa da correção') : __('Questões do simulado') }}">
+<nav class="question-map" aria-label="{{ $graded ? __('Mapa da correção') : __('Questões do simulado') }}">
     @foreach ($items as $item)
         @php
             $state = $graded ? $item['outcome'] : $item['state'];
@@ -20,7 +20,7 @@
             @if ($item['position'] === $position) aria-current="step" @endif
             data-answer-state="{{ $state }}"
             aria-label="{{ __('Questão :number', ['number' => $item['position']]) }} · {{ $label }}{{ $item['marked'] ? ' · '.__('Marcada') : '' }}">
-            {{ $item['position'] }}
+            <span>{{ $item['position'] }}</span>
             <span aria-hidden="true">{{ $symbol }}{{ $item['marked'] ? ' ★' : '' }}</span>
         </button>
     @endforeach

@@ -41,10 +41,14 @@
                         <span><x-question-option :question="$current" :option="$option" :index="$loop->index" :markdown="$markdown" :prompt-url="$promptUrl" /></span>
                     </label>
                 @endforeach
+                <x-answer-controls />
             </fieldset>
             <div class="selection-error" id="practice-selection-error">@error('selection')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
             <div class="actions question-actions">
-                <button type="submit" class="button" x-bind:disabled="locked">{{ __('Enviar resposta') }}</button>
+                <button type="submit" class="button" x-bind:disabled="locked">
+                    <span x-show="$wire.selection !== ''">{{ __('Enviar resposta') }}</span>
+                    <span x-cloak x-show="$wire.selection === ''">{{ __('Avançar sem responder') }}</span>
+                </button>
                 <x-context-menu :label="__('Outras ações')" x-bind:inert="locked">
                     <button type="button" class="nav-link explanatory-action" x-on:click="send('unknown')" x-bind:disabled="locked" aria-labelledby="unknown-label" aria-describedby="unknown-note">
                         <span id="unknown-label">{{ __('Não sei') }}</span>
@@ -143,12 +147,19 @@
         @if ($current['review_positions'] ?? [])
             <section class="practice-review" aria-labelledby="practice-review-title">
                 <h2 id="practice-review-title">{{ __('Correção das questões') }}</h2>
-                <div class="actions">
+                <div class="question-map">
                     @foreach ($current['review_positions'] as $position)
-                        <button type="button" class="question-arrow" id="practice-review-{{ $position }}" wire:click="explain({{ $position }})"
-                            aria-label="{{ __('Ver correção da questão :number', ['number' => $position]) }}">{{ $position }}</button>
+                        @php($marked = in_array($position, $current['marked_positions'], true))
+                        <button type="button" class="button secondary" id="practice-review-{{ $position }}" wire:click="explain({{ $position }})"
+                            aria-label="{{ __('Ver correção da questão :number', ['number' => $position]) }}{{ $marked ? ' · '.__('Marcada') : '' }}">
+                            <span>{{ $position }}</span>
+                            @if ($marked)<span aria-hidden="true">★</span>@endif
+                        </button>
                     @endforeach
                 </div>
+                @if ($current['marked_positions'])
+                    <p class="hint">{{ __('★ Marcada para conferir') }}</p>
+                @endif
             </section>
         @endif
         <div class="actions">
