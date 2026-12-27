@@ -3,8 +3,11 @@
 namespace App\Livewire;
 
 use App\Actions\Practice\PracticeItem;
+use App\Actions\Study\PersonalStudyRecords;
 use App\Editorial\EditorialMarkdown;
 use App\Http\StudyActorFromRequest;
+use App\Models\Question;
+use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
@@ -33,13 +36,17 @@ final class PracticeSession extends Component
     #[Locked]
     public ?string $activityTitle = null;
 
+    #[Locked]
+    public ?string $catalogUrl = null;
+
     /** @var PracticeView|null */
     private ?array $initial = null;
 
-    public function mount(string $publicId, PracticeItem $action, ?string $activityTitle = null, int $questionPosition = 0): void
+    public function mount(string $publicId, PracticeItem $action, ?string $activityTitle = null, int $questionPosition = 0, ?string $catalogUrl = null): void
     {
         $this->publicId = $publicId;
         $this->activityTitle = $activityTitle;
+        $this->catalogUrl = $catalogUrl;
         $actor = StudyActorFromRequest::resolve(request());
         $this->initial = $action->view($actor, $publicId);
         $this->position = $this->initial['position'];
@@ -98,6 +105,18 @@ final class PracticeSession extends Component
         }
         $this->explanationVisible = isset($view['explanation']);
         $this->dispatch($this->explanationVisible ? 'practice-explained' : 'practice-updated');
+    }
+
+    public function saveBookmark(PracticeItem $action, PersonalStudyRecords $records): void
+    {
+        $user = request()->user();
+        abort_unless($user instanceof User && ! config('questions.public_preview'), 403);
+        $view = $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $this->readingPosition);
+        abort_unless(isset($view['question_id']) && ($view['phase'] === 'answered' || $view['completed']), 404);
+        $question = Question::query()->where('public_id', $view['question_id'])->firstOrFail();
+        $records->bookmark($user, $question, true);
+        session()->flash('status', __('Questão salva nos favoritos.'));
+        $this->dispatch('practice-bookmarked');
     }
 
     public function hideExplanation(): void

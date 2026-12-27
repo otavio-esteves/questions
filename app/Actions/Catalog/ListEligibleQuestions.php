@@ -5,13 +5,14 @@ namespace App\Actions\Catalog;
 use App\Models\QuestionRevision;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use stdClass;
 
-/** @phpstan-type Summary array{id: string, revision: int, prompt: string, discipline: string, topic: string, type: string, difficulty: string, origin: string, exam: ?string, number: ?string, attribution: string} */
+/** @phpstan-type Summary array{id: string, revision: int, prompt: string, discipline: string, topic: string, type: string, difficulty: string, origin: string, exam: ?string, number: ?string, attribution: string, paper_number?: int} */
 final class ListEligibleQuestions
 {
     public const EXAM_EXPRESSION = "import_metadata->'source'->>'exam'";
@@ -43,9 +44,21 @@ final class ListEligibleQuestions
 
     public const ENEM_LANGUAGES = ['ingles' => 'Inglês', 'espanhol' => 'Espanhol'];
 
+    private const ENEM_AREAS = [1 => ['linguagens', 'ciencias-humanas'], 2 => ['ciencias-da-natureza', 'matematica']];
+
     public static function isEnem(mixed $edition): bool
     {
         return is_string($edition) && preg_match('/^ENEM [0-9]{4}$/D', $edition) === 1;
+    }
+
+    public static function paperFamily(string $edition): string
+    {
+        return match (true) {
+            self::isEnem($edition) => 'enem',
+            str_contains($edition, 'Exame de Ordem') => 'oab',
+            $edition === self::CNH_BANK => 'cnh',
+            default => 'concursos',
+        };
     }
 
     /** @param array<string, mixed> $input
@@ -59,7 +72,17 @@ final class ListEligibleQuestions
         }
         $questions = $query->with('question:id,public_id')->orderByDesc('id')->paginate(20, [
             'id', 'question_id', 'revision_no', 'stem_md', 'taxonomy_snapshot', 'type', 'difficulty', 'origin', 'import_metadata', 'attribution',
-        ])->appends($filters)->through(self::summary(...));
+        ])->appends($filters)->through(function (QuestionRevision $revision) use ($filters): array {
+            $item = self::summary($revision);
+            if (($filters['paper_type'] ?? null) === 2 && $item['number'] !== null) {
+                $position = array_search((int) $item['number'], self::TYPE_TWO_ORDER[$filters['exam']] ?? [], true);
+                if ($position !== false) {
+                    $item['paper_number'] = $position + 1;
+                }
+            }
+
+            return $item;
+        });
 
         return ['questions' => $questions, 'filters' => $filters];
     }
@@ -76,6 +99,54 @@ final class ListEligibleQuestions
             $query->orderByRaw("array_position(?::integer[], $number) ASC NULLS LAST", ['{'.implode(',', $order).'}']);
         }
         $query->orderByRaw("$number ASC NULLS LAST");
+    }
+
+    /**
+     * @param  array<string, int|string>  $filters
+     * @return list<array{filters: array<string, int|string>, label: string, active: bool, clears: bool}>
+     */
+    public function dayChoices(array $filters): array
+    {
+        if (! self::isEnem($filters['exam'] ?? null)) {
+            return [];
+        }
+        $base = Arr::except($filters, ['exam_day', 'language', 'number']);
+        $subjects = ['area', 'discipline', 'topic', 'role'];
+        $selected = Arr::only($base, $subjects);
+        $areas = [];
+        if (isset($selected['area'])) {
+            $areas = [$selected['area']];
+        } elseif ($selected !== []) {
+            [$query] = $this->filtered($selected + Arr::only($base, ['exam', 'year', 'organization']));
+            $areas = $query->distinct()->limit(4)->pluck('taxonomy_snapshot->area->key')->all();
+        }
+
+        $choices = [];
+        foreach (['ingles', 'espanhol', null] as $language) {
+            $day = $language === null ? 2 : 1;
+            $active = ($filters['exam_day'] ?? null) === $day && ($filters['language'] ?? null) === $language;
+            $target = $base + ['exam_day' => $day];
+            if ($language !== null) {
+                $target['language'] = $language;
+            }
+            $remove = [];
+            if ($areas !== [] && ! array_intersect($areas, self::ENEM_AREAS[$day])) {
+                $remove = $subjects;
+            } elseif (isset($selected['role']) && ($language === null || $selected['role'] !== self::ENEM_LANGUAGES[$language])) {
+                $remove = ['role'];
+            }
+            if (in_array($selected['topic'] ?? null, ['ingles', 'espanhol'], true) && $selected['topic'] !== $language) {
+                $remove[] = 'topic';
+            }
+            $choices[] = [
+                'filters' => $active ? $filters : Arr::except($target, $remove),
+                'label' => $language === null ? __('2º dia') : __('1º dia · :language', ['language' => __(self::ENEM_LANGUAGES[$language])]),
+                'active' => $active,
+                'clears' => ! $active && $remove !== [],
+            ];
+        }
+
+        return $choices;
     }
 
     /** @param array<string, mixed> $filters
@@ -96,7 +167,9 @@ final class ListEligibleQuestions
         [$query, $filters] = $this->filtered($input);
         $edition = self::EXAM_EXPRESSION;
         $page = $this->groupEditions($query)->selectRaw("$edition as edition, count(*) as total")
-            ->groupByRaw($edition)->orderBy('edition')->orderBy('year')->orderBy('organization')
+            ->groupByRaw($edition)->orderByRaw('year desc nulls last')
+            ->orderByRaw("case when $edition like 'ENEM %' or $edition like '%Exame de Ordem%' then $edition end desc nulls last")
+            ->orderBy('edition')->orderBy('organization')
             ->paginate(20)->appends($filters);
 
         return $page->through(function (stdClass $row) use ($filters): array {
@@ -184,6 +257,7 @@ final class ListEligibleQuestions
             'exam_day' => ['nullable', 'integer', Rule::in([1, 2])],
             'language' => ['nullable', 'string', Rule::in(array_keys(self::ENEM_LANGUAGES))],
             'paper_type' => ['nullable', 'integer', Rule::in([1, 2])],
+            'number' => ['nullable', 'integer', 'between:1,999'],
             'year' => ['nullable', 'integer', 'between:1900,2100'],
             'role' => ['nullable', 'string', 'max:200'],
         ])->validate();
@@ -231,9 +305,19 @@ final class ListEligibleQuestions
         if (isset($filters['exam'])) {
             $query->where('origin', 'official_exam')->whereRaw(self::EXAM_EXPRESSION.' = ?', [$filters['exam']]);
         }
+        if (isset($filters['number'])) {
+            if (! isset($filters['exam']) || $filters['exam'] === self::CNH_BANK) {
+                throw ValidationException::withMessages(['number' => __('Escolha uma prova numerada para localizar a questão.')]);
+            }
+            $number = (int) $filters['number'];
+            $filters['number'] = $number;
+            if (($filters['paper_type'] ?? null) === 2) {
+                $number = self::TYPE_TWO_ORDER[$filters['exam']][$number - 1] ?? 0;
+            }
+            $query->whereRaw("import_metadata->'source'->>'number' = ?", [(string) $number]);
+        }
         if (isset($filters['exam_day'])) {
-            $areas = $filters['exam_day'] === 1 ? ['linguagens', 'ciencias-humanas'] : ['ciencias-da-natureza', 'matematica'];
-            $query->whereIn('taxonomy_snapshot->area->key', $areas);
+            $query->whereIn('taxonomy_snapshot->area->key', self::ENEM_AREAS[$filters['exam_day']]);
             if ($filters['exam_day'] === 1) {
                 $language = self::ENEM_LANGUAGES[$filters['language']] ?? throw new \LogicException('Língua inválida.');
                 $query->where(fn (Builder $scope) => $scope->whereNull('import_metadata->source->role')

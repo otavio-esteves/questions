@@ -1,5 +1,6 @@
 <section @class(['screen study', 'underline-emphasis' => str_starts_with($current['attribution'] ?? '', 'FGV · '), 'result' => $current['phase'] === 'result']) x-data="studySubmission" x-bind:data-submission-pending="locked" x-on:exam-updated.window="$refs.title.focus()"
     x-on:exam-confirmation.window="$refs.confirmation.focus()"
+    x-on:exam-save-required.window="$refs.saveWarning.focus()"
     x-on:exam-review.window="focusExamReview()"
     x-on:exam-draft-discarded.window="focusExamAnswer()"
     x-on:beforeunload.window="warnAboutExamDraft" aria-labelledby="exam-heading">
@@ -27,6 +28,15 @@
             </div>
         </x-question-context>
 
+        @if ($saveRequired && $current['phase'] === 'active')
+            <div class="editor-card" x-ref="saveWarning" tabindex="-1" role="group" aria-labelledby="save-warning">
+                <p id="save-warning" role="status">{{ $notice }}</p>
+                <div class="actions" x-bind:inert="locked">
+                    <button type="button" class="button" x-on:click="send('save')">{{ __('Salvar alterações') }}</button>
+                    <button type="button" class="button secondary" wire:click="discard">{{ __('Descartar alterações') }}</button>
+                </div>
+            </div>
+        @endif
         @if ($current['phase'] === 'active')
             <div @class(['markdown question-title', 'official-prompt' => $official]) id="exam-heading" role="heading" aria-level="1" x-ref="title" tabindex="-1" wire:key="exam-prompt-{{ $current['position'] }}" data-study-change>
                 {{ $markdown->render($current['stem'], $promptUrl) }}
@@ -51,7 +61,7 @@
                     <div wire:dirty>
                         <p class="hint" role="status">{{ __('Alterações ainda não salvas.') }}</p>
                     </div>
-                    @if ($notice !== '')
+                    @if ($notice !== '' && !$saveRequired)
                         <p role="status">{{ $notice }}</p>
                     @endif
                     <div class="actions question-actions">

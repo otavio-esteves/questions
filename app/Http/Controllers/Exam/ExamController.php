@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Exam;
 use App\Actions\Catalog\ListEligibleQuestions;
 use App\Actions\Practice\StartStudySession;
 use App\Http\StudyActorFromRequest;
-use App\Models\StudySession;
 use App\Study\StudyPaths;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,15 +19,16 @@ final class ExamController
             return redirect()->to($editions->url($editions->lastPage()));
         }
 
-        return view('exam.papers', ['editions' => $editions]);
+        $groups = $editions->getCollection()->groupBy(fn (array $edition): string => ListEligibleQuestions::paperFamily((string) $edition['filters']['exam']));
+
+        return view('exam.papers', ['editions' => $editions, 'groups' => $groups]);
     }
 
     public function index(Request $request, ListEligibleQuestions $catalog): View|RedirectResponse
     {
         $actor = StudyActorFromRequest::existingActor($request);
         $input = $request->query();
-        $path = StudyPaths::activity($input);
-        [$questions, $filters] = $catalog->filtered(StartStudySession::examFilters(($path['activity']['filter'] ?? []) + $input));
+        [$questions, $filters] = $catalog->filtered(StartStudySession::examFilters(StudyPaths::selection($input)));
 
         $edition = $filters['exam'] ?? null;
         if ($edition !== null && $catalog->ambiguousEdition($questions)) {
@@ -48,18 +48,55 @@ final class ExamController
             2 => 300,
             default => $preset['exam_duration'] ?? null,
         };
+        $maxCount = min($maxCount, $available);
+        $defaultCount = max(1, min($defaultCount, $maxCount));
+        $defaultDuration = $duration !== null && $duration <= $maxMinutes ? $duration : null;
+        $draftCount = $request->integer('draft_count');
+        $draftMinutes = $request->integer('draft_minutes');
+        $adjusted = [];
+        if ($draftCount > 0 && $maxCount > 0) {
+            $defaultCount = min($draftCount, $maxCount);
+            if ($draftCount > $maxCount) {
+                $adjusted[] = __('A quantidade foi ajustada para :count, o máximo desta seleção.', ['count' => $maxCount]);
+            }
+        }
+        if ($request->boolean('untimed')) {
+            $defaultDuration = null;
+        } elseif ($draftMinutes >= 5) {
+            $defaultDuration = $maxMinutes >= 5 ? min($draftMinutes, $maxMinutes) : null;
+            if ($draftMinutes > $maxMinutes && $defaultDuration !== null) {
+                $adjusted[] = __('O tempo foi limitado a :minutes minutos.', ['minutes' => $defaultDuration]);
+            }
+        }
+
+        $context = StudyPaths::navigation($input);
+        $catalogPage = max(0, $request->integer('catalog_page'));
+        $back = StudyPaths::back($context);
+        if (is_string($edition)) {
+            $back = isset($context['atividade']) ? route('study.activity', $context + $filters) : route('paper.edition', $filters);
+        }
+        if ($catalogPage) {
+            $back = route('catalog.index', $filters + $context + ['page' => $catalogPage]).'#catalog-results';
+            $context['catalog_page'] = $catalogPage;
+        }
 
         return view('exam.index', [
             'filters' => $filters,
-            'context' => $path['context'] ?? [],
+            'context' => $context,
+            'days' => $catalog->dayChoices($filters),
+            'scopeTitle' => StudyPaths::scopeTitle($filters + $context) ?? __('Simulado misto'),
+            'back' => $back,
             'available' => $available,
-            'defaultCount' => max(1, min($defaultCount, $available, $maxCount)),
-            'defaultDuration' => $duration !== null && $duration <= $maxMinutes ? $duration : null,
+            'defaultCount' => $defaultCount,
+            'defaultDuration' => $defaultDuration,
+            'adjusted' => $adjusted,
             'guestExpiry' => $guestExpiry?->setTimezone('America/Sao_Paulo'),
-            'maxCount' => min($maxCount, $available),
+            'maxCount' => $maxCount,
             'maxMinutes' => $maxMinutes,
-            'sessions' => StudySession::query()->where('user_id', $actor?->userId)->where('guest_actor_id', $actor?->guestId)
-                ->where('mode', 'exam')->latest('id')->paginate(20),
+            'active' => $actor?->activeSessions('exam') ?? [],
+            'sessions' => $actor?->sessions()->where('mode', 'exam')
+                ->where(fn ($query) => $query->where('status', '<>', 'active')->orWhere('expires_at', '<=', now()))
+                ->latest('id')->paginate(20)->appends($filters + $context),
         ]);
     }
 
@@ -67,13 +104,21 @@ final class ExamController
     {
         $input = $request->except('_token');
         $path = StudyPaths::activity($input);
-        $session = StudyActorFromRequest::start($request, $action, ($path['activity']['filter'] ?? []) + $input, 'exam');
+        $session = StudyActorFromRequest::start($request, $action, StudyPaths::selection($input), 'exam');
 
         return to_route('exam.show', ['session' => $session->public_id] + ($path['context'] ?? []));
     }
 
-    public function show(string $session): View
+    public function show(string $session, Request $request): View
     {
-        return view('exam.show', ['publicId' => $session]);
+        $study = StudyActorFromRequest::resolve($request)->sessions()->where('mode', 'exam')
+            ->where('public_id', $session)->firstOrFail();
+        $context = $study->filters + $request->query();
+
+        return view('exam.show', [
+            'publicId' => $session,
+            'activityTitle' => StudyPaths::title($context),
+            'back' => $study->returnUrl('exam.index'),
+        ]);
     }
 }

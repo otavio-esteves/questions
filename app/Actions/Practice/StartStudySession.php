@@ -9,6 +9,7 @@ use App\Models\QuestionRevision;
 use App\Models\StudySession;
 use App\Study\InsufficientPracticeQuestions;
 use App\Study\StudyActor;
+use App\Study\StudyPaths;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -67,6 +68,7 @@ final class StartStudySession
         $data = Validator::make($input, [
             'count' => ['sometimes', 'required', 'integer', 'between:1,'.$maxCount],
             'duration' => ['nullable', 'integer', 'between:5,'.$maxMinutes],
+            'catalog_page' => ['sometimes', 'required', 'integer', 'between:1,2147483647'],
             'question' => $mode === 'practice' ? ['sometimes', 'required', 'uuid'] : ['prohibited'],
         ])->validate();
         $count = isset($data['question']) ? 1 : (int) ($data['count'] ?? 10);
@@ -74,7 +76,9 @@ final class StartStudySession
             $query->whereHas('question', fn ($questions) => $questions->where('public_id', $data['question']));
         }
 
-        return DB::transaction(function () use ($actor, $data, $query, $filters, $mode, $count): StudySession {
+        $context = StudyPaths::navigation($input);
+
+        return DB::transaction(function () use ($actor, $data, $query, $filters, $mode, $count, $context): StudySession {
             $guestExpiry = $actor->lock();
             $limit = $mode === 'exam' ? 5 : 3;
             $active = StudySession::query()->where('mode', $mode)->where('status', 'active')
@@ -89,6 +93,7 @@ final class StartStudySession
             }
 
             $candidatesQuery = (clone $query)->select('question_revisions.id', 'question_revisions.question_id');
+            $catalog = $filters;
             $filters = $this->catalog->pinEdition($candidatesQuery, $filters);
             $reviewing = $mode === 'review' && $actor->userId !== null;
             $reviewQuestions = $reviewing ? $this->agenda->dueQuestions($actor->userId) : [];
@@ -156,12 +161,18 @@ final class StartStudySession
                     $expiresAt = $guestExpiry;
                 }
             }
+            if (isset($data['catalog_page'])) {
+                $filters['catalog'] = $catalog + $context + ['page' => (int) $data['catalog_page']];
+                if (isset($data['question'])) {
+                    $filters['catalog_question'] = $data['question'];
+                }
+            }
             $session = new StudySession;
             $session->forceFill([
                 'public_id' => (string) Str::uuid(), 'user_id' => $actor->userId, 'guest_actor_id' => $actor->guestId,
                 'mode' => $mode, 'status' => 'active', 'cursor' => 1, 'item_count' => $selected->count(),
                 'repeated_item_count' => $prioritizeUnseen ? $selected->whereNotNull('last_seen')->count() : 0,
-                'filters' => $filters, 'started_at' => $time, 'expires_at' => $expiresAt,
+                'filters' => $filters + $context, 'started_at' => $time, 'expires_at' => $expiresAt,
             ])->save();
             $items = [];
             foreach ($selected as $index => $revision) {

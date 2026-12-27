@@ -11,7 +11,7 @@
             @endif
         </header>
         <div class="entry-actions">
-            <a id="start-study" class="button entry-start" href="{{ config('questions.preview_papers') ? route('paper.index') : (config('questions.public_preview') ? route('catalog.index').'#catalog-results' : route('study.selection')) }}">
+            <a id="start-study" class="button entry-start" href="{{ config('questions.public_preview') && ! config('questions.preview_papers') ? route('catalog.index').'#catalog-results' : route('study.selection') }}">
                 {{ __('Começar a estudar') }} <span class="choice-arrow" aria-hidden="true">→</span>
             </a>
             @if (config('questions.preview_papers'))

@@ -3,7 +3,10 @@
 @php($feedbackKind = $question['feedback_kind'] ?? 'analysis')
 <div class="feedback-body">
     @if ($showPrompt)
-        <div @class(['markdown explanation-prompt', 'official-prompt' => isset($question['edition'])])>{{ $markdown->render($question['stem'], $promptUrl) }}</div>
+        <details class="extra-options">
+            <summary>{{ __('Ver enunciado') }}</summary>
+            <div @class(['disclosure-body markdown explanation-prompt', 'official-prompt' => isset($question['edition'])])>{{ $markdown->render($question['stem'], $promptUrl) }}</div>
+        </details>
     @endif
     <div class="feedback-summary">
         @foreach ($question['options'] as $option)

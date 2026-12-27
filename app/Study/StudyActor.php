@@ -3,9 +3,12 @@
 namespace App\Study;
 
 use App\Models\GuestActor;
+use App\Models\QuestionRevision;
 use App\Models\StudySession;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 final readonly class StudyActor
 {
@@ -23,6 +26,29 @@ final readonly class StudyActor
         abort_unless($guest->expires_at->isFuture(), 404);
 
         return new self(null, $guest->id, $guest->expires_at);
+    }
+
+    /** @return Builder<StudySession> */
+    public function sessions(): Builder
+    {
+        return StudySession::query()->where('user_id', $this->userId)->where('guest_actor_id', $this->guestId);
+    }
+
+    /** @return Collection<int, StudySession> */
+    public function activeSessions(?string $mode = null): Collection
+    {
+        $label = QuestionRevision::query()->eligible()
+            ->join('session_items', 'session_items.revision_id', '=', 'question_revisions.id')
+            ->whereColumn('session_items.session_id', 'study_sessions.id')
+            ->whereColumn('session_items.position', 'study_sessions.cursor')
+            ->selectRaw("coalesce(import_metadata->'source'->>'exam', taxonomy_snapshot->'topic'->>'label')");
+
+        return $this->sessions()->where('status', 'active')
+            ->when($this->userId === null && ! config('questions.preview_papers'), fn ($query) => $query->where('mode', 'practice'))
+            ->when($mode !== null, fn ($query) => $query->where('mode', $mode))
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->select('study_sessions.*')->selectSub($label, 'current_label')
+            ->latest('id')->limit(11)->get();
     }
 
     public function lock(): ?CarbonImmutable

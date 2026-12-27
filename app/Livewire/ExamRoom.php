@@ -41,6 +41,9 @@ final class ExamRoom extends Component
     #[Locked]
     public string $notice = '';
 
+    #[Locked]
+    public bool $saveRequired = false;
+
     public ?string $selection = null;
 
     public bool $marked = false;
@@ -74,6 +77,9 @@ final class ExamRoom extends Component
             $this->dispatch('exam-updated');
         }
         $this->sync($exam);
+        if (! $advance) {
+            $this->dispatch('exam-updated');
+        }
         $this->notice = match ($status) {
             'saved' => __('Questão :number salva.', ['number' => $savedPosition]),
             'conflict' => __('A resposta mudou em outra aba. Confira a versão salva e selecione novamente se quiser alterá-la.'),
@@ -86,6 +92,8 @@ final class ExamRoom extends Component
     {
         if ($this->dirty()) {
             $this->notice = __('Salve ou desfaça as alterações antes de mudar de questão.');
+            $this->saveRequired = true;
+            $this->dispatch('exam-save-required');
 
             return;
         }
@@ -107,6 +115,8 @@ final class ExamRoom extends Component
     {
         if ($this->dirty()) {
             $this->notice = __('Salve ou desfaça as alterações antes de finalizar.');
+            $this->saveRequired = true;
+            $this->dispatch('exam-save-required');
 
             return;
         }
@@ -157,6 +167,7 @@ final class ExamRoom extends Component
         $this->version = $this->page['version'] ?? 0;
         $this->intentId = (string) Str::uuid();
         $this->notice = '';
+        $this->saveRequired = false;
     }
 
     private function dirty(): bool

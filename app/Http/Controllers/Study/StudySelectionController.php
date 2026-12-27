@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Study;
 
 use App\Actions\Catalog\ListEligibleQuestions;
-use App\Actions\Practice\PracticeItem;
 use App\Actions\Review\ReviewAgenda;
 use App\Http\StudyActorFromRequest;
 use App\Models\User;
 use App\Study\StudyPaths;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -21,24 +21,23 @@ final class StudySelectionController
 {
     public function __construct(private readonly ListEligibleQuestions $catalog) {}
 
-    public function index(PracticeItem $practice, ReviewAgenda $agenda, Request $request, ?string $objetivo = null, ?string $profissao = null): View
+    public function index(ReviewAgenda $agenda, Request $request, ?string $objetivo = null, ?string $profissao = null): View
     {
         $goals = StudyPaths::goals();
         $counts = $this->pathCounts($goals);
         if ($objetivo === null) {
             $actor = StudyActorFromRequest::existingActor($request);
-            $sessions = $actor === null ? null : $practice->activeSessions($actor);
             $user = $request->user();
 
             return view('study.selection', [
                 'title' => __('O que você quer estudar?'), 'back' => route('home').'#start-study', 'catalogLink' => true,
-                'resume' => $sessions?->firstWhere('mode', 'practice') ?? $sessions?->first(),
+                'sessions' => $actor?->activeSessions() ?? [],
                 'hasDue' => $user instanceof User && $user->hasVerifiedEmail() && $agenda->dueQuestions($user->id) !== [],
                 'choices' => collect($goals)->map(function (array $goal, string $key) use ($counts): array {
                     $activities = $goal['activities'] ?? array_merge(...array_column($goal['professions'] ?? [], 'activities'));
                     $count = $this->countActivities($activities, $counts);
 
-                    return $this->choice($key, $goal['title'], $count, $this->hasSources($activities),
+                    return $this->choice($key, $goal['title'], $count, isset($goal['professions']) && $this->hasSources($activities),
                         route('study.selection', ['objetivo' => $key]), __($goal['description']));
                 })->values(),
             ]);
@@ -69,15 +68,18 @@ final class StudySelectionController
         }
 
         return view('study.selection', [
-            'title' => $title, 'subtitle' => $subtitle, 'back' => $back,
+            'title' => $objetivo === 'enem' ? __('ENEM') : $title,
+            'subtitle' => $objetivo === 'enem' ? null : $subtitle, 'back' => $back,
+            'byEdition' => $objetivo === 'enem',
             'choices' => collect($activities)->map(function (array $activity, string $key) use ($counts, $context): array {
                 $count = $this->countActivities([$activity], $counts);
 
-                return $this->choice(
-                    $key, $activity['title'], $count, StudyPaths::sources($key) !== [],
+                $choice = $this->choice(
+                    $key, $activity['title'], $count, isset($context['profissao']) && StudyPaths::sources($key) !== [],
                     route('study.activity', $context + ['atividade' => $key]),
-                    ! isset($context['profissao']) && $count === 0 ? (string) __('Em preparação') : null,
                 );
+
+                return $choice + ['edition' => isset($activity['filter']['exam'])];
             })->values(),
         ]);
     }
@@ -88,15 +90,41 @@ final class StudySelectionController
         abort_unless($selected !== null && (! $request->query->has('profissao') || isset($selected['context']['profissao'])), 404);
         $context = $selected['context'];
         $choice = $selected['activity'];
-        [$questions, $filters] = $this->catalog->filtered($choice['filter']);
+        $selection = isset($choice['filter']['exam']) ? Arr::only($request->query(), ['exam_day', 'language', 'paper_type']) : [];
+
+        return $this->activityView($choice['filter'] + $selection, $context, __($choice['title']), __($selected['group']));
+    }
+
+    public function edition(Request $request): View|RedirectResponse
+    {
+        $selection = Arr::only($request->query(), ['exam', 'year', 'organization', 'paper_type', 'exam_day', 'language']);
+        abort_unless(is_string($selection['exam'] ?? null) && $selection['exam'] !== '', 404);
+
+        return $this->activityView($selection, [], $selection['exam'], null);
+    }
+
+    /** @param array<string, mixed> $selection
+     * @param  array<string, string>  $context
+     */
+    private function activityView(array $selection, array $context, string $title, ?string $subtitle): View|RedirectResponse
+    {
+        [$questions, $filters] = $this->catalog->filtered($selection);
         if (isset($filters['exam']) && $this->catalog->ambiguousEdition($questions)) {
             return to_route('paper.index', $filters);
         }
 
+        $edition = $filters['exam'] ?? null;
+        $back = $context !== [] ? StudyPaths::back($context) : route('paper.index').'#family-'.ListEligibleQuestions::paperFamily((string) $edition);
+        if ($context === []) {
+            $filters['edition_identity'] = 1;
+        }
+
         return view('study.activity', [
-            'title' => __($choice['title']), 'subtitle' => __($selected['group']),
+            'title' => $title, 'subtitle' => $subtitle, 'back' => $back,
+            'selectionRoute' => $context === [] ? 'paper.edition' : 'study.activity',
+            'days' => $this->catalog->dayChoices($filters),
             'context' => $context, 'filters' => $filters, 'count' => $questions->count(),
-            'isInterview' => isset($context['profissao']), 'sources' => StudyPaths::sources($atividade),
+            'isInterview' => isset($context['profissao']), 'sources' => StudyPaths::sources($context['atividade'] ?? ''),
         ]);
     }
 

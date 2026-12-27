@@ -20,12 +20,12 @@ final class PracticeController
         $input = $request->except('_token');
         $path = StudyPaths::activity($input);
         try {
-            $session = StudyActorFromRequest::start($request, $action, ($path['activity']['filter'] ?? []) + $input);
+            $session = StudyActorFromRequest::start($request, $action, StudyPaths::selection($input));
         } catch (InsufficientPracticeQuestions $shortage) {
             return response()->view('practice.confirm-count', [
                 'requested' => $shortage->requested,
                 'available' => $shortage->available,
-                'fields' => $shortage->filters + ($path['context'] ?? []),
+                'fields' => $shortage->filters + StudyPaths::navigation($input) + $request->only('catalog_page'),
             ], 409, ['Cache-Control' => 'private, no-store']);
         } catch (ValidationException $error) {
             if (! isset($error->errors()['sessions'])) {
@@ -38,11 +38,11 @@ final class PracticeController
         return to_route('practice.show', ['session' => $session->public_id] + ($path['context'] ?? []));
     }
 
-    public function index(Request $request, PracticeItem $action): View
+    public function index(Request $request): View
     {
         $actor = StudyActorFromRequest::existingActor($request);
 
-        return view('practice.index', ['sessions' => $actor === null ? [] : $action->activeSessions($actor)]);
+        return view('practice.index', ['sessions' => $actor?->activeSessions() ?? []]);
     }
 
     public function abandon(string $session, Request $request, PracticeItem $action): RedirectResponse
@@ -52,8 +52,18 @@ final class PracticeController
         return to_route('practice.index')->with('status', __('Sessão encerrada. Suas respostas registradas foram preservadas.'));
     }
 
-    public function show(string $session): View
+    public function show(string $session, Request $request): View
     {
-        return view('practice.show', ['publicId' => $session]);
+        $study = StudyActorFromRequest::resolve($request)->sessions()->whereIn('mode', ['practice', 'review'])
+            ->where('public_id', $session)->firstOrFail();
+        $context = $study->filters + $request->query();
+        $catalogUrl = $study->catalogUrl();
+
+        return view('practice.show', [
+            'publicId' => $session,
+            'activityTitle' => StudyPaths::title($context),
+            'catalogUrl' => $catalogUrl,
+            'back' => $study->returnUrl('practice.index'),
+        ]);
     }
 }

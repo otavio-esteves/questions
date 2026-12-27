@@ -3,6 +3,7 @@
 namespace App\Study;
 
 use App\Actions\Catalog\ListEligibleQuestions;
+use Illuminate\Support\Str;
 
 /**
  * @phpstan-type Activity array{title: string, filter: array{area?: string, topic?: string, exam?: string, exam_series?: string}, exam_count?: int, exam_duration?: int}
@@ -51,20 +52,20 @@ final class StudyPaths
             'cnh' => [
                 'title' => 'CNH', 'description' => 'Prova teórica de habilitação',
                 'activities' => [
-                    'prova-teorica' => ['title' => 'Simulado de prova teórica', 'filter' => ['exam' => ListEligibleQuestions::CNH_BANK], 'exam_count' => 30, 'exam_duration' => 60],
-                    'motorista' => ['title' => 'Concurso para Motorista II', 'filter' => ['exam' => ListEligibleQuestions::MOTORISTA], 'exam_count' => 40, 'exam_duration' => 180],
-                    'agente-de-transito' => ['title' => 'Concurso para Agente de Fiscalização de Trânsito', 'filter' => ['exam' => ListEligibleQuestions::AGENTE_TRANSITO], 'exam_count' => 48, 'exam_duration' => 180],
+                    'prova-teorica' => ['title' => 'Prova teórica da CNH', 'filter' => ['exam' => ListEligibleQuestions::CNH_BANK], 'exam_count' => 30, 'exam_duration' => 60],
                     'sinalizacao' => ['title' => 'Placas, cores e caminhos', 'filter' => ['topic' => 'sinalizacao-e-circulacao']],
-                    'direcao-segura' => ['title' => 'Na direção da segurança', 'filter' => ['topic' => 'direcao-segura']],
+                    'direcao-segura' => ['title' => 'Na direção da segurança', 'filter' => ['topic' => 'na-direcao-da-seguranca']],
                     'convivencia' => ['title' => 'Escolhas e consequências', 'filter' => ['topic' => 'escolhas-e-consequencias']],
                     'cuidados' => ['title' => 'Cuidar, agir e preservar', 'filter' => ['topic' => 'cuidar-agir-e-preservar']],
                 ],
             ],
             'concurso-x' => [
-                'title' => 'Concursos públicos', 'description' => 'CPNU, INSS, raciocínio lógico e português',
+                'title' => 'Concursos públicos', 'description' => 'CPNU, INSS, Caraguatatuba e assuntos',
                 'activities' => [
                     'cpnu-3' => ['title' => 'CPNU 2025 · Ciência, dados e tecnologia', 'filter' => ['exam' => 'CPNU 2025 · Bloco 3 · Ciência, dados e tecnologia'], 'exam_count' => 89, 'exam_duration' => 300],
                     'cpnu-9' => ['title' => 'CPNU 2025 · Regulação', 'filter' => ['exam' => 'CPNU 2025 · Bloco 9 · Regulação'], 'exam_count' => 67, 'exam_duration' => 210],
+                    'agente-de-transito' => ['title' => 'Agente de Fiscalização de Trânsito · Caraguatatuba 2024', 'filter' => ['exam' => ListEligibleQuestions::AGENTE_TRANSITO], 'exam_count' => 48, 'exam_duration' => 180],
+                    'motorista' => ['title' => 'Motorista II · Caraguatatuba 2024', 'filter' => ['exam' => ListEligibleQuestions::MOTORISTA], 'exam_count' => 40, 'exam_duration' => 180],
                     'inss-2022' => ['title' => ListEligibleQuestions::INSS_2022, 'filter' => ['exam' => ListEligibleQuestions::INSS_2022], 'exam_count' => 112, 'exam_duration' => 210],
                     'raciocinio-logico' => ['title' => 'Raciocínio lógico', 'filter' => ['topic' => 'raciocinio-logico']],
                     'lingua-portuguesa' => ['title' => 'Língua portuguesa', 'filter' => ['area' => 'lingua-portuguesa']],
@@ -78,7 +79,7 @@ final class StudyPaths
                 ],
             ],
             'entrevista' => [
-                'title' => 'Entrevista', 'description' => 'Perguntas e preparação por profissão',
+                'title' => 'Entrevista', 'description' => 'Perguntas e fontes públicas por profissão',
                 'professions' => [
                     'desenvolvimento-de-software' => [
                         'title' => 'Desenvolvimento de software',
@@ -114,6 +115,9 @@ final class StudyPaths
     public static function context(array $input): array
     {
         $goalId = $input['objetivo'] ?? null;
+        if ($goalId === 'cnh' && in_array($input['atividade'] ?? null, ['motorista', 'agente-de-transito'], true)) {
+            $goalId = 'concurso-x';
+        }
         if (! is_string($goalId) || ! isset(self::goals()[$goalId])) {
             return [];
         }
@@ -154,6 +158,51 @@ final class StudyPaths
         $selected = self::activity($input);
 
         return $selected === null ? null : __($selected['group']).' · '.__($selected['activity']['title']);
+    }
+
+    /** @param array<string, mixed> $filters */
+    public static function scopeTitle(array $filters): ?string
+    {
+        $path = self::activity($filters);
+        $title = $filters['exam'] ?? null;
+        if ($path !== null && ! isset($filters['exam']) && ! array_diff_assoc($path['activity']['filter'], $filters)) {
+            $title = self::title($filters);
+        }
+        $subject = $filters['topic'] ?? $filters['discipline'] ?? $filters['area'] ?? null;
+        if ($subject !== null && ($title === null || isset($filters['exam']))) {
+            $title = $title === null ? Str::headline($subject) : $title.' · '.Str::headline($subject);
+        }
+        if ($title === null && ($filters['exam_series'] ?? null) === 'enem') {
+            return __('ENEM · Todas as edições');
+        }
+
+        return $title;
+    }
+
+    /** @param array<string, mixed> $input
+     * @return array<string, string|int>
+     */
+    public static function navigation(array $input): array
+    {
+        $context = self::activity($input)['context'] ?? [];
+        if (isset($input['exam']) && in_array($input['edition_identity'] ?? null, [1, '1'], true)) {
+            $context['edition_identity'] = 1;
+        }
+
+        return $context;
+    }
+
+    /** @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public static function selection(array $input): array
+    {
+        // No catálogo, a trilha identifica a origem. Os filtros atuais definem a seleção.
+        if (isset($input['catalog_page'])) {
+            return $input;
+        }
+
+        return (self::activity($input)['activity']['filter'] ?? []) + $input;
     }
 
     /**

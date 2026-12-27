@@ -21,7 +21,7 @@ final class RestrictPublicPreview
                 }
             }
 
-            abort_unless($request->routeIs('home', 'study.selection', 'study.activity', 'catalog.index', 'paper.index',
+            abort_unless($request->routeIs('home', 'study.selection', 'study.activity', 'catalog.index', 'paper.index', 'paper.edition',
                 'practice.*', 'study.media', 'livewire.update', 'default-livewire.update'), 404);
         }
 

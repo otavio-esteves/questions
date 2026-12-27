@@ -1,7 +1,13 @@
-@props(['question', 'label' => null])
+@props(['question', 'label' => null, 'filters' => []])
 
 <form method="post" action="{{ route('practice.start') }}">
     @csrf
     <input type="hidden" name="question" value="{{ $question }}">
-    <button class="button secondary" type="submit">{{ $label ?? __('Praticar questão') }}</button>
+    @foreach ($filters as $field => $value)
+        <input name="{{ $field }}" type="hidden" value="{{ $value }}">
+    @endforeach
+    <button class="button secondary" type="submit">
+        {{ $label ?? __('Praticar esta questão') }}
+        <span class="choice-arrow" aria-hidden="true">→</span>
+    </button>
 </form>

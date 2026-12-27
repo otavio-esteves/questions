@@ -83,6 +83,11 @@ it('usa a ordem do segundo caderno sem duplicar as questões ou aceitar tipos de
     expect($search)->toContain('name="paper_type" value="2"', 'data-edition="'.$edition.'"');
     $this->get(route('catalog.index', $filters + ['q' => 'Item']))->assertOk()
         ->assertSeeInOrder(['Item fictício 15', 'Item fictício 4', 'Item fictício 1']);
+    $this->get(route('catalog.index', $filters + ['number' => 1]))->assertOk()
+        ->assertSeeText('Questão 1 · Tipo 1, questão 15')->assertSeeText('Item fictício 15')->assertDontSeeText('Item fictício 4');
+    $this->get(route('catalog.index', ['exam' => $edition, 'number' => 1]))->assertOk()
+        ->assertSeeText('Item fictício 1')->assertDontSeeText('Item fictício 15')->assertSeeText('Caderno tipo 2');
+    $this->get(route('catalog.index', ['number' => 1]))->assertSessionHasErrors('number');
     $this->get(route('exam.index', $filters))->assertOk()->assertSeeText('Caderno tipo 2');
     $this->post(route('exam.start'), $filters + ['count' => 3])->assertRedirect();
     $items = StudySession::query()->sole()->items()->with('revision')->orderBy('position')->get();
@@ -99,12 +104,17 @@ it('mantém a seleção de temas sem trocar um treino indisponível por um PDF',
     publishCatalogDraft($draft);
 
     $this->get(route('study.selection'))->assertOk()->assertSee('id="choice-enem"', false);
+    $this->get(route('study.selection', ['objetivo' => 'concurso-y']))->assertOk()
+        ->assertSee('id="choice-resolucao-de-problemas" class="choice choice-unavailable"', false)
+        ->assertDontSeeText('Em preparação');
+    $this->get(route('study.selection', ['objetivo' => 'entrevista', 'profissao' => 'desenvolvimento-de-software']))
+        ->assertOk()->assertSeeText('Fontes públicas');
     $this->get(route('study.selection', ['objetivo' => 'enem']))
         ->assertOk()->assertSee('id="choice-matematica"', false);
     $this->get(route('study.activity', ['objetivo' => 'enem', 'atividade' => 'matematica']))
         ->assertOk()->assertSeeText('As questões desta atividade estão em preparação para o treino.')
         ->assertDontSeeText('Abrir prova')->assertDontSeeText('Gabarito oficial')
-        ->assertDontSeeText('Começar treino');
+        ->assertDontSeeText('Treinar 1 questão');
     $this->get(route('study.activity', [
         'objetivo' => 'entrevista', 'profissao' => 'desenvolvimento-de-software', 'atividade' => 'entrevista-comportamental',
     ]))->assertOk()->assertSeeText('O que você busca na próxima vaga?')->assertDontSeeText('Gabarito oficial');
@@ -134,9 +144,10 @@ it('permite ao visitante da prévia responder e conferir a alternativa correta n
     $edition = 'Prova de teste';
     $draft = catalogOfficialDraft('Enunciado da prova de teste', $edition);
     publishCatalogDraft($draft);
-    $this->get(route('paper.index'))->assertOk()->assertSee(route('catalog.index', ['exam' => $edition]))
+    $this->get(route('paper.index'))->assertOk()->assertSee(route('paper.edition', ['exam' => $edition]))
         ->assertDontSeeText('Montar simulado');
-    $this->get(route('catalog.index'))->assertOk()->assertSeeText($draft->stem_md)->assertSeeText('Praticar questão');
+    $this->get(route('paper.edition', ['exam' => $edition]))->assertOk()->assertSeeText('Ver questões')->assertDontSeeText('Montar simulado');
+    $this->get(route('catalog.index'))->assertOk()->assertSeeText($draft->stem_md)->assertSeeText('Praticar esta questão');
     $this->post(route('practice.start'), ['question' => $draft->question->public_id])->assertRedirect();
     $session = StudySession::query()->sole();
     $wrong = $draft->options()->where('is_correct', false)->sole();
@@ -167,8 +178,10 @@ it('lista em provas somente edições com questões disponíveis e abre os fluxo
 
     $this->get(route('study.selection'))->assertOk()->assertSee(route('paper.index'));
     $this->get(route('paper.index'))->assertOk()->assertSeeText($edition)->assertSeeText('2 questões no banco')
-        ->assertSee(route('catalog.index', ['exam' => $edition]))->assertSee(route('exam.index', ['exam' => $edition]))
+        ->assertSee(route('paper.edition', ['exam' => $edition]))
         ->assertDontSeeText('Edição sem questões disponíveis')->assertDontSee('.pdf');
+    $this->get(route('paper.edition', ['exam' => $edition]))->assertOk()
+        ->assertSeeText('Treinar 2 questões')->assertSeeText('Montar simulado')->assertSeeText('Ver questões');
     $this->get('/provas/exemplo/tipo-1')->assertStatus(303)->assertRedirect(route('paper.index'));
 
     $this->actingAs(User::factory()->create())->get(route('exam.index', ['exam' => $edition]))
@@ -182,7 +195,7 @@ it('oferece os mesmos padrões de simulado por edição e por trilha', function 
     foreach (range(44, 47) as $number) {
         $edition = $number.'º Exame de Ordem Unificado';
         publishCatalogDraft(catalogOfficialDraft('Questão da edição '.$number, $edition));
-        $this->get(route('paper.index'))->assertSee(route('exam.index', ['exam' => $edition]));
+        $this->get(route('paper.index'))->assertSee(route('paper.edition', ['exam' => $edition]));
         $this->get(route('study.selection', ['objetivo' => 'oab']))->assertSeeText($number.'º Exame de Ordem');
         $this->get(route('study.activity', ['objetivo' => 'oab', 'atividade' => $number.'-exame']))
             ->assertOk()->assertSeeText('1 questão disponível');
@@ -199,7 +212,7 @@ it('oferece os mesmos padrões de simulado por edição e por trilha', function 
     foreach ([['exam' => $bank], ['objetivo' => 'cnh', 'atividade' => 'prova-teorica']] as $filters) {
         $this->get(route('exam.index', $filters))->assertOk()->assertViewHas('available', 31)
             ->assertViewHas('defaultCount', 30)->assertViewHas('defaultDuration', 60)
-            ->assertSeeText('Você pode ajustar os dois valores.');
+            ->assertSeeText('Sem cronômetro')->assertSeeText('Correção no final');
     }
     $this->post(route('exam.start'), ['exam' => $bank, 'count' => 2])->assertRedirect();
     $this->assertDatabaseHas('study_sessions', ['item_count' => 2, 'expires_at' => null]);
@@ -225,7 +238,7 @@ it('ativa uma questão oficial no treino comum sem parecer e limita direitos pen
 
     $topic = ['objetivo' => 'enem', 'atividade' => 'matematica'];
     $this->get(route('study.activity', $topic))->assertOk()
-        ->assertSeeText('1 questão disponível')->assertSeeText('Começar treino')->assertDontSeeText('Prévia local');
+        ->assertSeeText('1 questão disponível')->assertSeeText('Treinar 1 questão')->assertDontSeeText('Prévia local');
     $this->get(route('catalog.index'))->assertSeeText($draft->stem_md);
     $response = $this->post(route('practice.start'), $topic + ['count' => 1])->assertRedirect();
     $id = basename((string) parse_url($response->headers->get('Location'), PHP_URL_PATH));
@@ -249,12 +262,30 @@ it('ativa uma questão oficial no treino comum sem parecer e limita direitos pen
         ->assertDontSeeText('MARCADOR_PRIVADO_EXPLICACAO');
 });
 
+it('mantém a trilha da CNH ligada ao assunto do catálogo e os concursos nos endereços antigos', function (): void {
+    $topic = LearningObjective::query()->where('key', 'multiplos-de-quatro')->sole()->topic;
+    $topic->forceFill(['slug' => 'na-direcao-da-seguranca', 'label' => 'Na direção da segurança'])->save();
+    publishCatalogDraft(catalogOfficialDraft('Questão de segurança', ListEligibleQuestions::CNH_BANK));
+    $other = catalogOfficialDraft('Questão de concurso', ListEligibleQuestions::MOTORISTA);
+    $taxonomy = $other->taxonomy_snapshot;
+    $taxonomy['topic'] = ['key' => 'outro-assunto', 'label' => 'Outro assunto'];
+    $other->forceFill(['taxonomy_snapshot' => $taxonomy, 'content_hash' => EditorialRevision::hash($other)])->save();
+    publishCatalogDraft($other);
+    $this->get(route('study.selection', ['objetivo' => 'cnh']))->assertOk()
+        ->assertDontSeeText('Motorista II')->assertSeeText('Prova teórica da CNH')
+        ->assertSeeTextInOrder(['Na direção da segurança', '1 questão disponível']);
+    $this->get(route('study.selection', ['objetivo' => 'concurso-x']))->assertOk()->assertSeeText('Motorista II');
+    $this->get(route('study.activity', ['objetivo' => 'cnh', 'atividade' => 'motorista']))->assertOk()->assertSeeText('Motorista II');
+    $this->get(route('study.activity', ['objetivo' => 'cnh', 'atividade' => 'direcao-segura']))->assertOk()
+        ->assertViewHas('filters', ['topic' => 'na-direcao-da-seguranca'])->assertViewHas('count', 1);
+});
+
 it('mantém o recorte do ENEM por área na trilha, no catálogo, no treino e no simulado', function (): void {
     config(['questions.official_catalog_only' => true]);
     $other = catalogOfficialDraft('Questão de outro concurso na mesma área', 'Concurso fictício 2024');
     publishCatalogDraft($other);
     $path = ['objetivo' => 'enem', 'atividade' => 'matematica'];
-    $this->get(route('study.activity', $path))->assertOk()->assertDontSeeText('Começar treino');
+    $this->get(route('study.activity', $path))->assertOk()->assertDontSeeText('Treinar 1 questão');
 
     $enem = catalogOfficialDraft('Questão fictícia da edição ENEM', 'ENEM 2024');
     publishCatalogDraft($enem);

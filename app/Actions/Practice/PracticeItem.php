@@ -11,7 +11,6 @@ use App\Models\StudySession;
 use App\Study\StudyActor;
 use Carbon\CarbonImmutable;
 use Closure;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -26,15 +25,6 @@ use stdClass;
 final class PracticeItem
 {
     public function __construct(private readonly ReviewAgenda $agenda) {}
-
-    /** @return Collection<int, StudySession> */
-    public function activeSessions(StudyActor $actor): Collection
-    {
-        return StudySession::query()->whereIn('mode', ['practice', 'review'])->where('status', 'active')
-            ->where('user_id', $actor->userId)->where('guest_actor_id', $actor->guestId)
-            ->where('expires_at', '>', now())->latest('id')->limit(6)
-            ->get(['id', 'public_id', 'mode', 'cursor', 'item_count', 'started_at']);
-    }
 
     public function abandon(StudyActor $actor, string $publicId): void
     {

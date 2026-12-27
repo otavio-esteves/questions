@@ -5,22 +5,36 @@
         </header>
         <x-personal-study-nav />
         <x-editorial-errors />
-        <form class="catalog-filters" method="get" action="{{ route('study.history') }}">
-            <div class="catalog-filter-grid">
-                <div class="field">
-                    <label for="outcome">{{ __('Resultado registrado') }}</label>
-                    <select name="outcome" id="outcome">
-                        <option value="">{{ __('Todos') }}</option>
-                        @foreach (['correct', 'incorrect', 'selected_incorrect', 'unknown', 'blank', 'invalid'] as $outcome)
-                            <option value="{{ $outcome }}" @selected(request('outcome') === $outcome)>{{ __('study.history_filters.'.$outcome) }}</option>
-                        @endforeach
-                    </select>
+        <details class="extra-options">
+            <summary>
+                {{ __('Filtrar histórico') }}
+                @if (request()->filled('outcome'))
+                    · {{ __('study.history_filters.'.request('outcome')) }}
+                @endif
+                @if (request()->filled('from') || request()->filled('through'))
+                    · {{ __('Período selecionado') }}
+                @endif
+            </summary>
+            <form class="catalog-filters disclosure-body" method="get" action="{{ route('study.history') }}">
+                <div class="catalog-filter-grid">
+                    <div class="field">
+                        <label for="outcome">{{ __('Resultado registrado') }}</label>
+                        <select name="outcome" id="outcome">
+                            <option value="">{{ __('Todos') }}</option>
+                            @foreach (['correct', 'incorrect', 'selected_incorrect', 'unknown', 'blank', 'invalid'] as $outcome)
+                                <option value="{{ $outcome }}" @selected(request('outcome') === $outcome)>{{ __('study.history_filters.'.$outcome) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="field"><label for="from">{{ __('De') }}</label><input id="from" name="from" type="date" value="{{ request('from') }}"></div>
+                    <div class="field"><label for="through">{{ __('Até') }}</label><input id="through" name="through" type="date" value="{{ request('through') }}"></div>
                 </div>
-                <div class="field"><label for="from">{{ __('De') }}</label><input id="from" name="from" type="date" value="{{ request('from') }}"></div>
-                <div class="field"><label for="through">{{ __('Até') }}</label><input id="through" name="through" type="date" value="{{ request('through') }}"></div>
-            </div>
-            <div class="catalog-actions"><button class="button" type="submit">{{ __('Filtrar histórico') }}</button></div>
-        </form>
+                <div class="catalog-actions">
+                    <button class="button" type="submit">{{ __('Aplicar filtros') }}</button>
+                    <a class="button secondary" href="{{ route('study.history') }}">{{ __('Limpar filtros') }}</a>
+                </div>
+            </form>
+        </details>
         <ul class="catalog-list">
             @forelse ($entries as $entry)
                 <li>

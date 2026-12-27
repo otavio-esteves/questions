@@ -1,8 +1,4 @@
-@php
-    $context = request()->query();
-    $activityTitle = \App\Study\StudyPaths::title($context);
-@endphp
-<x-layout :title="__('Treino')" :back="\App\Study\StudyPaths::back($context)" mode="study">
+<x-layout :title="__('Treino')" :back="$back" :back-label="$back === route('practice.index') ? __('Voltar às sessões') : null" mode="study">
     @vite('resources/js/study-math.js')
-    <div data-study-room><livewire:practice-session :public-id="$publicId" :activity-title="$activityTitle" :question-position="request()->integer('questao')" /></div>
+    <div data-study-room><livewire:practice-session :public-id="$publicId" :activity-title="$activityTitle" :catalog-url="$catalogUrl" :question-position="request()->integer('questao')" /></div>
 </x-layout>

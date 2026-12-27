@@ -94,12 +94,17 @@ it('mantém a retomada na prévia após inatividade e encerra o acesso no vencim
     $updated = DB::table('sessions')->where('id', $cookie->getValue())->update(['last_activity' => now()->subMinutes(121)->timestamp]);
     expect($updated)->toBe(1);
     Session::forgetDrivers();
-    $this->get(route('exam.index'))->assertOk()->assertSee($url)->assertSeeText('Retomar simulado');
+    $this->get(route('exam.index'))->assertOk()->assertSee($url)->assertSeeText('Continuar simulado');
+    $this->get(route('study.selection'))->assertOk()->assertSee($url)
+        ->assertSeeTextInOrder(['Prova de teste', 'Questão 1 de 1', 'Continuar simulado', 'O que você quer estudar?']);
+    $this->get(route('practice.index'))->assertOk()->assertSee($url)->assertSeeText('Continuar simulado')
+        ->assertDontSeeText('Nenhuma sessão em andamento.');
     $this->get($url)->assertOk()->assertSeeText('Questão de retomada');
 
     $this->travelTo($guest->expires_at);
     $this->get($url)->assertNotFound();
     $this->get(route('exam.index'))->assertOk()->assertDontSee($url);
+    $this->get(route('study.selection'))->assertOk()->assertDontSee($url);
 })->with([330, null]);
 
 it('limita o cronômetro à validade do visitante e mantém a opção sem tempo', function (): void {
@@ -151,6 +156,18 @@ it('oferece simulado opcional sem tempo, fixa itens e protege a sessão e a corr
     $this->assertDatabaseHas('session_items', ['id' => $first->id, 'marked' => true, 'version' => 1, 'selected_option_id' => $correct->id]);
     $this->assertDatabaseCount('attempts', 0);
     $this->actingAs(User::factory()->create())->get(route('exam.show', $session->public_id))->assertNotFound();
+});
+
+it('mantém a identificação mista e o contexto original após navegar no simulado', function (): void {
+    $this->actingAs($this->student);
+    $this->get(route('exam.index'))->assertOk()->assertSeeText('Simulado misto');
+    $this->post(route('exam.start'), ['count' => 2])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $this->get(route('study.selection'))->assertSeeText('Simulado misto');
+    Livewire::test(ExamRoom::class, ['publicId' => $session->public_id])->call('jump', 2);
+    $this->get(route('study.selection'))->assertSeeTextInOrder(['Simulado misto', 'Questão 2 de 2']);
+    $this->get(route('exam.index', ['draft_count' => 5, 'untimed' => 1]))
+        ->assertViewHas('defaultCount', 2)->assertSeeText('A quantidade foi ajustada para 2');
 });
 
 it('limita a configuração personalizada na tela e na criação', function (): void {

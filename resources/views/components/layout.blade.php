@@ -1,4 +1,4 @@
-@props(['title' => null, 'back' => null, 'mode' => null])
+@props(['title' => null, 'back' => null, 'backLabel' => null, 'mode' => null])
 
 <!doctype html>
 <html lang="pt-BR">
@@ -19,14 +19,19 @@
             @endif
             @if ($mode !== 'home')
                 <nav class="study-nav" aria-label="{{ __('Estudo') }}">
-                    <a href="{{ route('study.selection') }}" @if (request()->routeIs('study.selection', 'study.activity')) aria-current="page" @endif>{{ __('Estudar') }}</a>
+                    @php
+                        $personalExams = request()->routeIs('exam.index') && !config('questions.public_preview') && !request()->hasAny(['exam', 'objetivo', 'catalog_page']);
+                        $activityExam = request()->routeIs('exam.index') && request()->filled('objetivo');
+                        $catalogExam = request()->routeIs('exam.index') && request()->filled('catalog_page');
+                    @endphp
+                    <a href="{{ route('study.selection') }}" @if (request()->routeIs('study.selection', 'study.activity') || $activityExam) aria-current="page" @endif>{{ __('Estudar') }}</a>
                     @if (!config('questions.public_preview') || config('questions.preview_papers'))
-                        <a href="{{ route('paper.index') }}" @if (request()->routeIs('paper.*', 'exam.*')) aria-current="page" @endif>{{ __('Provas') }}<span class="sr-only"> {{ __('e simulados') }}</span></a>
+                        <a href="{{ route('paper.index') }}" @if (request()->routeIs('paper.*', 'exam.*') && !$personalExams && !$activityExam && !$catalogExam) aria-current="page" @endif>{{ __('Provas') }}<span class="sr-only"> {{ __('e simulados') }}</span></a>
                     @endif
-                    <a href="{{ route('catalog.index') }}" @if (request()->routeIs('catalog.*')) aria-current="page" @endif>{{ __('Questões') }}</a>
-                    <a href="{{ route('practice.index') }}" @if (request()->routeIs('practice.*')) aria-current="page" @endif>{{ __('Treinos') }}</a>
+                    <a href="{{ route('catalog.index') }}" @if (request()->routeIs('catalog.*') || $catalogExam) aria-current="page" @endif>{{ __('Questões') }}</a>
+                    <a href="{{ route('practice.index') }}" @if (request()->routeIs('practice.*')) aria-current="page" @endif>{{ __('Sessões') }}</a>
                     @if (auth()->user()?->hasVerifiedEmail())
-                        <a href="{{ route('study.history') }}" @if (request()->routeIs('study.history', 'study.bookmarks', 'study.errors', 'study.performance', 'review.*')) aria-current="page" @endif>{{ __('Meu estudo') }}</a>
+                        <a href="{{ route('study.history') }}" @if ($personalExams || request()->routeIs('study.history', 'study.bookmarks', 'study.errors', 'study.performance', 'review.*')) aria-current="page" @endif>{{ __('Meu estudo') }}</a>
                     @endif
                 </nav>
             @endif
@@ -74,7 +79,7 @@
         @php($back ??= request()->routeIs('editorial.index') ? route('home') : null)
         @if ($back)
             <div class="context-back">
-                <a class="button compact-button back-link" href="{{ $back }}"><span aria-hidden="true">←</span> {{ __('Voltar') }}</a>
+                <a class="button compact-button back-link" href="{{ $back }}"><span aria-hidden="true">←</span> {{ $backLabel ?? __('Voltar') }}</a>
             </div>
         @endif
         {{ $slot }}

@@ -355,7 +355,8 @@ it('distingue edições homônimas e pagina a lista de provas e o seletor do cat
     $filter = ['exam' => 'Prova anual'];
     $selected = $filter + ['year' => 2025, 'organization' => 'Banca B'];
     $this->get(route('paper.index', $filter))->assertOk()->assertSeeText('Prova anual · 2024 · Banca A')
-        ->assertSeeText('Prova anual · 2025 · Banca B')->assertSee(route('exam.index', $selected));
+        ->assertSeeText('Prova anual · 2025 · Banca B')->assertSee(route('paper.edition', $selected));
+    $this->get(route('paper.edition', $selected))->assertOk()->assertSeeText('Treinar 1 questão');
     $this->actingAs(User::factory()->create())->get(route('exam.index', $filter))->assertRedirect(route('paper.index', $filter));
     $this->post(route('exam.start'), $filter + ['count' => 2])->assertSessionHasErrors('exam');
     $this->post(route('practice.start'), $filter + ['year' => 2025, 'count' => 1])->assertSessionHasErrors('exam');
@@ -425,6 +426,12 @@ it('separa os dias do ENEM e fixa apenas a língua escolhida no simulado', funct
     $this->get(route('exam.index', $dayOne))->assertOk()->assertViewHas('available', 1);
     $this->get(route('catalog.index', $filters + ['area' => 'linguagens']))->assertOk()
         ->assertSee(route('catalog.index', $edition + ['exam_day' => 2]));
+    $this->get(route('catalog.index', $dayOne + ['area' => 'linguagens', 'number' => 1]))->assertOk()
+        ->assertSeeText('Item fictício Inglês')->assertDontSeeText('Item fictício Espanhol')
+        ->assertSeeText('Remover filtros incompatíveis');
+    $this->get(route('paper.edition', $edition))->assertOk()->assertSeeText('Escolha o dia e o idioma')
+        ->assertDontSeeText('Montar simulado');
+    $this->get(route('paper.edition', $dayOne))->assertOk()->assertSeeText('Treinar 1 questão')->assertSeeText('Montar simulado');
     $this->get(route('catalog.index', $edition))->assertOk()->assertSeeText('Escolha o dia e o idioma');
     $this->post(route('practice.start'), $edition + ['count' => 1])->assertRedirect();
     $practice = StudySession::where('mode', 'practice')->sole();

@@ -70,6 +70,15 @@ async function assertAlignment(page) {
     if (layout.reduced) assert.equal(layout.motion, 'none');
 }
 
+async function assertControlRow(page, selector) {
+    const boxes = await page.locator(selector).evaluateAll(elements => elements.map(element => {
+        const { top, bottom } = element.getBoundingClientRect();
+        return { top, bottom };
+    }));
+    assert.equal(boxes.length, 2, selector);
+    assert.ok(Math.abs(boxes[0].top - boxes[1].top) < 1 && Math.abs(boxes[0].bottom - boxes[1].bottom) < 1, selector);
+}
+
 (async () => {
     const browser = await engine.launch({ executablePath: process.env.QUESTIONS_BROWSER_BINARY });
     try {
@@ -97,7 +106,9 @@ async function assertAlignment(page) {
             assert.equal(csrf.status(), 419, 'um formulário sem token CSRF deve ser recusado pelo servidor');
             await page.goto(new URL('/questoes', origin).href);
             await assertAccessible(page, 'catálogo');
-            const firstPractice = await page.getByRole('button', { name: 'Praticar questão', exact: true }).first().boundingBox();
+            await assertControlRow(page, '.catalog-search input, .catalog-search button');
+            await assertControlRow(page, '.question-list li:first-child button, .question-list li:first-child summary');
+            const firstPractice = await page.getByRole('button', { name: 'Praticar esta questão', exact: true }).first().boundingBox();
             assert.ok(firstPractice.y + firstPractice.height <= 740, 'a primeira questão pode ser praticada na primeira tela');
             if (width === 320) {
                 await page.getByText('Refinar filtros', { exact: true }).click();
@@ -111,14 +122,11 @@ async function assertAlignment(page) {
                 await page.getByLabel('Buscar no enunciado').fill('divisível por quatro');
                 await page.getByRole('button', { name: 'Buscar', exact: true }).click();
                 await page.waitForURL(url => url.searchParams.get('q') === 'divisível por quatro');
-                await page.getByRole('button', { name: 'Praticar questão', exact: true }).first().waitFor();
+                await page.getByRole('button', { name: 'Praticar esta questão', exact: true }).first().waitFor();
             }
 
             await page.goto(new URL('/questoes?area=ciencias-da-natureza', origin).href);
-            await page.getByRole('button', { name: 'Começar treino' }).click();
-            await page.getByRole('heading', { name: 'Ajustar quantidade de questões' }).waitFor();
-            await assertAccessible(page, 'confirmação de treino menor');
-            await page.getByRole('button', { name: 'Começar com 1 questão' }).press('Enter');
+            await page.getByRole('button', { name: 'Treinar 1 questão' }).press('Enter');
             await page.waitForURL('**/treino/*');
             const shortPractice = page.url();
             await page.goto(origin.href);
@@ -135,7 +143,7 @@ async function assertAlignment(page) {
             });
             await page.getByRole('heading', { name: 'O que você quer estudar?' }).waitFor();
             await assertAlignment(page);
-            await page.getByRole('link', { name: 'Treinos', exact: true }).waitFor();
+            await page.getByRole('link', { name: 'Sessões', exact: true }).waitFor();
             const resume = page.getByRole('link', { name: 'Continuar treino' });
             await resume.click();
             await page.locator('[data-question-position="1"]').waitFor();
@@ -150,6 +158,8 @@ async function assertAlignment(page) {
             await page.waitForFunction(() => document.activeElement.id === 'practice-explanation');
             await page.getByRole('button', { name: 'Voltar ao resultado' }).click();
             await page.waitForFunction(() => document.activeElement.id === 'practice-review-1');
+            await page.getByRole('link', { name: 'Voltar aos resultados da busca' }).click();
+            await page.waitForURL(url => url.searchParams.get('area') === 'ciencias-da-natureza' && url.hash === '#catalog-results');
             await page.getByRole('link', { name: 'Estudar', exact: true }).click();
             await page.locator('header.site-header .brand').waitFor();
             await page.getByRole('link', { name: /^Entrevista/ }).click();
@@ -161,12 +171,12 @@ async function assertAlignment(page) {
             await page.waitForFunction(() => document.activeElement.id === 'choice-desenvolvimento-de-software');
             await page.getByRole('link', { name: 'Voltar', exact: true }).click();
             await page.getByRole('link', { name: /^ENEM/ }).click();
-            await page.getByRole('heading', { name: 'Escolha o assunto' }).waitFor();
+            await page.getByRole('heading', { name: 'Por área' }).waitFor();
             await page.getByRole('link', { name: /^Matemática/ }).click();
             assert.match(page.url(), /estudar\/enem\/atividade\/matematica$/);
-            const pathCatalog = await page.getByRole('link', { name: 'Ver todas as questões' }).getAttribute('href');
+            const pathCatalog = await page.getByRole('link', { name: 'Ver questões' }).getAttribute('href');
             assert.equal(new URL(pathCatalog, origin).searchParams.get('exam_series'), 'enem');
-            await page.getByRole('button', { name: 'Começar treino' }).click();
+            await page.getByRole('button', { name: /^Treinar \d+ questões/ }).click();
             assert.equal(await page.getByRole('dialog').count(), 0);
             const prompt = page.getByRole('heading', { name: /Qual destes números/ });
             await prompt.waitFor();
@@ -181,6 +191,9 @@ async function assertAlignment(page) {
             await page.getByRole('button', { name: 'Enviar resposta' }).click();
             if (lostPractice) await retrySubmission(page, lostPractice);
             await page.getByRole('button', { name: 'Ver explicação', exact: true }).waitFor();
+            assert.equal(await page.getByText('Ver enunciado').evaluate(el => el.closest('details').open), false);
+            const feedback = await page.getByRole('button', { name: 'Ver explicação', exact: true }).boundingBox();
+            assert.ok(feedback.y >= 0 && feedback.y + feedback.height <= 740);
             await page.waitForFunction(() => document.activeElement.id === 'practice-heading');
             assert.equal(await page.locator('#practice-explanation').count(), 0);
             assert.equal(await page.getByRole('heading', { name: 'Análise das alternativas' }).count(), 0);
@@ -215,13 +228,42 @@ async function assertAlignment(page) {
             await page.getByLabel('Senha', { exact: true }).fill('senha-ficticia-do-laboratorio');
             await page.getByRole('button', { name: 'Entrar', exact: true }).click();
             await page.waitForURL(url => url.pathname === '/simulados' && url.searchParams.get('atividade') === 'matematica');
+            await page.goto(new URL('/provas', origin).href);
+            await page.locator('#family-enem').waitFor();
+            await assertAccessible(page, 'cartões de provas');
+            await page.getByRole('link', { name: /^ENEM 2099/ }).click();
+            await page.waitForLoadState('load');
+            await assertControlRow(page, '.day-picker a:nth-child(-n+2)');
+            await page.getByRole('link', { name: '2º dia' }).click();
+            await page.getByRole('link', { name: 'Montar simulado' }).click();
+            await page.getByLabel('Quantidade de questões').waitFor();
+            await page.getByLabel('Quantidade de questões').fill('5');
+            await page.getByRole('checkbox', { name: 'Sem cronômetro' }).check();
+            await page.getByRole('link', { name: '1º dia · Inglês' }).click();
+            await page.getByRole('link', { name: '2º dia' }).click();
+            assert.equal(await page.getByLabel('Quantidade de questões').inputValue(), '5');
+            assert.equal(await page.getByRole('checkbox', { name: 'Sem cronômetro' }).isChecked(), true);
+            await page.setViewportSize({ width: 768, height: 844 });
+            await assertReflow(page);
+            await assertControlRow(page, '#count, #duration');
+            const overlap = await page.evaluate(() => {
+                const profile = document.querySelector('.profile').getBoundingClientRect();
+                const nav = document.querySelector('.study-nav').getBoundingClientRect();
+                return profile.bottom > nav.top && profile.left < nav.right;
+            });
+            assert.equal(overlap, false, 'Perfil e navegação ocupam áreas distintas no tablet');
+            await page.setViewportSize({ width, height: 740 });
             await page.goto(new URL('/estudar/enem', origin).href);
             await page.getByRole('link', { name: /^Matemática/ }).click();
             assert.match(page.url(), /estudar\/enem\/atividade\/matematica$/);
-            await page.getByRole('button', { name: 'Começar treino' }).waitFor();
+            await page.getByRole('button', { name: /^Treinar \d+ questões/ }).waitFor();
             await page.getByRole('link', { name: 'Montar simulado' }).click();
             assert.match(page.url(), /simulados\?/);
             await page.getByLabel('Quantidade de questões').fill('3');
+            const untimed = page.getByRole('checkbox', { name: 'Sem cronômetro' });
+            await untimed.check();
+            assert.equal(await page.getByLabel('Tempo em minutos').isDisabled(), true);
+            await untimed.uncheck();
             await page.getByLabel('Tempo em minutos').fill('5');
             await page.getByRole('button', { name: 'Iniciar simulado' }).click();
             const timer = page.getByRole('timer');
@@ -252,13 +294,27 @@ async function assertAlignment(page) {
             const protectsDraft = await page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
             assert.equal(protectsDraft, true);
             assert.equal(mutations, beforeNetwork);
+            await page.getByRole('button', { name: 'Questão seguinte' }).press('Enter');
+            await page.waitForFunction(() => document.activeElement.getAttribute('aria-labelledby') === 'save-warning');
+            const warning = await page.locator('#save-warning').boundingBox();
+            assert.ok(warning.y >= 0 && warning.y + warning.height <= 740);
+            assert.equal(await answers.nth(1).isChecked(), true);
+            assert.equal(mutations, beforeNetwork + 1);
+            await page.getByRole('button', { name: 'Salvar alterações' }).click();
+            await page.locator('#save-warning').waitFor({ state: 'detached' });
+            assert.equal(mutations, beforeNetwork + 2);
+            await page.getByRole('button', { name: 'Salvar e avançar' }).waitFor();
+            await page.waitForFunction(() => !document.querySelector('[data-submission-pending="true"]'));
             const lostExam = width === 320 ? await loseSubmissionResponse(page, false) : null;
             await page.getByRole('button', { name: 'Salvar e avançar' }).click();
             if (lostExam) await retrySubmission(page, lostExam);
-            await page.getByText('Questão 1 salva.', { exact: true }).waitFor();
-            assert.equal(mutations, beforeNetwork + (lostExam ? 2 : 1));
             await page.locator('[data-question-position="2"]').waitFor();
-            await page.reload();
+            await page.getByText('Questão 1 salva.', { exact: true }).waitFor();
+            assert.equal(mutations, beforeNetwork + 2 + (lostExam ? 2 : 1));
+            const examUrl = page.url();
+            await page.getByRole('link', { name: 'Estudar', exact: true }).click();
+            await page.locator('a[href$="' + new URL(examUrl).pathname + '"]').click();
+            assert.equal(new URL(page.url()).pathname, new URL(examUrl).pathname);
             await page.locator('[data-question-position="2"]').waitFor();
             const map = page.getByText('Mapa do simulado', { exact: false });
             await map.click();
@@ -319,6 +375,13 @@ async function assertAlignment(page) {
             await page.goto(new URL('/historico', origin).href);
             await page.getByRole('heading', { name: 'Histórico' }).waitFor();
             await assertAlignment(page);
+            assert.equal(await page.getByLabel('Resultado registrado').isVisible(), false);
+            await page.getByText('Filtrar histórico').press('Enter');
+            await page.getByLabel('Resultado registrado').selectOption('correct');
+            await page.getByRole('button', { name: 'Aplicar filtros' }).click();
+            await page.waitForURL(url => url.searchParams.get('outcome') === 'correct');
+            await page.getByRole('link', { name: 'Simulados', exact: true }).click();
+            await page.locator('.study-nav a[aria-current="page"]').getByText('Meu estudo').waitFor();
             await page.goto(new URL('/revisoes', origin).href);
             await page.getByRole('heading', { name: 'Revisões' }).waitFor();
             await page.goto(new URL('/desempenho', origin).href);

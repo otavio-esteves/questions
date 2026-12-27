@@ -107,7 +107,8 @@ it('permite escolher entre retomar e encerrar quando o limite de treinos é atin
     $first = StudySession::query()->oldest('id')->firstOrFail();
     app(PracticeItem::class)->submit(practiceActor($student), $first->public_id, 1, (string) Str::uuid(), 'unknown', null);
     $this->post(route('practice.start'), ['count' => 1])->assertRedirect(route('practice.index'));
-    $this->get(route('practice.index'))->assertOk()->assertSeeText('Retomar sessão')->assertSeeText('Encerrar sessão');
+    $this->get(route('practice.index'))->assertOk()->assertSeeText('Continuar treino')
+        ->assertSeeTextInOrder(['Encerrar sessão', 'As respostas registradas serão preservadas.', 'Confirmar encerramento']);
 
     $this->actingAs(User::factory()->create())->post(route('practice.abandon', $first->public_id))->assertNotFound();
     $this->actingAs($student)->post(route('practice.abandon', $first->public_id))->assertRedirect(route('practice.index'));
@@ -193,6 +194,7 @@ it('libera a explicação sob demanda depois da tentativa e permite revisá-la n
         ->assertSee('MARCADOR_PRIVADO_EXPLICACAO')
         ->assertSeeText('Questões de teste')
         ->assertDontSee('MARCADOR_PRIVADO_DIREITOS')
+        ->call('saveBookmark')->assertSeeText('Questão salva nos favoritos.')->assertSee('MARCADOR_PRIVADO_EXPLICACAO')
         ->call('hideExplanation')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')
         ->call('next')->assertSee('Treino concluído')->assertSee('Correção das questões')
         ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')
@@ -200,6 +202,7 @@ it('libera a explicação sob demanda depois da tentativa e permite revisá-la n
         ->call('showResults')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO')->assertSee('Treino concluído');
 
     $this->assertDatabaseHas('attempts', ['option_id' => $correct->id, 'outcome' => 'correct']);
+    $this->assertDatabaseHas('bookmarks', ['question_id' => $this->visibleRevision->question_id]);
     $this->actingAs(User::factory()->create())->get(route('practice.show', $session->public_id))->assertNotFound();
 });
 

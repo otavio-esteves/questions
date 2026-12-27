@@ -2,6 +2,7 @@ function focusFragment() {
     const id = window.location.hash.slice(1);
     const target = document.getElementById(id);
     if (target && (id === 'start-study' || id.startsWith('choice-') || target.hasAttribute('data-return-focus'))) {
+        if (target.matches('summary')) target.closest('details').open = true;
         target.focus({ preventScroll: true });
     }
 }
@@ -34,14 +35,23 @@ document.addEventListener('alpine:init', () => {
 
     window.Alpine.data('catalogFilters', () => ({
         adjusted: false,
+        edition: '',
 
         updateEdition(event) {
+            this.edition = event.target.value;
             for (const field of this.$root.querySelectorAll('input[data-edition]')) {
                 field.disabled = field.dataset.edition !== event.target.value;
             }
         },
 
+        submit() {
+            const selected = this.$refs.exam?.value;
+            const day = this.$root.querySelector('[name="exam_day"]:not(:disabled)');
+            this.$root.action = '#' + (/^ENEM [0-9]{4}$/.test(selected) && !day ? 'exam-days' : 'catalog-results');
+        },
+
         init() {
+            this.edition = this.$refs.exam?.value ?? '';
             this.$nextTick(() => this.update(true));
         },
 
@@ -68,6 +78,38 @@ document.addEventListener('alpine:init', () => {
                 return (!area.value || topicArea === area.value) && (!discipline.value || topicDiscipline === discipline.value);
             });
             this.adjusted = removedDiscipline || removedTopic;
+        },
+    }));
+
+    window.Alpine.data('examDuration', () => ({
+        untimed: false,
+        init() {
+            this.untimed = this.$refs.untimed?.checked ?? true;
+        },
+
+        keepDraft(event) {
+            const link = event.target.closest('[data-exam-switch]');
+            const { count, duration, untimed } = this.$refs;
+            if (!link || link.hasAttribute('aria-current')) return;
+            const url = new URL(link.href);
+            const current = new URLSearchParams(window.location.search);
+            if (!count) {
+                for (const name of ['draft_count', 'draft_minutes', 'untimed']) {
+                    if (current.has(name)) url.searchParams.set(name, current.get(name));
+                }
+                link.href = url.href;
+                return;
+            }
+            for (const name of ['draft_count', 'draft_minutes', 'untimed']) url.searchParams.delete(name);
+            if (count.value !== count.defaultValue || current.has('draft_count')) {
+                url.searchParams.set('draft_count', count.value);
+            }
+            if (this.untimed && (untimed?.defaultChecked === false || current.has('untimed'))) {
+                url.searchParams.set('untimed', '1');
+            } else if (!this.untimed && (duration.value !== duration.defaultValue || current.has('draft_minutes'))) {
+                url.searchParams.set('draft_minutes', duration.value);
+            }
+            link.href = url.href;
         },
     }));
 

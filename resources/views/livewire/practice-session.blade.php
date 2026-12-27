@@ -1,6 +1,7 @@
 <section @class(['screen study', 'underline-emphasis' => str_starts_with($current['attribution'] ?? '', 'FGV · '), 'result' => in_array($current['phase'], ['expired', 'finalized'], true)])
     x-data="studySubmission" x-on:practice-updated.window="$refs.title.focus()"
     x-on:practice-explained.window="$refs.explanation.focus()"
+    x-on:practice-bookmarked.window="$refs.bookmarkStatus.focus()"
     x-on:practice-explanation-hidden.window="$refs.explanationTrigger.focus()"
     x-on:practice-result-opened.window="focusPracticeResult($event.detail.position)"
     aria-labelledby="practice-heading">
@@ -21,10 +22,6 @@
             @endunless
         </x-question-context>
     @endif
-    @if (session('status'))
-        <p role="status">{{ session('status') }}</p>
-    @endif
-
     @if ($current['phase'] === 'pending')
         <div @class(['markdown question-title', 'official-prompt' => $official]) id="practice-heading" role="heading" aria-level="1" x-ref="title" tabindex="-1" wire:key="practice-prompt-{{ $current['position'] }}" data-study-change>
             {{ $markdown->render($current['stem'], $promptUrl) }}
@@ -74,19 +71,8 @@
         <header class="lead" wire:key="practice-feedback-{{ $current['position'] }}" data-study-change>
             <h1 id="practice-heading" x-ref="title" tabindex="-1">{{ $status }}</h1>
         </header>
-        <div @class(['markdown explanation-prompt', 'official-prompt' => $official])>{{ $markdown->render($current['stem'], $promptUrl) }}</div>
-        @unless (isset($current['explanation']))
-            <x-question-credits :show-attribution="!$official" :question="$current" :prompt-url="$promptUrl" />
-        @endunless
         <div class="actions question-actions">
-            @if ($current['completed'])
-                <button type="button" class="button secondary" wire:click="showResults">{{ __('Voltar ao resultado') }}</button>
-            @elseif ($current['position'] === $current['cursor'])
-                <button type="button" class="button" wire:click="next" wire:loading.attr="disabled" wire:target="next">
-                    {{ $current['position'] === $current['total'] ? __('Ver resultado') : __('Próxima questão') }}
-                </button>
-            @endif
-            <button type="button" class="button secondary" x-ref="explanationTrigger"
+            <button type="button" @class(['button', 'secondary' => isset($current['explanation'])]) x-ref="explanationTrigger"
                 @if (isset($current['explanation'])) wire:click="hideExplanation" aria-expanded="true" aria-controls="practice-explanation"
                 @else wire:click="explain" aria-expanded="false" @endif>
                 @if ($officialKey)
@@ -95,18 +81,32 @@
                     {{ isset($current['explanation']) ? __('Ocultar explicação') : __('Ver explicação') }}
                 @endif
             </button>
+            @if ($current['completed'])
+                <button type="button" class="button secondary" wire:click="showResults">{{ __('Voltar ao resultado') }}</button>
+            @elseif ($current['position'] === $current['cursor'])
+                <button type="button" @class(['button', 'secondary' => !isset($current['explanation'])]) wire:click="next" wire:loading.attr="disabled" wire:target="next">
+                    {{ $current['position'] === $current['total'] ? __('Ver resultado') : __('Próxima questão') }}
+                </button>
+            @endif
             @unless (config('questions.public_preview'))
             <x-context-menu :label="__('Opções da questão')">
                 @if (auth()->user()?->hasVerifiedEmail())
-                    <form action="{{ route('study.bookmarks.store', $current['question_id']) }}" method="post">
-                        @csrf
-                        <button class="nav-link" type="submit">{{ __('Salvar nos favoritos') }}</button>
-                    </form>
+                    <button class="nav-link" type="button" wire:click="saveBookmark" wire:loading.attr="disabled" wire:target="saveBookmark">{{ __('Salvar nos favoritos') }}</button>
                 @endif
                 <a class="nav-link" href="{{ route('study.report', ['mode' => 'treino', 'session' => $publicId, 'position' => $current['position']]) }}">{{ __('Denunciar questão') }}</a>
             </x-context-menu>
             @endunless
         </div>
+        @if (session('status'))
+            <p role="status" x-ref="bookmarkStatus" tabindex="-1">{{ session('status') }}</p>
+        @endif
+        <details class="extra-options" wire:key="practice-stem-{{ $current['position'] }}">
+            <summary>{{ __('Ver enunciado') }}</summary>
+            <div @class(['disclosure-body markdown explanation-prompt', 'official-prompt' => $official])>{{ $markdown->render($current['stem'], $promptUrl) }}</div>
+        </details>
+        @unless (isset($current['explanation']))
+            <x-question-credits :show-attribution="!$official" :question="$current" :prompt-url="$promptUrl" />
+        @endunless
         @if (isset($current['explanation']))
             <div class="explanation-reveal" id="practice-explanation" role="region" x-ref="explanation" tabindex="-1" aria-label="{{ $officialKey ? __('Gabarito oficial') : __('Explicação') }}" data-study-change>
                 <x-question-feedback :question="$current" :markdown="$markdown" :prompt-url="$promptUrl" :feedback-url="$feedbackUrl" :selection="$current['selected']" :show-prompt="false" />
@@ -152,7 +152,10 @@
             </section>
         @endif
         <div class="actions">
-            <a class="button" href="{{ route('study.selection') }}">{{ __('Escolher outra atividade') }}</a>
+            @if ($catalogUrl)
+                <a class="button" href="{{ $catalogUrl }}">{{ __('Voltar aos resultados da busca') }}</a>
+            @endif
+            <a @class(['button', 'secondary' => $catalogUrl]) href="{{ route('study.selection') }}">{{ __('Escolher outra atividade') }}</a>
             @if (auth()->user()?->hasVerifiedEmail())
                 <a class="button secondary" href="{{ route('study.history') }}">{{ __('Ver histórico') }}</a>
             @endif
