@@ -3,6 +3,7 @@
 namespace App\Editorial;
 
 use App\Editorial\Import\CanonicalQuestionJson;
+use App\Editorial\Import\QuestionBatch;
 use App\Models\Option;
 use App\Models\Question;
 use App\Models\QuestionRevision;
@@ -72,6 +73,19 @@ class EditorialRevision
         return hash('sha256', json_encode($projection, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
+    /** @param array<int, string> $texts */
+    public static function assertDistinctOptions(array $texts): void
+    {
+        $seen = [];
+        foreach ($texts as $index => $text) {
+            $normalized = QuestionBatch::normalized($text);
+            if (isset($seen[$normalized])) {
+                throw ValidationException::withMessages(["options.$index.text" => __('Esta alternativa repete outra. Escreva um texto diferente.')]);
+            }
+            $seen[$normalized] = true;
+        }
+    }
+
     public static function assertReviewable(QuestionRevision $revision): void
     {
         $revision->loadMissing('options');
@@ -93,6 +107,8 @@ class EditorialRevision
         ) {
             throw ValidationException::withMessages(['editorial' => __('Complete o enunciado, as alternativas, as explicações e a referência.')]);
         }
+
+        self::assertDistinctOptions($options->pluck('text_md')->all());
     }
 
     public static function assertRights(QuestionRevision $revision): void

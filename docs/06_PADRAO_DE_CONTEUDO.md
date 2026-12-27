@@ -6,6 +6,8 @@ Um item avalia um objetivo específico. Contrato de intercâmbio 1.1; campos obr
 
 ## Qualidade
 
+O editor, a revisão, a publicação e o importador verificam se os textos das alternativas são distintos após normalização Unicode, compactação de espaços e comparação sem distinguir maiúsculas e minúsculas. O formulário aponta a alternativa repetida. A revisão humana confere se alternativas com redações diferentes expressam a mesma resposta.
+
 1. Enunciado autocontido, premissas claras, linguagem adequada ao público, uma resposta inequivocamente melhor; evitar truques, pistas pela extensão ou gramática, dupla negação, “todas as anteriores”, “nenhuma das anteriores”. Não randomizar opções cuja ordem é semântica; P0 preserva ordem editorial, sem embaralhamento até suporte explícito.
 2. Distratores plausíveis, fundamentados em erros comuns; não ensinar falsidade sem correção. Explicação geral desenvolve raciocínio e alternativa a alternativa explica o erro/acerto específico, inclusive condições em que outra seria válida.
 3. Matemática: unidades, precisão e convenções; resolver independentemente. Programação: linguagem/versão, código mínimo, saída e complexidade verificadas; snippets apenas texto, não execução web. Legislação: jurisdição, artigo, versão/data de vigência; nunca afirmar vigência sem fonte. Imagens: alt e licença próprios; não usar imagem como única alternativa a texto salvo acessibilidade equivalente.

@@ -143,6 +143,7 @@ class SaveQuestionDraft
     private function validOptions(array $options, int $correct): array
     {
         $filled = [];
+        $texts = [];
 
         foreach ($options as $index => $option) {
             $text = trim($option['text'] ?? '');
@@ -156,12 +157,15 @@ class SaveQuestionDraft
                 throw ValidationException::withMessages(["options.$index.text" => __('Preencha o texto e a explicação da alternativa.')]);
             }
 
+            $texts[$index] = $text;
             $filled[] = ['text' => $text, 'explanation' => $explanation, 'correct' => $index === $correct];
         }
 
         if (count($filled) < 2 || ! in_array(true, array_column($filled, 'correct'), true)) {
             throw ValidationException::withMessages(['correct' => __('Preencha pelo menos duas alternativas e marque uma delas como correta.')]);
         }
+
+        EditorialRevision::assertDistinctOptions($texts);
 
         return $filled;
     }

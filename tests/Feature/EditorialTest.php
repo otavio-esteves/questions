@@ -1,6 +1,8 @@
 <?php
 
 use App\Actions\Editorial\ManageQuestionReview;
+use App\Actions\Editorial\PublishQuestionRevision;
+use App\Editorial\EditorialRevision;
 use App\Enums\UserRole;
 use App\Models\LearningObjective;
 use App\Models\Question;
@@ -10,6 +12,7 @@ use Database\Seeders\EditorialLaboratorySeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
 
@@ -52,6 +55,42 @@ function editorialApproval(QuestionRevision $revision): array
         'checklist' => array_fill_keys(array_keys(ManageQuestionReview::CHECKLIST), true),
     ];
 }
+
+it('rejeita alternativas repetidas no campo original ao criar e editar o rascunho', function (string $duplicate): void {
+    $this->actingAs(editorialActor(UserRole::Author));
+    $data = editorialDraft();
+    $data['options'][0]['text'] = 'Café quente';
+    $this->post(route('editorial.store'), $data)->assertSessionHasNoErrors();
+    $revision = QuestionRevision::query()->sole();
+
+    $data['options'][] = ['text' => '', 'explanation' => ''];
+    $data['options'][] = ['text' => $duplicate, 'explanation' => 'Outra explicação.'];
+    $this->postJson(route('editorial.store'), $data)->assertUnprocessable()->assertJsonValidationErrors('options.3.text');
+    $this->putJson(route('editorial.update', $revision), $data + ['draft_version' => 1])
+        ->assertUnprocessable()->assertJsonValidationErrors('options.3.text');
+    $this->assertDatabaseCount('question_revisions', 1);
+    $this->assertDatabaseCount('options', 2);
+    expect($revision->fresh()->draft_version)->toBe(1);
+})->with(['Café quente', 'CAFÉ QUENTE', "Café  \tquente", "Cafe\u{0301} quente"]);
+
+it('bloqueia o envio, o parecer e a publicação de revisões antigas com alternativas repetidas', function (): void {
+    $this->actingAs(editorialActor(UserRole::Author))->post(route('editorial.store'), editorialDraft())->assertSessionHasNoErrors();
+    $revision = QuestionRevision::query()->sole();
+    $revision->options()->where('position', 2)->update(['text_md' => 'DOZE']);
+    $revision->forceFill(['content_hash' => EditorialRevision::hash($revision)])->save();
+    $this->postJson(route('editorial.submit', $revision), ['draft_version' => 1])
+        ->assertUnprocessable()->assertJsonValidationErrors('options.1.text');
+    $revision->forceFill(['status' => 'in_review'])->save();
+    $this->actingAs(editorialActor(UserRole::Reviewer))->postJson(route('editorial.review', $revision), editorialApproval($revision))
+        ->assertUnprocessable()->assertJsonValidationErrors('options.1.text');
+    $this->assertDatabaseEmpty('revision_reviews');
+    $admin = editorialActor(UserRole::Admin);
+    $revision->forceFill(['author_id' => $admin->id, 'author_identity' => $admin->editorial_identity, 'status' => 'draft'])->save();
+    expect(fn () => app(PublishQuestionRevision::class)->direct($admin, $revision, $revision->content_hash))
+        ->toThrow(ValidationException::class);
+    expect($revision->fresh()->status)->toBe('draft')
+        ->and($revision->question->current_revision_id)->toBeNull();
+});
 
 it('publica a primeira revisão após aprovação independente e preserva o conteúdo publicado', function () {
     $author = editorialActor(UserRole::Author);
