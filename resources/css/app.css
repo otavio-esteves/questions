@@ -567,6 +567,12 @@ html:has(.catalog-filters details[open] .catalog-apply) { scroll-padding-block-s
 
 @media (max-width: 460px) {
     .editor.catalog { gap: .75rem; }
+    .editor.catalog > header {
+        display: flex; flex-wrap: wrap; align-items: baseline;
+        justify-content: space-between; gap: .25rem .5rem;
+    }
+    .catalog-filters, .catalog-results { gap: .45rem; }
+    .question-list > li { padding: .75rem; gap: .4rem; }
     .catalog-prompt { font-size: 1rem; line-height: 1.45; }
     .question-row-actions form { flex: 1; }
     .question-row-actions form .button { width: 100%; }

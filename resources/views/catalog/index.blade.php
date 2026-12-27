@@ -14,7 +14,7 @@
         <header>
             <h1 id="catalog-title">{{ __('Questões') }}</h1>
             @unless (config('questions.official_catalog_only'))
-                <p class="hint">{{ __('Acervo fictício do laboratório de testes.') }}</p>
+                <p class="hint">{{ __('Acervo fictício') }}</p>
             @endunless
         </header>
 
