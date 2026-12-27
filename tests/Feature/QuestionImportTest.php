@@ -222,7 +222,9 @@ it('filtra por prova e libera somente o gabarito solicitado depois de responder'
     ])->assertSuccessful()->run());
 
     $this->get(route('catalog.index', ['exam' => 'Prova de teste', 'organization' => 'banca fictícia']))
-        ->assertOk()->assertSee('1 questão disponível')->assertDontSee('MARCADOR_PRIVADO_DO_GABARITO');
+        ->assertOk()->assertSee('1 questão disponível')->assertSeeText('Gabarito oficial')->assertDontSee('MARCADOR_PRIVADO_DO_GABARITO');
+    $this->get(route('paper.edition', ['exam' => 'Prova de teste']))
+        ->assertOk()->assertSeeText('Gabarito oficial')->assertDontSee('MARCADOR_PRIVADO_DO_GABARITO');
     $this->get(route('catalog.index', ['exam' => 'Outra prova']))->assertOk()->assertSee('Nenhuma questão disponível com esses filtros.');
     $this->actingAs(User::factory()->create())->post(route('practice.start'), ['count' => 1, 'exam' => 'Prova de teste'])->assertRedirect();
 

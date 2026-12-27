@@ -537,6 +537,8 @@ button, summary { cursor: pointer; }
 .catalog-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: end; }
 .catalog-filters { gap: .6rem; }
 .catalog-filters .disclosure-body { padding-inline: 0; }
+.catalog-apply { position: sticky; top: .25rem; z-index: 1; background: var(--surface); }
+html:has(.catalog-filters details[open] .catalog-apply) { scroll-padding-block-start: 3.75rem; }
 .catalog-context { display: grid; gap: .75rem; scroll-margin-block-start: 1rem; }
 .catalog-results { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .65rem; }
 .question-number { max-width: 23rem; }
@@ -564,17 +566,12 @@ button, summary { cursor: pointer; }
 .catalog-empty .button { margin-top: .65rem; }
 
 @media (max-width: 460px) {
-    .editor.catalog { gap: 1rem; }
+    .editor.catalog { gap: .75rem; }
+    .catalog-prompt { font-size: 1rem; line-height: 1.45; }
     .question-row-actions form { flex: 1; }
     .question-row-actions form .button { width: 100%; }
     .catalog-results .catalog-actions { width: 100%; }
     .catalog-results .button { flex: 1; padding-inline: .35rem; font-size: .875rem; text-wrap: balance; }
-    .catalog-prompt {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 4;
-        overflow: hidden;
-    }
 }
 
 @media (max-width: 360px) {

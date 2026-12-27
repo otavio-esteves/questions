@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use stdClass;
 
-/** @phpstan-type Summary array{id: string, revision: int, prompt: string, discipline: string, topic: string, type: string, difficulty: string, origin: string, exam: ?string, number: ?string, attribution: string, paper_number?: int} */
+/** @phpstan-type Summary array{id: string, revision: int, prompt: string, discipline: string, topic: string, type: string, difficulty: string, origin: string, exam: ?string, number: ?string, attribution: string, feedback_kind: string, paper_number?: int} */
 final class ListEligibleQuestions
 {
     public const EXAM_EXPRESSION = "import_metadata->'source'->>'exam'";
@@ -71,17 +71,18 @@ final class ListEligibleQuestions
     }
 
     /** @param array<string, mixed> $input
-     * @return array{questions: LengthAwarePaginator<int, Summary>, filters: array<string, string|int>}
+     * @return array{questions: LengthAwarePaginator<int, Summary>, filters: array<string, string|int>, feedbackKind: string}
      */
     public function handle(array $input): array
     {
         [$query, $filters] = $this->filtered($input);
+        $summary = self::selectionSummary($query);
         if (isset($filters['exam']) && $filters['exam'] !== self::CNH_BANK) {
             $this->orderByPaper($query, $filters);
         }
         $questions = $query->with('question:id,public_id')->orderByDesc('id')->paginate(20, [
             'id', 'question_id', 'revision_no', 'stem_md', 'taxonomy_snapshot', 'type', 'difficulty', 'origin', 'import_metadata', 'attribution',
-        ])->appends($filters)->through(function (QuestionRevision $revision) use ($filters): array {
+        ], total: $summary['count'])->appends($filters)->through(function (QuestionRevision $revision) use ($filters): array {
             $item = self::summary($revision);
             if (($filters['paper_type'] ?? null) === 2 && $item['number'] !== null) {
                 $number = self::typeTwoNumber((string) $filters['exam'], (int) $item['number']);
@@ -93,7 +94,21 @@ final class ListEligibleQuestions
             return $item;
         });
 
-        return ['questions' => $questions, 'filters' => $filters];
+        return ['questions' => $questions, 'filters' => $filters, 'feedbackKind' => $summary['feedbackKind']];
+    }
+
+    /** @param Builder<QuestionRevision> $query
+     * @return array{count: int, feedbackKind: string}
+     */
+    public static function selectionSummary(Builder $query): array
+    {
+        $kind = "coalesce(import_metadata->>'feedback_kind', 'analysis')";
+        $row = (clone $query)->toBase()->selectRaw("count(*) as total, min($kind) as first_kind, max($kind) as last_kind")->first();
+
+        return [
+            'count' => (int) $row->total,
+            'feedbackKind' => $row->first_kind === $row->last_kind ? ($row->first_kind ?? 'analysis') : 'mixed',
+        ];
     }
 
     /** @param Builder<QuestionRevision> $query
@@ -364,6 +379,7 @@ final class ListEligibleQuestions
             'difficulty' => $revision->difficulty,
             'origin' => $revision->origin,
             'attribution' => $revision->attribution ?? '',
+            'feedback_kind' => $revision->feedbackKind(),
             'exam' => $source->exam ?? null,
             'number' => is_string($source->number ?? null) && ctype_digit($source->number) ? $source->number : null,
         ];

@@ -9,7 +9,7 @@
         <div class="editor-card review-summary">
             <h2>{{ trans_choice('{0} Nenhuma revisão disponível agora|{1} :count questão para revisar agora|[2,*] :count questões para revisar agora', $availability['due']) }}</h2>
             @if ($availability['next'])
-                <p>{{ __('Próximo vencimento') }} · <time datetime="{{ $availability['next']->toIso8601String() }}">{{ $availability['next']->format('d/m/Y H:i') }}</time></p>
+                <p>{{ __('Próxima revisão') }} · <time datetime="{{ $availability['next']->toIso8601String() }}">{{ $availability['next']->format('d/m/Y H:i') }}</time></p>
             @endif
             @if ($availability['due'] > 0)
                 <form method="post" action="{{ route('review.start') }}" class="actions">
@@ -34,7 +34,7 @@
                     </p>
                     <div class="actions record-actions">
                         @unless ($card->suspended_at)
-                            <x-practice-question :question="$card->public_id" :label="__('Praticar esta questão')" />
+                            <x-practice-question :question="$card->public_id" :label="$card->is_due ? __('Praticar esta questão') : __('Praticar antecipadamente')" />
                         @endunless
                         <form method="post" action="{{ route($card->suspended_at ? 'review.reactivate' : 'review.suspend', $card->public_id) }}">
                             @csrf

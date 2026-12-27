@@ -11,7 +11,7 @@ use stdClass;
 
 final class StudyPerformance
 {
-    /** @return array{from:string, through:string, first:list<stdClass>, overall:list<stdClass>} */
+    /** @return array{from:string, through:string, first:list<stdClass>, overall:list<stdClass>, summary:array{total:int,correct:int,blank:int}} */
     public function handle(User $user, mixed $from, mixed $through): array
     {
         abort_unless($user->hasVerifiedEmail() && $user->isActive(), 403);
@@ -46,14 +46,22 @@ final class StudyPerformance
             ->groupBy('subject');
         $prioritized = DB::query()->fromSub($grouped, 'grouped')->selectRaw(<<<'SQL'
             grouped.*,
+            sum(total) over () as period_total, sum(correct) over () as period_correct, sum(blank) over () as period_blank,
             row_number() over (order by questions desc, subject) as overall_rank,
             row_number() over (order by first_total desc, subject) as first_rank
             SQL);
         $rows = DB::query()->fromSub($prioritized, 'prioritized')->where('overall_rank', '<=', 50)
             ->orWhere(fn ($query) => $query->where('first_rank', '<=', 50)->where('first_total', '>', 0))->get();
 
+        $periodTotals = $rows->first();
+
         return [
             'from' => $period['from'], 'through' => $period['through'],
+            'summary' => [
+                'total' => (int) ($periodTotals->period_total ?? 0),
+                'correct' => (int) ($periodTotals->period_correct ?? 0),
+                'blank' => (int) ($periodTotals->period_blank ?? 0),
+            ],
             'first' => array_values($rows->filter(fn (stdClass $row): bool => $row->first_rank <= 50 && $row->first_total > 0)
                 ->sortBy('first_rank')->map(fn (stdClass $row): stdClass => (object) [
                     'subject' => $row->subject, 'total' => $row->first_total, 'questions' => $row->first_total, 'correct' => $row->first_correct,

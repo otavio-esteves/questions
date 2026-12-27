@@ -14,6 +14,7 @@
         @endif
         @if ($count > 0)
             <p class="hint">{{ trans_choice(':count questão disponível|:count questões disponíveis', $count) }}
+                · {{ __('study.feedback.'.$feedbackKind) }}
                 @if ($days && !isset($filters['exam_day'])) · {{ __('Inclui inglês e espanhol') }} @endif
             </p>
         @endif

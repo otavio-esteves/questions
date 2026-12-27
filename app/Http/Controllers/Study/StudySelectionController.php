@@ -123,7 +123,7 @@ final class StudySelectionController
             'title' => $title, 'subtitle' => $subtitle, 'back' => $back,
             'selectionRoute' => $context === [] ? 'paper.edition' : 'study.activity',
             'days' => $this->catalog->dayChoices($filters),
-            'context' => $context, 'filters' => $filters, 'count' => $questions->count(),
+            'context' => $context, 'filters' => $filters, ...ListEligibleQuestions::selectionSummary($questions),
             'isInterview' => isset($context['profissao']), 'sources' => StudyPaths::sources($context['atividade'] ?? ''),
         ]);
     }

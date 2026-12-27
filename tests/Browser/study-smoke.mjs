@@ -125,8 +125,14 @@ async function assertExamMap(page) {
             await assertControlRow(page, '.question-list li:first-child button, .question-list li:first-child summary');
             const firstPractice = await page.getByRole('button', { name: 'Praticar esta questão', exact: true }).first().boundingBox();
             assert.ok(firstPractice.y + firstPractice.height <= 740, 'a primeira questão pode ser praticada na primeira tela');
+            const card = page.locator('.question-list li').first();
+            const description = await card.locator('button[type="submit"]').getAttribute('aria-describedby');
+            assert.equal(description, await card.locator('p[id]').evaluateAll(nodes => nodes.map(node => node.id).join(' ')));
+            assert.equal(await card.locator('.catalog-prompt').evaluate(node => node.scrollHeight <= node.clientHeight), true);
             if (width === 320) {
                 await page.getByText('Refinar filtros', { exact: true }).click();
+                const apply = page.getByRole('button', { name: 'Aplicar filtros' });
+                assert.ok((await apply.boundingBox()).y < (await page.getByLabel('Área', { exact: true }).boundingBox()).y);
                 await page.getByLabel('Disciplina', { exact: true }).selectOption('quimica');
                 await page.getByLabel('Área', { exact: true }).selectOption('matematica');
                 assert.equal(await page.getByLabel('Disciplina', { exact: true }).inputValue(), '');
@@ -437,6 +443,10 @@ async function assertExamMap(page) {
             await page.getByRole('heading', { name: 'Revisões' }).waitFor();
             await page.goto(new URL('/desempenho', origin).href);
             await page.getByRole('heading', { name: 'Desempenho' }).waitFor();
+            await page.getByRole('heading', { name: 'Resumo do período' }).waitFor();
+            await page.getByText('Alterar período').press('Enter');
+            await page.getByRole('button', { name: 'Aplicar período' }).waitFor();
+            await assertAccessible(page, 'período de desempenho');
             await page.goto(new URL('/conta/dados', origin).href);
             await page.getByLabel('Senha', { exact: true }).fill('senha-ficticia-do-laboratorio');
             await page.getByRole('button', { name: 'Confirmar', exact: true }).click();

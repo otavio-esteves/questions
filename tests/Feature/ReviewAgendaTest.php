@@ -136,6 +136,7 @@ it('reconstrói depois de anular e seleciona a primeira resposta global antes do
     reviewEvent($this->student, CarbonImmutable::parse('2026-12-12T12:00:00Z'), true);
 
     $performance = app(StudyPerformance::class)->handle($this->student, '2026-12-10', '2026-12-12');
+    expect($performance['summary'])->toBe(['total' => 1, 'correct' => 1, 'blank' => 0]);
     expect($performance['first'])->toBeEmpty()->and((int) $performance['overall'][0]->correct)->toBe(1);
     $this->get(route('study.performance', ['from' => '2026-12-10', 'through' => '2026-12-12']))
         ->assertOk()->assertSeeText('Amostra pequena')->assertSeeText('Sem dados neste período.');

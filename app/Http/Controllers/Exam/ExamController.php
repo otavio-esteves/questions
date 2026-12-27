@@ -35,7 +35,8 @@ final class ExamController
         if ($edition !== null && $catalog->ambiguousEdition($questions)) {
             return to_route('paper.index', $filters);
         }
-        $available = $questions->count();
+        $summary = ListEligibleQuestions::selectionSummary($questions);
+        $available = $summary['count'];
         [$maxCount, $maxMinutes] = StartStudySession::limits($edition);
         $guestExpiry = $actor?->guestExpiresAt;
         if ($guestExpiry !== null) {
@@ -88,6 +89,7 @@ final class ExamController
             'scopeTitle' => StudyPaths::scopeTitle($filters + $context) ?? __('Simulado misto'),
             'back' => $back,
             'available' => $available,
+            'feedbackKind' => $summary['feedbackKind'],
             'defaultCount' => $defaultCount,
             'defaultDuration' => $defaultDuration,
             'adjusted' => $adjusted,

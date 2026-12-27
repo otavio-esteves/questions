@@ -8,6 +8,7 @@
         $chips = \Illuminate\Support\Arr::except($filters, $identity ? [...$identity, 'exam', 'paper_type'] : []);
         $cadernos = isset(\App\Actions\Catalog\ListEligibleQuestions::TYPE_TWO_ORDER[$edition]);
         $selection = $filters + $context + ['catalog_page' => $questions->currentPage()];
+        $canTrain = $questions->isNotEmpty() && !$ambiguous && (!$days || isset($filters['exam_day']));
     @endphp
     <section class="editor catalog" aria-labelledby="catalog-title">
         <header>
@@ -58,6 +59,7 @@
                             <x-page-nav :page="$editions" anchor="#exam" :label="__('Paginação de provas')" />
                         </div>
                     @endif
+                    <button class="button secondary catalog-apply" type="submit">{{ __('Aplicar filtros') }}</button>
                     <div class="catalog-filter-grid">
                         @foreach ($taxonomy as $field => $label)
                             <div class="field">
@@ -115,7 +117,6 @@
                         </div>
                     </div>
                     <p class="hint" role="status" x-show="adjusted" x-cloak>{{ __('Filtros incompatíveis foram retirados da seleção. Aplique para atualizar os resultados.') }}</p>
-                    <button class="button secondary" type="submit">{{ __('Aplicar filtros') }}</button>
                 </div>
             </details>
         </form>
@@ -155,7 +156,7 @@
             @endif
             <div class="catalog-results">
             <p class="hint">{{ trans_choice(':count questão disponível|:count questões disponíveis', $questions->total()) }}</p>
-            @if ($questions->isNotEmpty() && ! $ambiguous && (!$days || isset($filters['exam_day'])))
+            @if ($canTrain)
                 <form method="post" action="{{ route('practice.start') }}" class="catalog-actions">
                     @csrf
                     @foreach ($selection as $field => $value)
@@ -167,7 +168,7 @@
                         <a class="button secondary" href="{{ route('exam.index', $selection) }}">{{ __('Montar simulado') }}</a>
                     @endif
                 </form>
-                <p class="hint training-hint">{{ __('Correção imediata · Inéditas primeiro') }}@if (!$edition && !$context) · {{ __('Seleção mista') }}@endif</p>
+                <p class="hint training-hint">{{ __('Correção imediata · Inéditas primeiro') }} · {{ __('study.feedback.'.$feedbackKind) }}</p>
             @elseif ($questions->isNotEmpty())
                 <p class="hint">{{ __('Prática individual com correção imediata.') }}</p>
             @endif
@@ -207,18 +208,19 @@
             <ul class="catalog-list question-list">
                 @foreach ($questions as $item)
                     <li id="question-{{ $item['id'] }}" tabindex="-1" data-return-focus>
-                        <p class="hint">
-                            @if ($item['exam'] && ($filters['exam'] ?? null) !== $item['exam']){{ $item['exam'] }} · @endif
+                        <p class="hint" id="question-meta-{{ $item['id'] }}">
+                            @if ($item['exam'])<span @class(['sr-only' => $edition === $item['exam']])>{{ $item['exam'] }} · </span>@endif
                             @if (isset($item['paper_number'])){{ __('Questão :number · Tipo 1, questão :original', ['number' => $item['paper_number'], 'original' => $item['number']]) }} ·
                             @elseif ($item['number']){{ __('Questão :number', ['number' => $item['number']]) }} · @endif
                             {{ $item['discipline'] }}
                             @if ($item['topic'] !== $item['discipline']) · {{ $item['topic'] }}@endif
                             @if (!$item['exam'] || $item['exam'] === \App\Actions\Catalog\ListEligibleQuestions::CNH_BANK) · {{ __('editorial.difficulty.'.$item['difficulty']) }}@endif
+                            @if (!$canTrain || $feedbackKind === 'mixed') · {{ __('study.feedback.'.$item['feedback_kind']) }}@endif
                         </p>
-                        <p class="catalog-prompt">{{ $item['prompt'] }}</p>
+                        <p class="catalog-prompt" id="question-prompt-{{ $item['id'] }}">{{ $item['prompt'] }}</p>
                         <x-question-credits :question="$item" />
                         <div class="actions question-row-actions">
-                            <x-practice-question :question="$item['id']" :filters="$selection" />
+                            <x-practice-question :question="$item['id']" :filters="$selection" aria-describedby="question-meta-{{ $item['id'] }} question-prompt-{{ $item['id'] }}" />
                             @unless (config('questions.public_preview'))
                             <x-context-menu :label="__('Opções da questão')" compact>
                                 <a class="nav-link" href="{{ route('catalog.report', ['question' => $item['id']]) }}">{{ __('Denunciar questão') }}</a>

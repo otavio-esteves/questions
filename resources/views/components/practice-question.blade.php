@@ -6,7 +6,7 @@
     @foreach ($filters as $field => $value)
         <input name="{{ $field }}" type="hidden" value="{{ $value }}">
     @endforeach
-    <button class="button secondary" type="submit">
+    <button class="button secondary" type="submit" {{ $attributes }}>
         {{ $label ?? __('Praticar esta questão') }}
         <span class="choice-arrow" aria-hidden="true">→</span>
     </button>

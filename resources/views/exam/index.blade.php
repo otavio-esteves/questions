@@ -28,7 +28,7 @@
                 @foreach ($filters + $context as $field => $value)
                     <input name="{{ $field }}" type="hidden" value="{{ $value }}">
                 @endforeach
-                <p class="hint">{{ trans_choice(':count questão disponível|:count questões disponíveis', $available) }} · {{ __('Correção no final') }}</p>
+                <p class="hint">{{ trans_choice(':count questão disponível|:count questões disponíveis', $available) }} · {{ __('Correção no final') }} · {{ __('study.feedback.'.$feedbackKind) }}</p>
                 @if ($adjusted)<p role="status">{{ implode(' ', $adjusted) }}</p>@endif
                 <div class="catalog-filter-grid exam-fields">
                     @if ($maxMinutes >= 5)
