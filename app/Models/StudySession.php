@@ -71,8 +71,7 @@ class StudySession extends Model
         }
         $number = $filters['number'] ?? $this->getAttribute('current_number');
         if (! isset($filters['number']) && ($filters['paper_type'] ?? null) === 2 && $number !== null) {
-            $index = array_search((int) $number, ListEligibleQuestions::TYPE_TWO_ORDER[$filters['exam'] ?? ''] ?? [], true);
-            $number = $index === false ? null : $index + 1;
+            $number = ListEligibleQuestions::typeTwoNumber($filters['exam'] ?? '', (int) $number);
         }
         if ($this->item_count === 1 && $number !== null) {
             $parts[] = __('Questão :number', ['number' => $number]);

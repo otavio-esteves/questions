@@ -205,6 +205,28 @@ it('finaliza revisão pinada e reconcilia a agenda depois da publicação concor
     $this->assertDatabaseHas('review_cards', ['user_id' => $user->id, 'question_id' => $old->question_id, 'stage' => 0, 'learning_generation' => 2]);
 });
 
+it('expira a leitura de treino após o lock e impede a resposta concorrente tardia', function (): void {
+    $this->seed(EditorialLaboratorySeeder::class);
+    publishCatalogDraft(catalogDraft('Treino concorrente no vencimento'));
+    $user = User::factory()->create();
+    $practice = app(StartStudySession::class)->handle(StudyActor::forUser($user), ['count' => 1]);
+
+    [$read, $submit] = DB::transaction(function () use ($user, $practice): array {
+        User::query()->whereKey($user->id)->lockForUpdate()->sole();
+        $read = blockedStudyProcess('read-practice', $user, $practice->public_id);
+        $submit = blockedStudyProcess('submit', $user, $practice->public_id);
+        DB::table('study_sessions')->where('id', $practice->id)->update(['expires_at' => DB::raw('clock_timestamp()')]);
+
+        return [$read, $submit];
+    });
+
+    expect(studyProcessResult($read))->toBe(['result' => 'expired'])
+        ->and(studyProcessResult($submit))->toBe(['result' => 1]);
+    $this->assertDatabaseHas('study_sessions', ['id' => $practice->id, 'status' => 'expired']);
+    $this->assertDatabaseEmpty('attempts');
+    $this->assertDatabaseEmpty('review_events');
+});
+
 it('atribui uma sequência de revisão a cada tentativa em sessões simultâneas', function (): void {
     $this->seed(EditorialLaboratorySeeder::class);
     $revision = catalogDraft('Questão de revisão em duas sessões');

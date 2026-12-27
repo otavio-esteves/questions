@@ -2,10 +2,14 @@
 
 <div class="result-overview">
     @if ($title)<h2>{{ $title }}</h2>@endif
-    <dl class="score">
-        <dt>{{ __('Acertos') }}</dt>
-        <dd>{{ $correct }}<span> / {{ $total }}</span></dd>
-    </dl>
+    @if ($total > 0)
+        <dl class="score">
+            <dt>{{ __('Acertos') }}</dt>
+            <dd>{{ $correct }}<span> / {{ $total }}</span></dd>
+        </dl>
+    @else
+        <p class="hint">{{ __('Nota indisponível') }}</p>
+    @endif
     @if ($detail)<p class="hint">{{ $detail }}</p>@endif
     <dl class="result-stats">
         @foreach ($stats as $label => $value)

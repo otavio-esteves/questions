@@ -16,7 +16,8 @@
     @endif
 
     @if (in_array($current['phase'], ['active', 'unavailable'], true))
-        <x-question-context :title="$official ? ($current['attribution'] ?: $current['edition']) : $activityTitle ?? __('Simulado')" :locator="$current['reference_locator'] ?? null" :position="$current['position']" :total="$current['total']">
+        <x-question-context :title="$official ? ($current['attribution'] ?: $current['edition']) : $activityTitle ?? __('Simulado')"
+            :paper="$current['paper_locator'] ?? null" :locator="$current['reference_locator'] ?? null" :position="$current['position']" :total="$current['total']">
             <div class="question-controls">
                 @if ($current['remaining_ms'] !== null)
                     @php
@@ -108,7 +109,7 @@
             </div>
         @endif
     @elseif ($current['phase'] === 'correction')
-        <x-question-context :title="$activityTitle ?? __('Correção do simulado')" :position="$current['position']" :total="$current['total']">
+        <x-question-context :title="$activityTitle ?? __('Correção do simulado')" :paper="$current['paper_locator'] ?? null" :position="$current['position']" :total="$current['total']">
             <x-question-navigation :position="$current['position']" :total="$current['total']" method="jump" />
         </x-question-context>
         <header class="lead" wire:key="exam-feedback-{{ $current['position'] }}" data-study-change>

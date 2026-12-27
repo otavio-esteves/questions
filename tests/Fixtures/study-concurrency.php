@@ -52,6 +52,7 @@ try {
         'finalize' => app(ExamSession::class)->finalize(StudyActor::forUser($user), $sessionId, true),
         'reconcile' => app(ReviewAgenda::class)->refresh($user),
         'submit' => app(PracticeItem::class)->submit(StudyActor::forUser($user), $sessionId, 1, (string) Str::uuid(), 'unknown', null),
+        'read-practice' => app(PracticeItem::class)->view(StudyActor::forUser($user), $sessionId)['phase'],
         'publish' => app(PublishQuestionRevision::class)->handle($user, QuestionRevision::query()->findOrFail($sessionId), $option),
         'withdraw' => app(RestrictEditorialMedia::class)->handle($user, $sessionId, 'Retirada em teste concorrente'),
         default => throw new RuntimeException('Operação de teste desconhecida.'),

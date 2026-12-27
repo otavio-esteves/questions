@@ -48,6 +48,13 @@ final class ListEligibleQuestions
 
     private const ENEM_AREAS = [1 => ['linguagens', 'ciencias-humanas'], 2 => ['ciencias-da-natureza', 'matematica']];
 
+    public static function typeTwoNumber(string $edition, int $original): ?int
+    {
+        $position = array_search($original, self::TYPE_TWO_ORDER[$edition] ?? [], true);
+
+        return $position === false ? null : $position + 1;
+    }
+
     public static function isEnem(mixed $edition): bool
     {
         return is_string($edition) && preg_match('/^ENEM [0-9]{4}$/D', $edition) === 1;
@@ -77,9 +84,9 @@ final class ListEligibleQuestions
         ])->appends($filters)->through(function (QuestionRevision $revision) use ($filters): array {
             $item = self::summary($revision);
             if (($filters['paper_type'] ?? null) === 2 && $item['number'] !== null) {
-                $position = array_search((int) $item['number'], self::TYPE_TWO_ORDER[$filters['exam']] ?? [], true);
-                if ($position !== false) {
-                    $item['paper_number'] = $position + 1;
+                $number = self::typeTwoNumber((string) $filters['exam'], (int) $item['number']);
+                if ($number !== null) {
+                    $item['paper_number'] = $number;
                 }
             }
 

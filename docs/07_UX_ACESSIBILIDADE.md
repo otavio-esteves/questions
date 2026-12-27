@@ -25,6 +25,8 @@ Estudar organiza o ENEM por área e por edição. Provas abre o mesmo cartão de
 
 O catálogo pesquisa o texto legível do enunciado, incluindo descrições de imagens e rótulos dos links. O número escolhido permanece ao buscar ou refinar a mesma seleção. A troca de edição, dia, idioma ou caderno reinicia a numeração e a paginação. Ao trocar de edição, Voltar abre o cartão da prova selecionada. A configuração do simulado conserva a quantidade e o tempo escolhidos dentro dos limites disponíveis. O catálogo geral identifica o simulado misto antes do início e na retomada. Sessões de uma questão mostram o número da prova quando disponível.
 
+No caderno tipo 2 da FGV, o treino e o simulado mostram o número da questão naquele caderno e a referência do tipo 1. A correção conserva os dois identificadores. A posição no lote indica o progresso da sessão e pode mudar conforme o filtro.
+
 ## Fluxo de treino
 
 ```
@@ -39,6 +41,8 @@ Assunto > tópico                                Questão 3
 ```
 
 Treino e simulado exibem os dois controles logo abaixo das alternativas. No treino, **Deixar em branco** habilita **Avançar sem responder** e registra a questão como pulada. O menu **Outras ações** oferece **Não sei** e **Pular questão**. A marcação acompanha o envio ou o avanço e aparece com uma estrela e o rótulo “Marcada” na correção do treino.
+
+O resultado de um treino concluído mostra acertos sobre o total de itens válidos, incluindo os brancos. Se todos estiverem indisponíveis, a tela mostra **Nota indisponível**. Ao voltar ao endereço de uma sessão encerrada pela pessoa, a tela mostra **Treino encerrado**. O vencimento do prazo mostra **Treino expirado**.
 
 Selecionar não dispara requisição. Confirmar desabilita enquanto pendente e preserva a seleção se houver falha. Após confirmar, o foco vai para o título com o resultado textual. **Ver explicação** abre a correção da questão respondida, com a escolha, a alternativa correta, a explicação e a fonte. **Ocultar explicação** devolve o foco ao controle. O resultado do treino agrega as explicações das questões respondidas e puladas e devolve o foco ao número selecionado quando a pessoa volta da leitura. As setas circulares permitem voltar a itens já visitados com rótulos acessíveis, e o foco acompanha o título da questão. Uma nova sessão mantém o histórico da tentativa anterior.
 

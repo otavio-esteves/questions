@@ -113,9 +113,35 @@ it('permite escolher entre retomar e encerrar quando o limite de treinos é atin
     $this->actingAs(User::factory()->create())->post(route('practice.abandon', $first->public_id))->assertNotFound();
     $this->actingAs($student)->post(route('practice.abandon', $first->public_id))->assertRedirect(route('practice.index'));
     $this->assertDatabaseHas('study_sessions', ['id' => $first->id, 'status' => 'abandoned']);
+    $this->get(route('practice.show', $first->public_id))->assertOk()->assertSeeText('Treino encerrado')
+        ->assertDontSeeText('Treino concluído')->assertDontSeeText('Acertos');
     $this->assertDatabaseCount('attempts', 1);
     $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
     $this->assertDatabaseCount('study_sessions', 4);
+});
+
+it('atualiza a aba antiga ao encerrar o treino sem registrar outra resposta', function (): void {
+    $this->actingAs(User::factory()->create())->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $tab = Livewire::test(PracticeSession::class, ['publicId' => $session->public_id]);
+    $this->post(route('practice.abandon', $session->public_id))->assertRedirect();
+    $tab->call('unknown')->assertSeeText('Treino encerrado')->assertDontSeeText('Treino concluído');
+    $this->assertDatabaseEmpty('attempts');
+    $this->assertDatabaseEmpty('study_intentions');
+});
+
+it('persiste a expiração na leitura e preserva a tentativa ao repetir o acesso', function (): void {
+    $this->actingAs(User::factory()->create())->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $tab = Livewire::test(PracticeSession::class, ['publicId' => $session->public_id])->call('unknown');
+    DB::table('study_sessions')->where('id', $session->id)->update(['expires_at' => DB::raw('clock_timestamp()')]);
+    $tab->call('explain')->assertSeeText('Treino expirado')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+    $session->refresh();
+    expect($session->status)->toBe('expired')->and($session->finalized_at)->not->toBeNull();
+    $this->get(route('practice.show', $session->public_id))->assertSeeText('Treino expirado');
+    expect($session->fresh()->finalized_at)->toEqual($session->finalized_at);
+    $this->assertDatabaseCount('attempts', 1);
+    $this->assertDatabaseCount('study_intentions', 1);
 });
 
 it('exige confirmação antes de criar um treino com menos questões que o solicitado', function (): void {
@@ -224,6 +250,30 @@ it('distingue a escolha em branco da falta de seleção e conserva as marcaçõe
     $this->assertDatabaseCount('attempts', 1);
     $this->assertDatabaseHas('session_items', ['session_id' => $session->id, 'position' => 1, 'state' => 'skipped', 'marked' => true]);
     $this->assertDatabaseHas('session_items', ['session_id' => $session->id, 'position' => 2, 'state' => 'answered', 'marked' => true]);
+});
+
+it('recalcula o placar do treino com os itens válidos e preserva as tentativas', function (): void {
+    publishCatalogDraft(catalogDraft('Questão que será anulada'));
+    publishCatalogDraft(catalogDraft('Questão que será retirada'));
+    $student = User::factory()->create();
+    $this->actingAs($student)->post(route('practice.start'), ['count' => 3])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $items = $session->items()->orderBy('position')->with('revision')->get();
+    $correct = $items[0]->revision->options()->where('is_correct', true)->sole();
+    $tab = Livewire::test(PracticeSession::class, ['publicId' => $session->public_id])
+        ->set('selection', $correct->public_id)->call('submit')->call('next')->call('skip')->call('skip')
+        ->assertSeeHtml('1<span> / 3</span>');
+
+    $this->actingAs(catalogActor(UserRole::Admin))->post(route('editorial.annul', $items[1]->revision), ['reason' => 'Teste de anulação.'])->assertRedirect();
+    $this->actingAs($student)->get(route('practice.show', $session->public_id))
+        ->assertSee('1<span> / 2</span>', false)->assertSeeText('Indisponíveis')->assertSeeText('Em branco');
+    $this->actingAs(catalogActor(UserRole::Admin))->post(route('editorial.withdraw', $items[2]->revision), ['reason' => 'Teste de retirada.'])->assertRedirect();
+    $this->actingAs($student)->get(route('practice.show', $session->public_id))->assertSee('1<span> / 1</span>', false);
+    $this->actingAs(catalogActor(UserRole::Admin))->post(route('editorial.annul', $items[0]->revision), ['reason' => 'Teste de anulação.'])->assertRedirect();
+    $this->actingAs($student)->get(route('practice.show', $session->public_id))
+        ->assertSeeText('Nota indisponível')->assertDontSeeText('Acertos')->assertDontSeeText('Correção das questões');
+    $this->assertDatabaseHas('attempts', ['option_id' => $correct->id, 'outcome' => 'correct']);
+    $this->assertDatabaseHas('study_sessions', ['id' => $session->id, 'item_count' => 3, 'status' => 'finalized']);
 });
 
 it('retém a autoria do visitante no servidor e não transfere para a conta ao entrar', function (): void {

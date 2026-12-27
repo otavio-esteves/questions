@@ -6,6 +6,7 @@ use App\Actions\Editorial\PublishQuestionRevision;
 use App\Actions\Editorial\SaveQuestionDraft;
 use App\Editorial\EditorialRevision;
 use App\Enums\UserRole;
+use App\Livewire\ExamRoom;
 use App\Livewire\PracticeSession;
 use App\Models\LearningObjective;
 use App\Models\QuestionRevision;
@@ -71,7 +72,9 @@ it('usa a ordem do segundo caderno sem duplicar as questões ou aceitar tipos de
         $draft = catalogOfficialDraft('Item fictício '.$number, $edition);
         $source = $draft->import_metadata;
         $source->source->number = (string) $number;
-        $draft->forceFill(['import_metadata' => $source, 'content_hash' => EditorialRevision::hash($draft)])->save();
+        $source->source->locator = "Tipo 1 · Questão $number";
+        $draft->forceFill(['import_metadata' => $source, 'reference_locator' => $source->source->locator]);
+        $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
         publishCatalogDraft($draft);
     }
 
@@ -94,10 +97,28 @@ it('usa a ordem do segundo caderno sem duplicar as questões ou aceitar tipos de
     $this->post(route('exam.start'), $filters + ['count' => 3])->assertRedirect();
     $items = StudySession::query()->sole()->items()->with('revision')->orderBy('position')->get();
     expect($items->pluck('revision.stem_md')->all())->toBe(['Item fictício 15', 'Item fictício 4', 'Item fictício 1']);
+    Livewire::test(ExamRoom::class, ['publicId' => StudySession::query()->sole()->public_id])
+        ->assertSeeText('Caderno tipo 2 · Questão 1')->assertSeeText('Tipo 1 · Questão 15')
+        ->call('finish')->call('finish')->call('seeCorrection', 1)
+        ->assertSeeText('Caderno tipo 2 · Questão 1')->assertSeeText('Tipo 1 · Questão 15');
     $this->post(route('exam.start'), ['exam' => 'Outra prova'] + $filters)->assertSessionHasErrors('paper_type');
     $this->post(route('exam.start'), ['paper_type' => 3] + $filters)->assertSessionHasErrors('paper_type');
     $this->assertDatabaseCount('questions', 3);
     $this->assertDatabaseCount('study_sessions', 1);
+
+    $this->post(route('practice.start'), $filters + ['number' => 1, 'count' => 1])->assertRedirect();
+    $practice = StudySession::query()->where('mode', 'practice')->sole();
+    $url = route('practice.show', $practice->public_id);
+    $this->get($url)->assertSeeText('Caderno tipo 2 · Questão 1')->assertSeeText('Tipo 1 · Questão 15');
+    Livewire::test(PracticeSession::class, ['publicId' => $practice->public_id])
+        ->call('skip')->call('explain', 1)->assertSeeText('Caderno tipo 2 · Questão 1')->assertSeeText('Tipo 1 · Questão 15');
+    $this->get($url.'?questao=1')->assertSeeText('Caderno tipo 2 · Questão 1')->assertSeeText('Tipo 1 · Questão 15');
+
+    $this->post(route('practice.start'), $filters + ['q' => 'Item fictício 4', 'count' => 1])->assertRedirect();
+    $filtered = StudySession::query()->where('mode', 'practice')->latest('id')->firstOrFail();
+    $this->get(route('practice.show', $filtered->public_id))->assertSeeText('Caderno tipo 2 · Questão 2')
+        ->assertSeeText('Tipo 1 · Questão 4')->assertDontSeeText('Caderno tipo 2 · Questão 1');
+    $this->get(route('practice.index'))->assertSeeText('Caderno tipo 2 · Questão 2');
 });
 
 it('retorna à edição selecionada e distingue as questões avulsas na retomada', function (): void {

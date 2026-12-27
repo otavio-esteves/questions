@@ -25,7 +25,7 @@ use stdClass;
 /**
  * @phpstan-type Counts array{total:int,correct:int,incorrect:int,blank:int,invalid:int}
  * @phpstan-type Context array{StudySession, Collection<int, SessionItem>, Collection<int, Question>, Collection<int, QuestionRevision>, CarbonImmutable}
- * @phpstan-type ExamView array{phase:string,position:int,total:int,items:list<array{position:int,state:string,marked:bool,outcome?:string}>,remaining_ms?:?int,version?:int,marked?:bool,selection?:?string,stem?:string,options?:list<array{id:string,text:string,correct?:bool,explanation?:string}>,original?:Counts,current?:Counts,as_of?:CarbonImmutable,outcome?:string,question_id?:string,explanation?:string,revision?:int,reference_title?:string,reference_locator?:string,attribution?:string,prompt_media?:list<string>,prompt_credits?:list<string>,feedback_media?:list<string>,feedback_credits?:list<string>,feedback_kind?:string}
+ * @phpstan-type ExamView array{phase:string,position:int,total:int,items:list<array{position:int,state:string,marked:bool,outcome?:string}>,remaining_ms?:?int,version?:int,marked?:bool,selection?:?string,stem?:string,options?:list<array{id:string,text:string,correct?:bool,explanation?:string}>,original?:Counts,current?:Counts,as_of?:CarbonImmutable,outcome?:string,question_id?:string,explanation?:string,revision?:int,reference_title?:string,paper_locator?: string, reference_locator?:string,attribution?:string,prompt_media?:list<string>,prompt_credits?:list<string>,feedback_media?:list<string>,feedback_credits?:list<string>,feedback_kind?:string}
  */
 final class ExamSession
 {
@@ -74,7 +74,7 @@ final class ExamSession
 
                 return $base + [
                     'phase' => 'correction', 'outcome' => $attempt->outcome, 'question_id' => $question->public_id,
-                ] + $scores + $feedback + PracticeQuestionView::prompt($revision);
+                ] + $scores + $feedback + PracticeQuestionView::prompt($revision, (int) ($session->filters['paper_type'] ?? 1));
             }
 
             if ($rememberPosition && ! $correction && $session->cursor !== $position) {
@@ -91,10 +91,7 @@ final class ExamSession
 
             $options = $revision->options()->get(['id', 'public_id', 'text_md']);
 
-            $prompt = PracticeQuestionView::prompt($revision);
-            if (($session->filters['paper_type'] ?? null) === 2) {
-                $prompt['reference_locator'] = __('Caderno tipo 2');
-            }
+            $prompt = PracticeQuestionView::prompt($revision, (int) ($session->filters['paper_type'] ?? 1));
 
             return $current + [
                 'selection' => $options->firstWhere('id', $item->selected_option_id)?->public_id,

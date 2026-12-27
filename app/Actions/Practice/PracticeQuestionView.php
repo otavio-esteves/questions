@@ -2,19 +2,28 @@
 
 namespace App\Actions\Practice;
 
+use App\Actions\Catalog\ListEligibleQuestions;
 use App\Editorial\EditorialMedia;
 use App\Models\Option;
 use App\Models\QuestionRevision;
 
 final class PracticeQuestionView
 {
-    /** @return array{type: string, stem: string, topic: string, revision: int, attribution: string, prompt_media: list<string>, prompt_credits: list<string>, feedback_kind: string, reference_locator?: string, edition?: string} */
-    public static function prompt(QuestionRevision $revision): array
+    /** @return array{type: string, stem: string, topic: string, revision: int, attribution: string, prompt_media: list<string>, prompt_credits: list<string>, feedback_kind: string, reference_locator?: string, edition?: string, paper_locator?: string} */
+    public static function prompt(QuestionRevision $revision, int $paperType = 1): array
     {
         $credits = EditorialMedia::credits($revision->media_bindings['prompt'] ?? []);
         $source = $revision->origin === 'official_exam' ? $revision->import_metadata?->source : null;
         $locator = $source->locator ?? null;
         $edition = $source->exam ?? null;
+        $paper = [];
+        if ($paperType === 2 && is_string($edition) && is_string($source->number ?? null) && ctype_digit($source->number)) {
+            $number = ListEligibleQuestions::typeTwoNumber($edition, (int) $source->number);
+            if ($number !== null) {
+                $paper['paper_locator'] = __('Caderno tipo 2 · Questão :number', ['number' => $number]);
+                $locator ??= __('Tipo 1, questão :number', ['number' => $source->number]);
+            }
+        }
 
         return [
             'type' => $revision->type, 'stem' => $revision->stem_md,
@@ -22,7 +31,7 @@ final class PracticeQuestionView
             'attribution' => $revision->attribution ?? '',
             'prompt_media' => array_keys($credits), 'prompt_credits' => array_values($credits),
             'feedback_kind' => $revision->feedbackKind(),
-        ] + (is_string($locator) ? ['reference_locator' => $locator] : [])
+        ] + $paper + (is_string($locator) ? ['reference_locator' => $locator] : [])
             + (is_string($edition) ? ['edition' => $edition] : []);
     }
 

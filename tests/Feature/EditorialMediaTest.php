@@ -51,6 +51,8 @@ it('revalida o lote da prévia no treino, na correção e na mídia', function (
     $this->get($back)->assertOk()->assertSeeText('Questão indisponível')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
     $this->get($media)->assertNotFound();
     expect($practice->view($actor, $session->public_id)['review_positions'])->toBe([]);
+    $this->get(route('practice.show', $session->public_id))->assertOk()->assertSeeText('Nota indisponível')
+        ->assertSeeText('Indisponíveis')->assertDontSeeText('Acertos');
     config(['questions.preview_papers' => false, 'questions.preview_authorization' => null]);
     $this->get($media)->assertNotFound();
     $this->get($back)->assertOk()->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');

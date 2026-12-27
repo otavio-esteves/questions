@@ -105,6 +105,9 @@ final class PracticeSession extends Component
     public function explain(PracticeItem $action, ?int $completedPosition = null): void
     {
         $view = $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $completedPosition ?? $this->readingPosition, explain: true);
+        if ($this->showClosedSession($view)) {
+            return;
+        }
         abort_unless(($completedPosition === null || $view['completed'])
             && (isset($view['explanation']) || ($view['completed'] && $view['phase'] === 'unavailable')), 404);
         $this->initial = $view;
@@ -120,6 +123,9 @@ final class PracticeSession extends Component
         $user = request()->user();
         abort_unless($user instanceof User && ! config('questions.public_preview'), 403);
         $view = $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $this->readingPosition);
+        if ($this->showClosedSession($view)) {
+            return;
+        }
         abort_unless(isset($view['question_id']) && ($view['phase'] === 'answered' || $view['completed']), 404);
         $question = Question::query()->where('public_id', $view['question_id'])->firstOrFail();
         $records->bookmark($user, $question, true);
@@ -146,6 +152,20 @@ final class PracticeSession extends Component
         $current = $this->initial ?? $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $this->readingPosition, $this->explanationVisible);
 
         return view('livewire.practice-session', ['current' => $current, 'markdown' => $markdown]);
+    }
+
+    /** @param PracticeView $view */
+    private function showClosedSession(array $view): bool
+    {
+        if (! in_array($view['phase'], ['expired', 'abandoned'], true)) {
+            return false;
+        }
+
+        $this->initial = $view;
+        $this->explanationVisible = false;
+        $this->dispatch('practice-updated');
+
+        return true;
     }
 
     private function answer(PracticeItem $action, string $kind, ?string $selection): void

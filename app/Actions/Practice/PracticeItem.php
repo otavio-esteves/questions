@@ -20,7 +20,7 @@ use stdClass;
 
 /**
  * @phpstan-type OptionView array{id: string, text: string, correct?: bool, explanation?: string}
- * @phpstan-type PracticeView array{phase: string, position: int, total: int, cursor: int, repeated: int, completed: bool, type?: string, stem?: string, topic?: string, options?: list<OptionView>, revision?: int, kind?: string, outcome?: string, explanation?: string, reference_title?: string, reference_locator?: string, selected?: ?string, question_id?: string, attribution?: string, prompt_media?: list<string>, prompt_credits?: list<string>, feedback_media?: list<string>, feedback_credits?: list<string>, feedback_kind?: string, score?: array{correct: int, answered: int, blank: int, unavailable: int}, review_positions?: list<int>, marked_positions?: list<int>}
+ * @phpstan-type PracticeView array{phase: string, position: int, total: int, cursor: int, repeated: int, completed: bool, type?: string, stem?: string, topic?: string, options?: list<OptionView>, revision?: int, kind?: string, outcome?: string, explanation?: string, reference_title?: string, paper_locator?: string, reference_locator?: string, selected?: ?string, question_id?: string, attribution?: string, prompt_media?: list<string>, prompt_credits?: list<string>, feedback_media?: list<string>, feedback_credits?: list<string>, feedback_kind?: string, score?: array{correct: int, answered: int, blank: int, unavailable: int}, review_positions?: list<int>, marked_positions?: list<int>}
  */
 final class PracticeItem
 {
@@ -58,7 +58,7 @@ final class PracticeItem
             }
 
             [$session, $item, $question, $revision, $now] = $this->lockedContext($session, $position);
-            if (! $completed && $session->expires_at !== null && $now->gte($session->expires_at)) {
+            if ($this->expireIfDue($session, $now)) {
                 return ['phase' => 'expired'] + $base;
             }
 
@@ -66,7 +66,7 @@ final class PracticeItem
                 return ['phase' => 'unavailable'] + $base;
             }
 
-            $prompt = $base + PracticeQuestionView::prompt($revision);
+            $prompt = $base + PracticeQuestionView::prompt($revision, (int) ($session->filters['paper_type'] ?? 1));
 
             if (! in_array($item->state, ['answered', 'skipped'], true)) {
                 return ['phase' => 'pending', 'options' => PracticeQuestionView::options($revision)] + $prompt;
@@ -201,10 +201,13 @@ final class PracticeItem
                 return $session->cursor;
             }
 
+            // Uma aba antiga deve atualizar a tela terminal sem aceitar outra resposta.
+            if (in_array($session->status, ['abandoned', 'expired'], true)) {
+                return $session->cursor;
+            }
             abort_unless($session->status === 'active' && $session->cursor === $expected, 409);
             [$session, $item, $question, $revision, $now] = $this->lockedContext($session);
-            if ($session->expires_at !== null && $now->gte($session->expires_at)) {
-                $session->forceFill(['status' => 'expired', 'finalized_at' => $now])->save();
+            if ($this->expireIfDue($session, $now)) {
                 $result = 'expired';
             } else {
                 $result = $operation($session, $item, $question, $revision, $now);
@@ -216,6 +219,17 @@ final class PracticeItem
 
             return $session->cursor;
         }, 3);
+    }
+
+    private function expireIfDue(StudySession $session, CarbonImmutable $now): bool
+    {
+        if ($session->status !== 'active' || $session->expires_at === null || $now->lt($session->expires_at)) {
+            return false;
+        }
+
+        $session->forceFill(['status' => 'expired', 'finalized_at' => $now])->save();
+
+        return true;
     }
 
     private function session(string $publicId, StudyActor $actor): StudySession

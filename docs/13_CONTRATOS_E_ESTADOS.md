@@ -41,6 +41,8 @@ Revisão antiga pinada é avaliável se published, valid e readable e questão a
 
 Treino/revisão têm TTL operacional de 24h; expiração não cria respostas ausentes nem modifica tentativas existentes. O visitante tem retenção máxima de 7 dias. O treino termina até o vencimento do visitante. Na prévia, o prazo de um simulado cronometrado deve terminar estritamente antes desse vencimento. A criação verifica a validade sob bloqueio após consultar o relógio do PostgreSQL. Exame sem tempo tem expires_at=null e pode ser retomado enquanto o visitante estiver válido. O limite de sessões ativas controla o acúmulo. Encerrar exame é finalizar, não “abandonar sem nota”.
 
+A leitura de um treino ou revisão ativo após o prazo grava `expired` e `finalized_at` na mesma transação da consulta. A decisão usa o relógio do PostgreSQL após os bloqueios. Leituras posteriores devolvem o estado terminal e preservam o horário gravado.
+
 Itens, revisões e ordem são congelados na criação de um lote/exame. Não repetir questão estável, mesmo com revisões diferentes. Revisão do card atual não altera o item já pinado. Treino/revisão mostram quantidade disponível/confirmada; simulado exige exatamente a quantidade pedida ou retorna insuficiência. Opções mantêm ordem editorial.
 
 O cursor de retomada do simulado ativo registra a questão visitada pelo mapa ou pelas setas e a posição atingida depois de salvar uma resposta. A navegação valida a posição sob o bloqueio do proprietário. Ela só grava o cursor. A navegação na correção mantém o cursor da sessão encerrada.

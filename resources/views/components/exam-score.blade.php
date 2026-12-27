@@ -11,5 +11,5 @@
     :correct="$counts['correct']"
     :total="$valid"
     :stats="$stats"
-    :detail="$valid > 0 ? number_format($counts['correct'] / $valid * 100, 1, ',', '.').'%' : __('Nota indisponível')"
+    :detail="$valid > 0 ? number_format($counts['correct'] / $valid * 100, 1, ',', '.').'%' : null"
 />

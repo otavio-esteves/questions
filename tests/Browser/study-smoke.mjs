@@ -171,6 +171,7 @@ async function assertExamMap(page) {
             const review = page.getByRole('button', { name: 'Ver correção da questão 1 · Marcada' });
             await review.waitFor();
             assert.equal(mutations, beforeBlank + 1);
+            assert.equal(await page.locator('.score dd').innerText(), '0 / 1');
             assert.match(await review.innerText(), /★/);
             assert.equal(await page.locator('#practice-explanation').count(), 0);
             await review.press('Enter');
@@ -179,6 +180,17 @@ async function assertExamMap(page) {
             await page.waitForFunction(() => document.activeElement.id === 'practice-review-1');
             await page.getByRole('link', { name: 'Voltar aos resultados da busca' }).click();
             await page.waitForURL(url => url.searchParams.get('area') === 'ciencias-da-natureza' && url.hash === '#catalog-results');
+            await page.getByRole('button', { name: 'Treinar 1 questão' }).click();
+            await page.waitForURL('**/treino/*');
+            const abandoned = page.url();
+            await page.getByRole('link', { name: 'Sessões', exact: true }).click();
+            await page.getByText('Encerrar sessão', { exact: true }).click();
+            await page.getByRole('button', { name: 'Confirmar encerramento' }).click();
+            await page.getByText(/^Sessão encerrada/).waitFor();
+            await page.goto(abandoned);
+            await page.getByRole('heading', { name: 'Treino encerrado' }).waitFor();
+            assert.equal(await page.locator('.score').count(), 0);
+            await assertAccessible(page, 'treino encerrado');
             await page.getByRole('link', { name: 'Estudar', exact: true }).click();
             await page.locator('header.site-header .brand').waitFor();
             await page.getByRole('link', { name: /^Entrevista/ }).click();
@@ -453,6 +465,21 @@ async function assertExamMap(page) {
                 await page.waitForFunction(() => document.activeElement.id === 'erros-rascunho');
                 await page.locator('#erros-rascunho a[href="#stem"]').click();
                 await page.waitForFunction(() => document.activeElement.id === 'stem');
+                await form.locator('#objective_id').selectOption({ index: 1 });
+                await form.locator('#stem').fill('Questão fictícia de validação.');
+                await form.locator('#explanation').fill('Explicação fictícia.');
+                await form.locator('#options-0-text').fill('Café quente');
+                await form.locator('#options-1-text').fill('CAFE\u0301  QUENTE');
+                await form.locator('#options-0-explanation').fill('Primeira justificativa.');
+                await form.locator('#options-1-explanation').fill('Segunda justificativa.');
+                await form.locator('[name="correct"]').first().check();
+                await form.locator('#reference_title').fill('Referência fictícia.');
+                await form.locator('#reference_locator').fill('Localizador fictício.');
+                await page.getByRole('button', { name: 'Salvar rascunho' }).first().click();
+                await page.locator('#erros-rascunho a[href="#options-1-text"]').click();
+                await page.waitForFunction(() => document.activeElement.id === 'options-1-text');
+                assert.equal(await form.locator('#options-1-text').getAttribute('aria-invalid'), 'true');
+                await assertAccessible(page, 'alternativa repetida');
             }
             assert.deepEqual(errors, []);
             console.log('PASS em ' + engine.name() + ' a ' + width + ' px. Navegação, treino, simulado, conta e acessibilidade automatizada.');

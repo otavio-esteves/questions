@@ -1,4 +1,4 @@
-<section @class(['screen study', 'underline-emphasis' => str_starts_with($current['attribution'] ?? '', 'FGV · '), 'result' => in_array($current['phase'], ['expired', 'finalized'], true)])
+<section @class(['screen study', 'underline-emphasis' => str_starts_with($current['attribution'] ?? '', 'FGV · '), 'result' => in_array($current['phase'], ['expired', 'abandoned', 'finalized'], true)])
     x-data="studySubmission" x-on:practice-updated.window="$refs.title.focus()"
     x-on:practice-explained.window="$refs.explanation.focus()"
     x-on:practice-bookmarked.window="$refs.bookmarkStatus.focus()"
@@ -15,7 +15,8 @@
             && in_array($current['phase'], ['answered', 'unavailable'], true);
     @endphp
     @if (in_array($current['phase'], ['pending', 'answered', 'unavailable', 'skipped'], true))
-        <x-question-context :title="$official ? ($current['attribution'] ?: $current['edition']) : $activityTitle ?? ($current['topic'] ?? __('Treino'))" :locator="$current['reference_locator'] ?? null" :position="$current['position']" :total="$current['total']">
+        <x-question-context :title="$official ? ($current['attribution'] ?: $current['edition']) : $activityTitle ?? ($current['topic'] ?? __('Treino'))"
+            :paper="$current['paper_locator'] ?? null" :locator="$current['reference_locator'] ?? null" :position="$current['position']" :total="$current['total']">
             @unless ($current['completed'])
                 <x-question-navigation :position="$current['position']" :total="$current['total']" :next-through="$current['cursor']"
                     :next-action="$advanceWithArrow ? 'next' : null" method="read" x-bind:inert="locked" />
@@ -133,16 +134,21 @@
     @else
         <header class="lead">
             @if ($activityTitle)<p class="hint">{{ $activityTitle }}</p>@endif
-            <h1 id="practice-heading" x-ref="title" tabindex="-1">{{ $current['phase'] === 'expired' ? __('Treino expirado') : __('Treino concluído') }}</h1>
+            <h1 id="practice-heading" x-ref="title" tabindex="-1">{{ match ($current['phase']) {
+                'abandoned' => __('Treino encerrado'),
+                'expired' => __('Treino expirado'),
+                default => __('Treino concluído'),
+            } }}</h1>
         </header>
         @if (isset($current['score']))
             @php
                 $stats = [__('Respondidas') => $current['score']['answered'], __('Em branco') => $current['score']['blank']];
+                $valid = $current['total'] - $current['score']['unavailable'];
                 if ($current['score']['unavailable']) {
                     $stats[__('Indisponíveis')] = $current['score']['unavailable'];
                 }
             @endphp
-            <x-study-score :correct="$current['score']['correct']" :total="$current['total']" :stats="$stats" />
+            <x-study-score :correct="$current['score']['correct']" :total="$valid" :stats="$stats" />
         @endif
         @if ($current['review_positions'] ?? [])
             <section class="practice-review" aria-labelledby="practice-review-title">
