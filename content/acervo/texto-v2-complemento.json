@@ -1,0 +1,1136 @@
+[
+  {
+    "schema_version": "1.1",
+    "id": "a3bbc629-eda2-52c0-9c8a-b76a0a44aa5a",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "**O ouro do século 21**\n\nCério, gadolínio, lutécio, promécio e érbio; sumário, térbio e disprósio; hólmio, túlio e itérbio. Essa lista de nomes esquisitos e pouco conhecidos pode parecer a escalação de um time de futebol, que ainda teria no banco de reservas lantânio, neodímio, praseodímio, európio, escândio e ítrio. Mas esses 17 metais, chamados de terras-raras, fazem parte da vida de quase todos os humanos do planeta. Chamados por muitos de “ouro do século 21”, “elementos do futuro” ou “vitaminas da indústria”, eles estão nos materiais usados na fabricação de lâmpadas, telas de computadores, tablets e celulares, motores de carros elétricos, baterias e até turbinas eólicas. Apesar de tantas aplicações, o Brasil, dono da segunda maior reserva do mundo desses metais, parou de extraí-los e usá-los em 2002. Agora, volta a pensar em retomar sua exploração.\n\nSILVEIRA, E. Disponível em: www.revistaplaneta.com.br. Acesso em: 6 dez. 2017 (adaptado).\n\nAs aspas sinalizam expressões metafóricas empregadas intencionalmente pelo autor do texto para",
+    "objective": "Resolver questões de Linguagens e códigos.",
+    "objective_key": "praticar-linguagens-e-codigos",
+    "taxonomy": {
+      "area": "linguagens",
+      "discipline": "linguagens-linguagens-e-codigos",
+      "topic": "linguagens-e-codigos"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "ee355d3c-cb37-5ff6-877a-9283dcbab1a3",
+        "text_md": "imprimir um tom irônico à reportagem.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "98bf2517-e69f-5674-a047-bea1d9a066be",
+        "text_md": "incorporar citações de especialistas à reportagem.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "08d5d24d-670c-5085-a90b-f68aba02ced9",
+        "text_md": "atribuir maior valor aos metais, objeto da reportagem.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "a680adb3-5bc6-529d-b95a-a18ea4e5a9bd",
+        "text_md": "esclarecer termos científicos empregados na reportagem.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "b51aeb6f-9288-5f60-bc12-afc33ffbe743",
+        "text_md": "marcar a apropriação de termos de outra ciência pela reportagem.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · C.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2020",
+      "year": 2020,
+      "organizer": "Inep",
+      "number": "10",
+      "locator": "1º dia · Caderno 1 azul · Página 7 · Questão 10",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D1_CD1.pdf#page=7",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2020"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2020",
+        "locator": "1º dia · Caderno 1 azul · Página 7 · Questão 10",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 7 · Questão 10",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "b7940c01-5feb-5289-b6a3-d3f4624dff68",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Leandro Aparecido Ferreira, o MC Fioti, compôs em 2017 a música Bum bum tam tam, que gerou, em nove meses, 480 milhões de visualizações no YouTube. É o funk brasileiro mais ouvido na história do site.\n\nA partir de uma gravação da flauta que achou na internet, MC Fioti fez tudo sozinho: compôs, cantou e produziu em uma noite só. “Comecei a pesquisar alguns tipos de flauta, coisas antigas. E nisso eu achei a ‘flautinha do Sebastian Bach’”, conta. A descoberta foi por acaso: Fioti não sabia quem era o músico alemão e não sabe tocar o instrumento. A “flauta envolvente” da música é um trecho da Partita em Lá menor, escrita pelo alemão Johann Sebastian Bach por volta de 1723.\n\nDisponível em: https://g1.globo.com. Acesso em: 6 jun. 2018 (adaptado).\n\nA incorporação de um trecho da obra para flauta solo de Johann Sebastian Bach na música de MC Fioti demonstra a",
+    "objective": "Resolver questões de Linguagens e códigos.",
+    "objective_key": "praticar-linguagens-e-codigos",
+    "taxonomy": {
+      "area": "linguagens",
+      "discipline": "linguagens-linguagens-e-codigos",
+      "topic": "linguagens-e-codigos"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "c59c73a0-675a-54d2-987c-f03f3b21feb6",
+        "text_md": "influência permanente da cultura eurocêntrica nas produções musicais brasileiras.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "cfab00e1-daa1-5829-bc8f-00364d4f7ad2",
+        "text_md": "homenagem aos referenciais estéticos que deram origem às produções da música popular.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "c6852f8e-f677-528d-ad73-f2a16aec2587",
+        "text_md": "necessidade de divulgar a música de concerto nos meios populares nas periferias das grandes cidades.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "f0fb9707-1e36-5dbe-9711-bcd9e3d718a3",
+        "text_md": "utilização desintencional de uma música excessivamente distante da realidade cultural dos jovens brasileiros.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "90d550b1-36b2-5d15-b086-cd8073697d6f",
+        "text_md": "inter-relação de elementos culturais vindos de realidades distintas na construção de uma nova proposta musical.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · E.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2020",
+      "year": 2020,
+      "organizer": "Inep",
+      "number": "28",
+      "locator": "1º dia · Caderno 1 azul · Página 13 · Questão 28",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D1_CD1.pdf#page=13",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2020"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2020",
+        "locator": "1º dia · Caderno 1 azul · Página 13 · Questão 28",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 13 · Questão 28",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "02b90db3-71a1-59fb-bf08-2460fec24d4f",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "LUTA: prática corporal imprevisível, caracterizada por determinado estado de contato proposital, que possibilita a duas ou mais pessoas se enfrentarem numa constante troca de ações ofensivas e/ou defensivas, regida por regras, com o objetivo mútuo sobre um alvo móvel personificado no oponente.\n\nGOMES, M. S. P. et al. Ensino das lutas: dos princípios condicionais aos grupos situacionais.\n\nMovimento, n. 2, abr.-jun. 2010 (adaptado).\n\nDe acordo com o texto, podemos identificar uma abordagem das lutas nas aulas de educação física quando o professor realiza uma proposta envolvendo",
+    "objective": "Resolver questões de Linguagens e códigos.",
+    "objective_key": "praticar-linguagens-e-codigos",
+    "taxonomy": {
+      "area": "linguagens",
+      "discipline": "linguagens-linguagens-e-codigos",
+      "topic": "linguagens-e-codigos"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "db10df98-443d-5e4e-9aeb-27aa7c3ffe0b",
+        "text_md": "contato corporal intenso entre o aluno e seu oponente.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "40166056-f9d9-5faf-9727-b5459cd119ef",
+        "text_md": "contenda entre os alunos que se agridem fi sicamente.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "407302b3-1d81-566f-b644-8ccc1ab1c260",
+        "text_md": "confronto corporal em que os vencedores são previamente identifi cados.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "91f2f094-3ba6-53d8-bf09-73eee4120105",
+        "text_md": "combate corporal intencional com ações regulamentadas entre os oponentes.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "e703c635-9899-586d-aeb1-0cbd0e93bdfe",
+        "text_md": "confl ito resolvido pelos alunos por meio de regras previamente estabelecidas.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · D.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2020",
+      "year": 2020,
+      "organizer": "Inep",
+      "number": "36",
+      "locator": "1º dia · Caderno 1 azul · Página 16 · Questão 36",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D1_CD1.pdf#page=16",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2020"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2020",
+        "locator": "1º dia · Caderno 1 azul · Página 16 · Questão 36",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 16 · Questão 36",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "f06a4282-094a-549d-9f19-f84696ab340e",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Escudos antigos ou maciços cristalinos são blocos imensos de rochas antigas. Estes escudos são constituídos por rochas cristalinas (magmático-plutônicas), formadas em eras pré-cambrianas, ou por rochas metamórficas (material sedimentar) do Paleozoico. São resistentes, estáveis, porém bastante desgastadas. Correspondem a 36% da área territorial e dividem-se em duas grandes porções: o Escudo das Guianas (norte da Planície Amazônica) e o Escudo Brasileiro (porção centro-oriental brasileira).\n\nDisponível em: http://ambientes.ambientebrasil.com.br. Acesso em: 25 jun. 2015.\n\nAs estruturas geológicas indicadas no texto são importantes economicamente para o Brasil por concentrarem",
+    "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+    "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-humanas",
+      "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+      "topic": "ciencias-humanas-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "28cb7230-b40a-5f28-b45f-ced18c77f81a",
+        "text_md": "fontes de águas termais.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "4f507efa-6939-50e7-8880-627ac0b43811",
+        "text_md": "afloramentos de sal-gema.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "886d7f25-facb-5dc1-941d-513dd02b7335",
+        "text_md": "jazidas de minerais metálicos.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "b4805376-8ab5-5b50-b529-5fd9a3c4b145",
+        "text_md": "depósitos de calcário agrícola.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "a03065ee-94ce-5858-8b98-ab29ab03b981",
+        "text_md": "reservas de combustível fóssil.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · C.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2020",
+      "year": 2020,
+      "organizer": "Inep",
+      "number": "59",
+      "locator": "1º dia · Caderno 1 azul · Página 23 · Questão 59",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D1_CD1.pdf#page=23",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2020"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2020",
+        "locator": "1º dia · Caderno 1 azul · Página 23 · Questão 59",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 23 · Questão 59",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "ee46b3a6-8326-5364-a570-8d1e5e32f5a2",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Montaigne deu o nome para um novo gênero literário; foi dos primeiros a instituir na literatura moderna um espaço privado, o espaço do “eu”, do texto íntimo. Ele cria um novo processo de escrita filosófica, no qual hesitações, autocríticas, correções entram no próprio texto.\n\nCOELHO, M. Montaigne. São Paulo: Publifolha, 2001 (adaptado).\n\nO novo gênero de escrita aludido no texto é o(a)",
+    "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+    "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-humanas",
+      "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+      "topic": "ciencias-humanas-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "3ee92486-84d4-5e8d-9cc4-81862bf9fd9c",
+        "text_md": "confissão, que relata experiências de transformação.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "f9350d7c-cac6-5ac3-9a83-3876e5c5e952",
+        "text_md": "ensaio, que expõe concepções subjetivas de um tema.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "c6606a4d-007a-5ff5-925a-0ac6bf639f3f",
+        "text_md": "carta, que comunica informações para um conhecido.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "5f3026b5-d649-5b36-9831-7cdb9a7057e7",
+        "text_md": "meditação, que propõe preparações para o conhecimento.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "dad79272-e049-5884-9163-4506da31598d",
+        "text_md": "diálogo, que discute assuntos com diferentes interlocutores.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · B.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2020",
+      "year": 2020,
+      "organizer": "Inep",
+      "number": "72",
+      "locator": "1º dia · Caderno 1 azul · Página 27 · Questão 72",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D1_CD1.pdf#page=27",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2020"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2020",
+        "locator": "1º dia · Caderno 1 azul · Página 27 · Questão 72",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 27 · Questão 72",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "0a37713b-09af-5b46-be44-e298d50957eb",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Os manuais de refrigerador apresentam a recomendação de que o equipamento não deve ser instalado próximo a fontes de calor, como fogão e aquecedores, ou em local onde incida diretamente a luz do sol. A instalação em local inadequado prejudica o funcionamento do refrigerador e aumenta o consumo de energia. \n\nO não atendimento dessa recomendação resulta em aumento do consumo de energia porque",
+    "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+    "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-da-natureza",
+      "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+      "topic": "ciencias-da-natureza-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "097c96a7-b603-5d72-bba4-fcb6455186e7",
+        "text_md": "o fl uxo de calor por condução no condensador sofre considerável redução.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "adaa4e28-b8c3-551f-9928-39a360c0869b",
+        "text_md": "a temperatura da substância refrigerante no condensador diminui mais rapidamente.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "269a13e3-07bf-50f3-943a-e82a27419065",
+        "text_md": "o fl uxo de calor promove signifi cativa elevação da temperatura no interior do refrigerador.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "49bcb788-a5ad-5489-a95c-d2d25104a81e",
+        "text_md": "a liquefação da substância refrigerante no condensador exige mais trabalho do compressor.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "23606ea2-9662-56ce-a0a5-9597399a0a85",
+        "text_md": "as correntes de convecção nas proximidades do condensador ocorrem com maior difi culdade.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · D.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2020",
+      "year": 2020,
+      "organizer": "Inep",
+      "number": "105",
+      "locator": "2º dia · Caderno 7 azul · Página 7 · Questão 105",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf#page=7",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2020"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2020",
+        "locator": "2º dia · Caderno 7 azul · Página 7 · Questão 105",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 2º dia · Caderno 7 azul · Página 7 · Questão 105",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "9fd77b7b-9276-54dd-afbe-5c7dc6684c0e",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Em 2011, uma falha no processo de perfuração realizado por uma empresa petrolífera ocasionou derramamento de petróleo na bacia hidrográfica de Campos, no Rio de Janeiro. \n\nOs impactos decorrentes desse derramamento ocorrem porque os componentes do petróleo",
+    "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+    "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-da-natureza",
+      "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+      "topic": "ciencias-da-natureza-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "da4bb05a-0cd4-508a-817f-653213ba1008",
+        "text_md": "reagem com a água do mar e sofrem degradação, gerando compostos com elevada toxicidade.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "54ed510d-2c76-5a0f-80bc-55127d200b71",
+        "text_md": "acidificam o meio, promovendo o desgaste das conchas calcárias de moluscos e a morte de corais.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "7b4e7271-4347-58cb-a246-850dc7e83bf9",
+        "text_md": "dissolvem-se na água, causando a mortandade dos seres marinhos por ingestão da água contaminada.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "9e083fcd-95b4-5082-a6fb-adce9850ecf2",
+        "text_md": "têm caráter hidrofóbico e baixa densidade, impedindo as trocas gasosas entre o meio aquático e a atmosfera.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "b7e41611-cedb-5ea3-80ee-fd40d2d6a330",
+        "text_md": "têm cadeia pequena e elevada volatilidade, contaminando a atmosfera local e regional em função dos ventos nas orlas marítimas.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · D.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2020",
+      "year": 2020,
+      "organizer": "Inep",
+      "number": "124",
+      "locator": "2º dia · Caderno 7 azul · Página 12 · Questão 124",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf#page=12",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2020"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2020",
+        "locator": "2º dia · Caderno 7 azul · Página 12 · Questão 124",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 2º dia · Caderno 7 azul · Página 12 · Questão 124",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "1f3f9b31-503d-591c-a400-c54ac37f633a",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "É ruivo? Tem olhos azuis? É homem ou mulher? Usa chapéu? Quem jogou Cara a Cara na infância sabe de cor o roteiro de perguntas para adivinhar quem é o personagem misterioso do seu oponente.\n\nAgora, o jogo está prestes a ganhar uma nova versão. A designer polonesa Zuzia Kozerska-Girard está desenvolvendo uma variação do Guess Who? (nome do Cara a Cara em inglês), em que as personalidades do tabuleiro são, na verdade, mulheres notáveis da história e da atualidade, como a artista Frida Kahlo, a ativista Malala Yousafzai, a astronauta Valentina Tereshkova e a aviadora Amelia Earhart. O Who’s She? (“Quem é ela?”, em português) traz, no total, 28 mulheres que representam diversas profissões, nacionalidades e idades. A ideia é que, em vez de perguntar sobre a aparência das personagens, as questões sejam direcionadas aos feitos delas: ganhou algum Nobel, fez alguma descoberta? Para cada personagem há um cartão com fatos divertidos e interessantes sobre sua vida. Uma campanha entrou no ar com o objetivo de arrecadar dinheiro para desenvolver o Who’s She?. A meta inicial era reunir 17 mil dólares. Oito dias antes de a campanha acabar, o projeto já angariou quase 350 mil dólares.\n\nA chegada do jogo à casa do comprador varia de acordo com a quantia doada — quanto mais você doou, mais rápido vai poder jogar.\n\nDisponível em: www.super.abril.com.br. Acesso em: 4 dez. 2018 (adaptado).\n\nAo divulgar a adaptação do jogo para questões relativas a ações e habilidades de mulheres notáveis, o texto busca",
+    "objective": "Resolver questões de Linguagens e códigos.",
+    "objective_key": "praticar-linguagens-e-codigos",
+    "taxonomy": {
+      "area": "linguagens",
+      "discipline": "linguagens-linguagens-e-codigos",
+      "topic": "linguagens-e-codigos"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "dfafb3ec-5232-59cf-9771-ce06036e6c19",
+        "text_md": "contribuir para a formação cidadã dos jogadores.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "eabc3921-00f5-5239-9ee4-468a2d02a849",
+        "text_md": "refutar modelos estereotipados de beleza e elegância.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "f2993a9f-3f83-5305-b19b-1394231c3739",
+        "text_md": "estimular a competitividade entre potenciais compradores.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "8bfc8a34-240d-5c69-9d1e-92914715d155",
+        "text_md": "exemplificar estratégias de arrecadação financeira pela internet.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "34b430a2-2f7c-5ef6-bb43-43c5b67acbcc",
+        "text_md": "desenvolver conhecimentos lúdicos específicos dos tempos atuais.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · A.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2022",
+      "year": 2022,
+      "organizer": "Inep",
+      "number": "8",
+      "locator": "1º dia · Caderno 1 azul · Página 6 · Questão 8",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1.pdf#page=6",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2022"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2022",
+        "locator": "1º dia · Caderno 1 azul · Página 6 · Questão 8",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 6 · Questão 8",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "1e84aa3e-b335-55f8-b9c9-403222d051e0",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "São vários os fatores, internos e externos, que influenciam os hábitos das pessoas no acesso à internet, assim como nas práticas culturais realizadas na rede. A utilização das tecnologias de informação e comunicação está diretamente relacionada aos aspectos como: conhecimento de seu uso, acesso à linguagem letrada, nível de instrução, escolaridade, letramento digital etc. Os que detêm tais recursos (os mais escolarizados) são os que mais acessam a rede e também os que possuem maior índice de acumulatividade das práticas. A análise dos dados nos possibilita dizer que a falta de acesso à rede repete as mesmas adversidades e exclusões já verificadas na sociedade brasileira no que se refere a analfabetos, menos escolarizados, negros, população indígena e desempregados. Isso significa dizer que a internet, se não produz diretamente a exclusão, certamente a reproduz, tendo em vista que os que mais a acessam são justamente os mais jovens, escolarizados, remunerados, trabalhadores qualificados, homens e brancos.\n\nSILVA, F. A. B.; ZIVIANE, P.; GHEZZI, D. R. As tecnologias digitais e seus usos. Brasília; Rio de Janeiro: Ipea, 2019 (adaptado).\n\nAo analisarem a correlação entre os hábitos e o perfil socioeconômico dos usuários da internet no Brasil, os pesquisadores",
+    "objective": "Resolver questões de Linguagens e códigos.",
+    "objective_key": "praticar-linguagens-e-codigos",
+    "taxonomy": {
+      "area": "linguagens",
+      "discipline": "linguagens-linguagens-e-codigos",
+      "topic": "linguagens-e-codigos"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "8aed510a-3079-591a-b502-a9bdb9c4ac5a",
+        "text_md": "apontam o desenvolvimento econômico como solução para ampliar o uso da rede.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "7a55ee10-4be0-5858-816a-0da097d493de",
+        "text_md": "questionam a crença de que o acesso à informação é igualitário e democrático.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "2f8a06a3-1545-57bd-8bd7-1362fe1a4f9d",
+        "text_md": "afirmam que o uso comercial da rede é a causa da exclusão de minorias.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "7adf8ad5-b4c1-5220-8a4c-cde40232c88c",
+        "text_md": "refutam o vínculo entre níveis de escolaridade e dificuldade de acesso.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "f2988a8e-acb3-5ef6-950e-59834972d55a",
+        "text_md": "condicionam a expansão da rede à elaboração de políticas inclusivas.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · B.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2022",
+      "year": 2022,
+      "organizer": "Inep",
+      "number": "13",
+      "locator": "1º dia · Caderno 1 azul · Página 8 · Questão 13",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1.pdf#page=8",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2022"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2022",
+        "locator": "1º dia · Caderno 1 azul · Página 8 · Questão 13",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 8 · Questão 13",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "58883541-53f8-5e98-acf0-1bcca3fb78d9",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Na construção da ferrovia Madeira-Mamoré, o que dizer dos doentes, eternos moribundos a vagar entre delírios febris, doses de quinino e corredores da morte? O Hospital da Candelária era santuário e túmulo, monumento ao progresso científico e preâmbulo da escuridão. Foi ali, com suas instalações moderníssimas, que médicos e sanitaristas dirigiram seu combate aos males tropicais. As maiores vítimas, contudo, permaneceriam na sombra à margem do palco, cobaias sem consolo, credores sem nome de uma sociedade que não lhes concedera tempo algum para ser decifrada.\n\nFOOT HARDMAN, F. **Trem fantasma**: modernidade na selva. São Paulo: Cia. das Letras, 1988 (adaptado).\n\nNo texto, há uma crítica ao modo de ocupação do espaço amazônico pautada na",
+    "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+    "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-humanas",
+      "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+      "topic": "ciencias-humanas-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "5f2a8328-a597-5c05-bbfd-f188bd9e5374",
+        "text_md": "discrepância entre engenharia ambiental e equilíbrio da fauna.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "fa119eab-d1a0-543b-bf20-d9e3a0f600d3",
+        "text_md": "incoerência entre maquinaria estrangeira e controle da floresta.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "0e3eb4cc-3296-5bc9-8498-870ab2d870bc",
+        "text_md": "incompatibilidade entre investimento estatal e proteção aos nativos.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "979712b6-199d-5104-bf2e-bfcac3dc0e15",
+        "text_md": "competição entre farmacologia internacional e produtos da fitoterapia.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "99723778-0eb0-5a17-9f09-8aa38a0c5a69",
+        "text_md": "contradição entre desenvolvimento nacional e respeito aos trabalhadores.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · E.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2022",
+      "year": 2022,
+      "organizer": "Inep",
+      "number": "50",
+      "locator": "1º dia · Caderno 1 azul · Página 22 · Questão 50",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1.pdf#page=22",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2022"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2022",
+        "locator": "1º dia · Caderno 1 azul · Página 22 · Questão 50",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 22 · Questão 50",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "850c3624-c6f5-5d7e-a09a-b9f2aee897fc",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Solos salinos ou alomórficos apresentam como característica comum uma concentração muito alta de sais solúveis e/ou de sódio trocável. Eles ocorrem nos locais mais baixos do relevo, em regiões áridas e semiáridas e próximas do mar. Em regiões semiáridas, por exemplo, o polígono das secas do Nordeste brasileiro, os locais menos elevados recebem água que se escoa dos declives adjacentes, durante as chuvas que caem em alguns meses do ano. Essa água traz soluções de sais minerais e evapora-se rapidamente antes de infiltrar-se totalmente, havendo então, cada vez que esse processo é repetido, um pequeno acúmulo de sais no horizonte superficial que, com o passar dos anos, provoca a salinização do solo. Nas últimas décadas, a expansão das atividades agrícolas na região tem ampliado esse processo.\n\nLEPSCH, I. F. Solos: formação e conservação. São Paulo: Melhoramentos, 1993 (adaptado).\n\nAs atividades agrícolas, desenvolvidas na região mencionada, intensificam o problema ambiental exposto ao",
+    "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+    "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-humanas",
+      "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+      "topic": "ciencias-humanas-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "110b3998-ca23-5207-bc62-d7111f787b60",
+        "text_md": "realizar florestamentos de pinus, desrespeitando a prática do pousio.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "b9106a1e-ad11-52fd-9998-fbfd067cfbb6",
+        "text_md": "utilizar sistemas de irrigação, desprezando uma drenagem adequada.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "b941982c-2bb0-5995-a010-6f65a0db6aa1",
+        "text_md": "instalar açudes nos grotões, retardando a velocidade da vazão fluvial.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "9091dd24-47c3-5396-86ce-8a617e38b385",
+        "text_md": "desmatar áreas de preservação permanente, causando assoreamento.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "e055ca92-9951-506a-9f9d-79074ee2a27f",
+        "text_md": "aplicar fertilizantes de origem orgânica, modificando a química da terra.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · B.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2022",
+      "year": 2022,
+      "organizer": "Inep",
+      "number": "55",
+      "locator": "1º dia · Caderno 1 azul · Página 23 · Questão 55",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1.pdf#page=23",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2022"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2022",
+        "locator": "1º dia · Caderno 1 azul · Página 23 · Questão 55",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 23 · Questão 55",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "3e43cce3-6499-59b5-8181-7f9464f9106f",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Em 2003, teve início o Programa de Aquisição de Alimentos e, com ele, várias mudanças na perspectiva dos mercados institucionais. Trata-se do primeiro programa de compras públicas com uma orientação exclusiva para a agricultura familiar, articulando-a explicitamente com a segurança alimentar e nutricional. O Programa é destinado à aquisição de produtos agropecuários produzidos por agricultores enquadrados no Programa Nacional de Fortalecimento da Agricultura Familiar (Pronaf), incluídas aqui as categorias: assentados da reforma agrária, trabalhadores rurais sem terra, acampados, quilombolas, agroextrativistas, famílias atingidas por barragens e comunidades indígenas.\n\nGRISA, C.; ISOPO, S. P. Dez anos de PAA: As contribuições e os desafios para o desenvolvimento rural. In: GRISA, C.; SCHNEIDER, S. (Org.). Políticas públicas de\n\ndesenvolvimento rural no Brasil. Porto Alegre: UFRGS, 2015.\n\nA ação governamental descrita constitui-se uma importante conquista para os pequenos produtores em virtude da:",
+    "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+    "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-humanas",
+      "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+      "topic": "ciencias-humanas-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "d423681d-d826-5f22-a5c2-6d13b08d4d20",
+        "text_md": "Inovação tecnológica.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "724168ff-d8fa-5a2c-a1bd-69e903aab29a",
+        "text_md": "Reestruturação fundiária.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "fe4efa5a-ebc8-5413-917f-409eef2d0851",
+        "text_md": "Comercialização garantida.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "75170d86-e303-5af8-9f1f-dd4e85cfbcc1",
+        "text_md": "Eliminação no custo do frete.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "40193cd6-4325-5749-a7b5-e7be4bd4a7d4",
+        "text_md": "Negociação na bolsa de valores.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · C.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2022",
+      "year": 2022,
+      "organizer": "Inep",
+      "number": "59",
+      "locator": "1º dia · Caderno 1 azul · Página 24 · Questão 59",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1.pdf#page=24",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2022"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2022",
+        "locator": "1º dia · Caderno 1 azul · Página 24 · Questão 59",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 24 · Questão 59",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "d29e625f-e169-5869-b8eb-9271f2d63802",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Maio foi colorido de amarelo, e o foi porque mundialmente amarelo é a cor convencionada para as advertências. No trânsito, essas advertências têm sido fatais. A estimativa, caso nada seja feito, é a de que se atinjam assustadoras 2,4 milhões de mortes no trânsito em 2030 em todo o mundo.\n\nA pressa constante, o sentimento de invencibilidade, a certeza de invulnerabilidade, a necessidade de poder, a falta de civilidade, a certeza de impunidade, a ausência de solidariedade, a inexistência de compaixão e o desrespeito por si próprio são circunstâncias reais que, não raro, concorrem para o comportamento violento no trânsito.\n\nO Maio Amarelo, que preconiza a atenção pela vida, é uma das iniciativas nesse sentido. E é precisamente a atenção pela vida que está esquecida. Essa atenção, por certo, requer menos pressa, mais civilidade, limites assegurados, consciência de vulnerabilidade, solidariedade, compaixão e respeito por si e pelo outro. Reafirmar e praticar esses princípios e valores talvez seja um caminho mais seguro e menos violento, que garanta a vida e não celebre a morte.\n\nDisponível em: http://portaldotransito.com.br. Acesso em: 11 dez. 2018 (adaptado).\n\nConsiderando os procedimentos argumentativos utilizados, infere-se que o objetivo desse texto é",
+    "objective": "Resolver questões de Linguagens e códigos.",
+    "objective_key": "praticar-linguagens-e-codigos",
+    "taxonomy": {
+      "area": "linguagens",
+      "discipline": "linguagens-linguagens-e-codigos",
+      "topic": "linguagens-e-codigos"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "913d3bef-3e30-5afc-b90f-23d39a826db5",
+        "text_md": "enumerar as causas determinantes da violência no trânsito.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "3b4609f4-07f7-5b73-91d3-ed701b724b17",
+        "text_md": "contextualizar a campanha de advertência no cenário mundial.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "18bb024f-2f7b-5d8e-b6b1-6d97855e98fb",
+        "text_md": "divulgar dados numéricos alarmantes sobre acidentes de trânsito.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "ac03c7f0-7f3e-5b95-9443-3482844e7b6d",
+        "text_md": "sensibilizar o público para a importância de uma direção responsável.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "5167c47e-411c-555c-8dca-1937832e4296",
+        "text_md": "restringir os problemas da violência no trânsito a aspectos emocionais.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · D.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2023",
+      "year": 2023,
+      "organizer": "Inep",
+      "number": "11",
+      "locator": "1º dia · Caderno 1 azul · Página 7 · Questão 11",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D1_CD1.pdf#page=7",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2023"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2023",
+        "locator": "1º dia · Caderno 1 azul · Página 7 · Questão 11",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 7 · Questão 11",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "4667db1a-3a53-5665-9697-7c9f779c285e",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "A Cavalgada de Sant’Ana é uma expressão da devoção dos vaqueiros à padroeira de Caicó (RN). Nas décadas de 1950 a 1970, esse evento, então denominado Cavalaria, era celebrado pelas pessoas que residiam na zona rural do município de Caicó. Essas pessoas usavam os animais (jegues, mulas e cavalos) como único meio de transporte, sobretudo para se dirigirem à cidade nos dias de feiras, trazendo seus produtos para comercializarem. Estando em Caicó no período da Festa de Sant’Ana, esses agricultores se organizavam em cavalgada até o pátio da Catedral de Sant’Ana para louvar a santa e receber bênção para seus animais. Por volta da década de 1970, com a chegada do automóvel à zona rural do município, essa expressão cultural foi extinta. O meio de transporte utilizando os animais passou a ser substituído por carros, sobretudo caminhonetes e caminhões, que transportavam os camponeses para a cidade em dias de feiras e festas. Desde 2002, um grupo de caicoenses retomou essa expressão cultural e, em conjunto com a associação dos vaqueiros, realiza no primeiro domingo da Festa a Cavalgada de Sant’Ana. O evento, além de contar com a participação dos cavaleiros que residem nas zonas rurais, atrai também pessoas que residem em Caicó, cidades vizinhas e amantes das vaquejadas.\n\nFESTA DE SANT’ANA. Disponível em: http://portal.iphan.gov.br. Acesso em: 12 out. 2021 (adaptado).\n\nAs mudanças culturais mencionadas no texto caracterizam-se pela presença de",
+    "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+    "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-humanas",
+      "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+      "topic": "ciencias-humanas-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "b1e42c74-c5ef-58f5-999a-3c701a8313dd",
+        "text_md": "elementos tradicionais e modernos em torno de uma crença religiosa.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "8950f10e-1ca1-573e-b10b-611ba56a7e6d",
+        "text_md": "argumentos teológicos e históricos em consequência de uma ordem papal.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "3760f40b-653c-5f16-8d98-8acbc1ca523b",
+        "text_md": "fundamentos estéticos e etnográficos em função de uma cerimônia clerical.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "a8b25f37-966e-5db3-aefe-188261d63874",
+        "text_md": "práticas corporais e esportivas em decorrência de uma imposição eclesiástica.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "697b3a88-e63d-58ab-960c-9666eacba60c",
+        "text_md": "discursos filosóficos e antropológicos em resultado de uma determinação paroquial.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · A.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2023",
+      "year": 2023,
+      "organizer": "Inep",
+      "number": "58",
+      "locator": "1º dia · Caderno 1 azul · Página 23 · Questão 58",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D1_CD1.pdf#page=23",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2023"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2023",
+        "locator": "1º dia · Caderno 1 azul · Página 23 · Questão 58",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 23 · Questão 58",
+      "created_on": "2026-12-25"
+    }
+  }
+]

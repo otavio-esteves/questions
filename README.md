@@ -133,4 +133,4 @@ As escolhas novas são **propostas técnicas desta revisão**, registradas em AD
 
 ## Licença
 
-O código é licenciado sob MIT. Questões e mídias seguem os direitos e as condições de cada item. [Licença do código](LICENSE) · [Contrato de conteúdo](content/README.md)
+O código é licenciado sob MIT. Questões e mídias seguem os direitos e as condições de cada item. [Licença do código](LICENSE) · [Contrato de conteúdo](content/README.md) · [Acervo de provas](content/acervo/README.md)

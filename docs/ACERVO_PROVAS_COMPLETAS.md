@@ -33,6 +33,8 @@ A ordem do tipo 2 é uma permutação das questões do tipo 1. O simulado grava 
 
 ## Acesso e restauração
 
+O [acervo do GitHub](../content/acervo/README.md) reúne os 11 lotes originais, as 227 revisões em texto, os gabaritos, as taxonomias, a ordem dos cadernos e as 650 imagens referenciadas. A publicação segue a instrução do mantenedor de 26/12/2026, que assumiu a responsabilidade pelas autorizações. A cópia pública usa `permission-specific` e registra essa decisão em `rights.evidence`. Os hashes abaixo correspondem aos arquivos locais.
+
 Os lotes, imagens, fontes e manifesto SHA-256 ficam em `storage/app/private/acervo-local`, ignorado pelo Git. A instância local usa `QUESTIONS_LOCAL_CONTENT=true` no banco `questions_dev` com as revisões originais de licença pendente. Em 25/12/2026, o mantenedor autorizou a distribuição e a inclusão direta na prévia pública de desenvolvimento. A prévia usa seu próprio banco e registra a autorização como `permission-specific`, com referência privada ao inventário das questões e imagens autorizadas. A declaração do mantenedor é a base registrada para essa distribuição. A prévia tem zero pareceres para esse acervo.
 
 Para verificar o acervo nesta máquina, execute o comando abaixo. O modo `check` valida e reverte a transação. O modo `apply` aplica o lote no banco local autorizado. Cada lote inclui sua taxonomia e as mídias referenciadas. O importador verifica a identidade e os hashes já registrados.

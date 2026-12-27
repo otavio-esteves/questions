@@ -1,0 +1,100 @@
+[
+ [
+  [
+   "lingua-portuguesa",
+   "lingua-portuguesa-portugues",
+   "interpretacao-de-texto"
+  ],
+  [
+   "Língua portuguesa",
+   "Português",
+   "Interpretação de texto"
+  ],
+  "praticar-interpretacao-de-texto",
+  "Resolver questões de Interpretação de texto."
+ ],
+ [
+  [
+   "concursos",
+   "concursos-servico-publico",
+   "etica-no-servico-publico"
+  ],
+  [
+   "Concursos",
+   "Serviço público",
+   "Ética no serviço público"
+  ],
+  "praticar-etica-no-servico-publico",
+  "Resolver questões de Ética no serviço público."
+ ],
+ [
+  [
+   "direito",
+   "direito-exame-de-ordem",
+   "direito-constitucional"
+  ],
+  [
+   "Direito",
+   "Exame de Ordem",
+   "Direito constitucional"
+  ],
+  "praticar-direito-constitucional",
+  "Resolver questões de Direito constitucional."
+ ],
+ [
+  [
+   "direito",
+   "direito-exame-de-ordem",
+   "direito-administrativo"
+  ],
+  [
+   "Direito",
+   "Exame de Ordem",
+   "Direito administrativo"
+  ],
+  "praticar-direito-administrativo",
+  "Resolver questões de Direito administrativo."
+ ],
+ [
+  [
+   "computacao",
+   "computacao-tecnologia-da-informacao",
+   "informatica"
+  ],
+  [
+   "Computação",
+   "Tecnologia da informação",
+   "Informática"
+  ],
+  "praticar-informatica",
+  "Resolver questões de Informática."
+ ],
+ [
+  [
+   "concursos",
+   "concursos-cpnu",
+   "raciocinio-logico"
+  ],
+  [
+   "Concursos",
+   "CPNU",
+   "Raciocínio lógico"
+  ],
+  "praticar-raciocinio-logico",
+  "Resolver questões de Raciocínio lógico."
+ ],
+ [
+  [
+   "direito",
+   "direito-seguridade-social",
+   "previdencia-social"
+  ],
+  [
+   "Direito",
+   "Seguridade social",
+   "Previdência social"
+  ],
+  "praticar-previdencia-social",
+  "Resolver questões de Previdência social."
+ ]
+]

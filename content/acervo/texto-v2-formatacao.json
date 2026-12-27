@@ -1,0 +1,569 @@
+[
+  {
+    "schema_version": "1.1",
+    "id": "3e284fc4-4ba2-5313-80f0-a23dddf6aafc",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "A caixa-d’água de um edifício terá a forma de um paralelepípedo retângulo reto com volume igual a 28 080 litros. Em uma maquete que representa o edifício, a caixa-d’água tem dimensões 2 cm × 3,51 cm × 4 cm.\n\nDado: 1 dm³ = 1 L.\n\nA escala usada pelo arquiteto foi",
+    "objective": "Resolver questões de Matemática e suas tecnologias.",
+    "objective_key": "praticar-matematica-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "matematica",
+      "discipline": "matematica-matematica-e-suas-tecnologias",
+      "topic": "matematica-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "dc7f3df0-904d-58f2-b8d5-1c0de23f0431",
+        "text_md": "1 : 10",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "6ae48eaf-fc39-588a-b6e7-555003609f92",
+        "text_md": "1 : 100",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "9409a1d9-2ad6-5045-b9a5-49b5dbbed475",
+        "text_md": "1 : 1 000",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "12938afb-65df-5061-a23b-c56788c13f1f",
+        "text_md": "1 : 10 000",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "9a5be409-f528-59d4-8511-b628677a5a3b",
+        "text_md": "1 : 100 000",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · B.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2020",
+      "year": 2020,
+      "organizer": "Inep",
+      "number": "138",
+      "locator": "2º dia · Caderno 7 azul · Página 17 · Questão 138",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf#page=17",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2020"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2020",
+        "locator": "2º dia · Caderno 7 azul · Página 17 · Questão 138",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 2º dia · Caderno 7 azul · Página 17 · Questão 138",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "8dde0816-ade9-5865-9260-414b28f4c753",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Ainda que a fome ocorrida na Itália em 536 tenha origem nos eventos climáticos, suas implicações são tanto políticas quanto econômicas. Nos primeiros séculos da Idade Média, o auxílio aos famintos se inscreve no domínio da gestão pública, mesmo quando a ação de seus agentes é apresentada sob o ângulo da piedade e da caridade individuais, como é o caso da Gália merovíngia. Assim, o fato de que as respostas à fome são mostradas, na Gália, como o fruto de iniciativas pessoais fundadas no imperativo da caridade deriva da natureza das fontes do século VI.\n\nSILVA, M. C. Os agentes públicos e a fome nos primeiros séculos da Idade Média. Varia Historia, n. 60, set.-dez. 2016 (adaptado).\n\nNa conjuntura histórica destacada no texto, o dever de agir em face da situação de crise apresentada pertencia à jurisdição",
+    "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+    "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-humanas",
+      "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+      "topic": "ciencias-humanas-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "8ed6b8e9-28eb-56a4-a433-a9aaa2ed902c",
+        "text_md": "da nobreza, proveniente da obrigação de proteção ao campesinato livre.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "1f3fd9a7-a7a6-5b8e-a0d4-21cdef9343d6",
+        "text_md": "da realeza, decorrente do conceito de governo subjacente à monarquia cristã.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "b148b592-de1a-5b5b-94b1-451e927d265f",
+        "text_md": "dos mosteiros, resultante do caráter fraternal afirmado nas regras monásticas.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "285bca5c-0376-5ac6-94fd-7fb9a6ff1aaf",
+        "text_md": "dos bispados, consequente da participação dos clérigos nos assuntos comunitários.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "d61535e0-0104-5eb5-ba80-36c33ede50e6",
+        "text_md": "das corporações, procedente do padrão assistencialista previsto nas normas estatutárias.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · B.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2022",
+      "year": 2022,
+      "organizer": "Inep",
+      "number": "63",
+      "locator": "1º dia · Caderno 1 azul · Página 25 · Questão 63",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1.pdf#page=25",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2022"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2022",
+        "locator": "1º dia · Caderno 1 azul · Página 25 · Questão 63",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 25 · Questão 63",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "d25927f4-625c-5261-922c-6372f030a0ec",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "“São tantas formas de matar um preto  \nQue para alguns sua morte é justificada  \nDevia tá fazendo coisa errada  \nSe não era bandido, um dia ia ser  \nPor ser PRETO sua morte é defendida  \nO PRETO sempre merece morrer”.\n\nA estrofe acima é do poeta e educador social Baticum Proletário, que atua na periferia de Fortaleza, no Ceará, preparando jovens — em quase sua totalidade negros — para enfrentar as dificuldades impostas pelo racismo estrutural no país.\n\nÉ a partir da arte que Baticum consegue envolver a juventude em um projeto de fortalecimento dessa população ao promover batalhas de rimas, slams e saraus com temáticas que discutem os problemas sociais. Não por acaso, o tema mais explorado nas rimas, versos e prosas é a violência. De acordo com o mais recente Atlas da violência, em 2019, os negros representaram 77% das vítimas de homicídios, quase 30 assassinatos por 100 mil habitantes, a maioria deles jovens.\n\nO Atlas revela ainda que um negro tem quase 2,7 vezes mais chance de ser morto do que um branco, o que justifica o movimento de resistência crescente no Brasil.\n\nMENDONÇA, F. Disponível em: www.cartacapital.com.br. Acesso em: 22 nov. 2021 (adaptado).\n\nO uso de citação e de dados estatísticos nesse texto tem o objetivo de",
+    "objective": "Resolver questões de Linguagens e códigos.",
+    "objective_key": "praticar-linguagens-e-codigos",
+    "taxonomy": {
+      "area": "linguagens",
+      "discipline": "linguagens-linguagens-e-codigos",
+      "topic": "linguagens-e-codigos"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "b5c35f4e-846c-55a1-acb2-eb21e15ab4ff",
+        "text_md": "ressaltar a importância da poesia para denunciar a morte de negros, que cresce a cada dia.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "758f5729-0196-54a9-a5e1-1adf2ba0f852",
+        "text_md": "destacar o crescimento exponencial da temática do preconceito na produção literária no Brasil.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "4a10c820-4f86-5d2e-baf8-b22d5ac059f7",
+        "text_md": "demonstrar o incremento no quantitativo de expressões artísticas na discussão de problemas sociais.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "440401aa-44ab-5b3a-92fd-fd326e0fc2f1",
+        "text_md": "evidenciar argumentos que reforçam a ideia de que os negros são vítimas em potencial da violência.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "29d18a2f-0b13-5575-b2ff-6546d31bf1ce",
+        "text_md": "salientar o aumento da participação de jovens nos movimentos de resistência na área da cultura.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · D.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2023",
+      "year": 2023,
+      "organizer": "Inep",
+      "number": "19",
+      "locator": "1º dia · Caderno 1 azul · Página 11 · Questão 19",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D1_CD1.pdf#page=11",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2023"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2023",
+        "locator": "1º dia · Caderno 1 azul · Página 11 · Questão 19",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 11 · Questão 19",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "6f482049-4273-5bc6-b3fb-360122b6cf7c",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Os movimentos da agricultura urbana no Rio de Janeiro vêm crescendo nos últimos vinte anos, tanto por meio de reproduções de modelos de vida antigos, vinculados ao resgate dos próprios costumes, como — e cada vez mais — são revelados hábitos inventivos nos quais moradores urbanos de diferentes classes sociais, sem nenhuma referência anterior com o campo, passam a se dedicar a essas atividades. Ao possibilitar o acesso ao plantio e, consequentemente, à alimentação, permite-se uma nova relação com o que se come, reduzindo o percurso da cadeia produtiva e aproximando produtores de consumidores, pois ambos se confundem nas experiências de agricultura urbana.\n\nPORTILHO, M.; RODRIGUES, C. G. O.; FERNANDEZ, A. C. F. Cultivando relações no arranjo local da Penha: a mobilização de mulheres a partir das práticas de agricultura urbana na favela. Cidades, Comunidades e Territórios, n. 42, jun. 2021.\n\nA prática agrícola destacada no texto apresenta como vantagem no espaço urbano a",
+    "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+    "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-humanas",
+      "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+      "topic": "ciencias-humanas-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "adc5c624-5802-5f34-89d7-47c58aaa6386",
+        "text_md": "ocupação de lugares ociosos.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "f7314bb3-b9e0-54bb-ad2d-936325ee7e12",
+        "text_md": "densificação da área central.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "1dcd9db5-b7cd-5ad3-81f8-312db370a1cb",
+        "text_md": "valorização do mercado externo.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "df0de80f-d856-54a8-9cb1-7b67327ab59b",
+        "text_md": "priorização de insumos químicos.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "543873b2-883f-5f10-ade3-17b718dbaa6b",
+        "text_md": "mecanização de técnicas de cultivo.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · A.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2023",
+      "year": 2023,
+      "organizer": "Inep",
+      "number": "78",
+      "locator": "1º dia · Caderno 1 azul · Página 28 · Questão 78",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D1_CD1.pdf#page=28",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2023"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2023",
+        "locator": "1º dia · Caderno 1 azul · Página 28 · Questão 78",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 28 · Questão 78",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "34ce6068-944f-5665-bc74-8be5070cb5dd",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "Diversos são os fatores causadores da degradação do solo, atuando de forma direta ou indireta, mas quase sempre a grande maioria das terras degradadas inicia esse processo com o desmatamento, que pode ser seguido por diversas formas de ocupação desordenada, como: corte de taludes para a construção de casas, rodovias e ferrovias, agricultura, com uso da queimada, vários tipos de mineração, irrigação excessiva, crescimento desordenado das cidades, superpastoreio, uso do solo para diversos tipos de despejos industriais e domésticos, sem tratamento da área que recebe esses despejos; enfim, de uma forma ou de outra, os solos tornam-se degradados, sendo muitas vezes difícil, ou quase impossível, a sua recuperação.\n\nGUERRA, A. T. Degradação dos solos: conceitos e temas. In: GUERRA, A. T.; JORGE, M. C. O. (Org.). Degradação dos solos no Brasil. Rio de Janeiro: Difel, 2018.\n\nA partir da ocupação desordenada exposta no texto, o que impede a recuperação do recurso natural destacado é a",
+    "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+    "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+    "taxonomy": {
+      "area": "ciencias-humanas",
+      "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+      "topic": "ciencias-humanas-e-suas-tecnologias"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "ffce9450-31ba-55cd-88c5-a1eedac47e71",
+        "text_md": "elevação da biomassa.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "5cb75466-f773-5385-86c8-b913007c476d",
+        "text_md": "redução da salinização.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "82a2c7c9-c572-56a5-b22c-f4f0e7c57ef3",
+        "text_md": "diminuição da fertilidade.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "f29302f7-1e19-5f33-8f55-fb755979cf46",
+        "text_md": "ampliação da microfauna.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "215183a4-4b5e-5554-94ea-418261dc5ac0",
+        "text_md": "decomposição do substrato.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · C.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2023",
+      "year": 2023,
+      "organizer": "Inep",
+      "number": "83",
+      "locator": "1º dia · Caderno 1 azul · Página 29 · Questão 83",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D1_CD1.pdf#page=29",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2023"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2023",
+        "locator": "1º dia · Caderno 1 azul · Página 29 · Questão 83",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 29 · Questão 83",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "d7faa7cb-b75e-5bd4-b942-c293d2f21e11",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "**Telemedicina é para todos, mas nem todos estão preparados**\n\nA telemedicina, nos últimos anos, tem se destacado como uma ferramenta valiosa, proporcionando uma gama de benefícios que vão desde a ampliação do acesso à assistência médica até a otimização dos recursos de todo o ecossistema de saúde.\n\nO governo federal propõe a Estratégia de Saúde Digital, um programa destinado à transformação digital da saúde no Brasil. Seu principal objetivo é facilitar a troca de informações entre os diversos pontos da Rede de Atenção à Saúde, promovendo a interoperabilidade e, assim, possibilitando a transição e a continuidade do cuidado nos setores público e privado. Também está em discussão um projeto de lei que dispõe sobre o prontuário eletrônico unificado do cidadão, o que indica o quanto o tema está em evidência tanto para os gestores públicos quanto para os privados.\n\nContudo, é importante reconhecer que nem todas as pessoas estão igualmente preparadas para aproveitar plenamente os cuidados ofertados pela telemedicina. Um dos principais benefícios do atendimento de saúde a distância é a capacidade de superar barreiras geográficas, proporcionando acesso a serviços médicos, especialmente para pacientes que residem em áreas remotas e/ou carentes de certas especialidades médicas, os chamados “vazios assistenciais”. A equidade no acesso é uma questão crítica, uma vez que nem todos têm ao seu alcance dispositivos tecnológicos ou uma conexão à internet que seja confiável, entre outros problemas de infraestrutura. É um desafio tanto para os pacientes quanto para os profissionais de saúde, que, em muitos casos, não contam com estrutura para o trabalho remoto nem com letramento digital para desenvolver as funções.\n\nOLIVEIRA, D. Disponível em: www.correiobraziliense.com.br. Acesso em: 21 jan. 2024 (adaptado).\n\nAo tratar da telemedicina, esse texto ressalta que um dos benefícios dessa tecnologia para a sociedade é o fato de ela",
+    "objective": "Resolver questões de Linguagens e códigos.",
+    "objective_key": "praticar-linguagens-e-codigos",
+    "taxonomy": {
+      "area": "linguagens",
+      "discipline": "linguagens-linguagens-e-codigos",
+      "topic": "linguagens-e-codigos"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "5c22bed2-54a2-53ae-9c07-5a7c784c3898",
+        "text_md": "disponibilizar prontuário único do cidadão tanto na rede pública quanto na privada.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "ae90ad98-4bce-540a-ba59-ae8cd5f280b7",
+        "text_md": "oportunizar o acesso a atendimento médico a pacientes de áreas periféricas.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      },
+      {
+        "id": "dae5485e-e3b5-5066-93e2-3c8ab7e3fb76",
+        "text_md": "fornecer dispositivos tecnológicos para a realização de exames.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "eba2d648-1125-597f-8686-bcf93dee94aa",
+        "text_md": "promover a interação entre diferentes especialidades médicas.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "c2a310fd-7d07-54ec-b3e5-99847159a92f",
+        "text_md": "garantir infraestrutura para o trabalho remoto de médicos.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · B.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2024",
+      "year": 2024,
+      "organizer": "Inep",
+      "number": "15",
+      "locator": "1º dia · Caderno 1 azul · Página 8 · Questão 15",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D1_CD1.pdf#page=8",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2024"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2024",
+        "locator": "1º dia · Caderno 1 azul · Página 8 · Questão 15",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 8 · Questão 15",
+      "created_on": "2026-12-25"
+    }
+  },
+  {
+    "schema_version": "1.1",
+    "id": "5a67505a-ca1a-587a-b9ff-d9b2ed77238b",
+    "revision": 2,
+    "type": "single_choice",
+    "locale": "pt-BR",
+    "stem_md": "**Símbolos**\n\nEu e tu, ante a noite e o amplo desdobramento  \ndo mar, fero, a estourar de encontro à rocha nua...  \nUm símbolo descubro aqui, neste momento  \nesta rocha, este mar... a minha vida e a tua.\n\nO mar vem, o mar vai, nele há o gesto violento  \nde quem maltrata e, após, se arrepende e recua.  \nComo compreendo bem da rocha o sentimento!  \nSão muito iguais, por certo, a minha mágoa e a sua.\n\nContemplo neste quadro a nossa triste vida;  \ntu és dúbio mar que, na sua inconsciência,  \ntem carinhos de amor e fúrias de demência!\n\nEu sou a dor estanque, a dor empedernida,  \nsou rocha a emergir de um côncavo de areia,  \nimóvel, muda, isenta e alheia ao mar, alheia.\n\nMACHADO, G. Poesia completa. Rio de Janeiro: Cátedra/MEC, 1978.\n\nNesse soneto, os traços da estética simbolista são resgatados pelo eu lírico ao",
+    "objective": "Resolver questões de Linguagens e códigos.",
+    "objective_key": "praticar-linguagens-e-codigos",
+    "taxonomy": {
+      "area": "linguagens",
+      "discipline": "linguagens-linguagens-e-codigos",
+      "topic": "linguagens-e-codigos"
+    },
+    "difficulty": "medium",
+    "change_kind": "substantive",
+    "options": [
+      {
+        "id": "b1a94f3c-beef-52bd-a74f-07705770cae6",
+        "text_md": "rejeitar as emoções de “amor” e “mágoa”.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "d27ae19e-da56-5090-b988-4a1215a2aa6d",
+        "text_md": "expressar a dubiedade do olhar sobre o outro.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "b0c0c499-0d61-5f0f-8dc9-1373fa5f6c9e",
+        "text_md": "representar o “eu” e o “tu” como sujeitos volúveis.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "4d75782a-543b-5399-8f67-9b88a7f49137",
+        "text_md": "associar a sua inconsciência a elementos da natureza.",
+        "is_correct": false,
+        "explanation_md": "Alternativa divergente do gabarito oficial."
+      },
+      {
+        "id": "1312feeb-83a4-5865-b075-6e2ea37d236f",
+        "text_md": "metaforizar o conflito amoroso nas imagens de “mar” e “rocha”.",
+        "is_correct": true,
+        "explanation_md": "Alternativa indicada no gabarito oficial."
+      }
+    ],
+    "explanation_md": "Gabarito oficial · E.",
+    "feedback_kind": "official_key",
+    "source": {
+      "kind": "official_exam",
+      "exam": "ENEM 2025",
+      "year": 2025,
+      "organizer": "Inep",
+      "number": "16",
+      "locator": "1º dia · Caderno 1 azul · Página 9 · Questão 16",
+      "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D1_CD1.pdf#page=9",
+      "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf"
+    },
+    "rights": {
+      "license": "permission-specific",
+      "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+      "attribution": "Inep · ENEM 2025"
+    },
+    "references": [
+      {
+        "kind": "reference",
+        "title": "ENEM 2025",
+        "locator": "1º dia · Caderno 1 azul · Página 9 · Questão 16",
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf",
+        "accessed_on": "2026-12-25"
+      }
+    ],
+    "media_ids": [],
+    "provenance": {
+      "method": "imported",
+      "notes": "Transcrição da camada de texto do caderno em substituição ao recorte, com conferência da ordem e do gabarito. 1º dia · Caderno 1 azul · Página 9 · Questão 16",
+      "created_on": "2026-12-25"
+    }
+  }
+]
