@@ -7,7 +7,8 @@
 - PostgreSQL real nos testes de integração. Use transações, constraints, bloqueios e idempotência nos fluxos críticos. Nenhuma alteração retroativa de revisão publicada ou tentativa histórica. Nenhum segredo, dado pessoal real ou material sem licença em Git.
 - Interface pt-BR, acessível por teclado, responsiva, sem publicidade, paywall ou mecanismos coercitivos. Textos preparados para tradução. Nenhuma IA exigida em runtime. Questões de exemplo são originais e não equivalem a conteúdo aprovado.
 - Use Pest, Pint, PHPStan/Larastan e Playwright; verifique as versões compatíveis. Teste caminhos positivos e negativos. Não declare sucesso sem executar os checks; reporte precisamente os não executados. Evite N+1, consultas sem limites e uploads inseguros.
-- Trabalhe por fatias verticais pequenas. Não avance para P1/P2 sem concluir P0 ou autorização. Em cada etapa atualize `docs/DECISOES_E_PROGRESSO.md` com mudanças, comandos, resultados, riscos, pendências e próximo passo. Não faça push, deploy, mudanças destrutivas ou commits sem autorização.
+- Trabalhe por fatias verticais pequenas. Não avance para P1/P2 sem concluir P0 ou autorização. Em cada etapa atualize `docs/DECISOES_E_PROGRESSO.md` com mudanças, comandos, resultados, riscos, pendências e próximo passo. Não faça push, mudanças destrutivas ou commits sem autorização.
+- O mantenedor autorizou o deploy a cada alteração. Após validar cada entrega, publique as mudanças da aplicação na [prévia de desenvolvimento](https://debian.tail2cf92e.ts.net/questions) em `~/.local/share/questions-preview/app`. Guarde a versão anterior no diretório privado da prévia, confira os arquivos publicados e teste o fluxo afetado por HTTPS. Registre o resultado ou o impedimento em `docs/DECISOES_E_PROGRESSO.md`. A autorização cobre essa prévia. Outros ambientes exigem autorização específica.
 
 
 ## Regras adicionais da revisão v0.2
