@@ -1,6 +1,6 @@
 # 07 — Experiência de uso e acessibilidade
 
-O Questions retoma a abertura centrada do [guia navegável](references/guia-interface.html). A interface usa a tipografia sem serifa do sistema, superfícies neutras nos temas claro e escuro e uma única ação de maior contraste em cada etapa. O acento discreto indica foco e seleção. As áreas de estudo mantêm uma coluna de leitura. Na seleção de temas, cada opção ocupa um cartão separado por espaço. O botão Voltar usa um fundo neutro. Na abertura, Fazer login é contornado e Criar conta tem preenchimento suave.
+O Questions retoma a abertura centrada do [guia navegável](references/guia-interface.html). A interface usa a tipografia sem serifa do sistema, superfícies neutras nos temas claro e escuro e uma única ação de maior contraste em cada etapa. O acento discreto indica foco e seleção. As áreas de estudo mantêm uma coluna de leitura. O botão Voltar usa um fundo neutro. Na abertura, Fazer login usa a superfície do tema e Criar conta tem preenchimento suave.
 
 ## Mapa de telas (rotas web sugeridas)
 
@@ -8,6 +8,7 @@ O Questions retoma a abertura centrada do [guia navegável](references/guia-inte
 |---|---|
 | `/` | entrada centrada para começar a estudar, com acesso secundário ao catálogo e à conta |
 | `/estudar` e atividades | escolha de assunto, treino e simulado com destinos consistentes, retomada e revisões devidas |
+| `/provas` e `/provas/edicao` | famílias de provas e bancos, escolha de dia, idioma ou caderno e acesso aos modos de estudo |
 | `/questoes` | busca simples e filtros URL, contagem, paginação, iniciar treino; cards sem gabarito |
 | `/treinos` | sessões retomáveis do visitante ou da conta, posição e encerramento |
 | `/treino/{session}` | contexto/assunto, questão, alternativas, confirmar, não sei, pular; feedback e próxima |
@@ -17,6 +18,12 @@ O Questions retoma a abertura centrada do [guia navegável](references/guia-inte
 | `/historico`, `/favoritos`, `/erros`, `/desempenho` | listagens paginadas e estatísticas com denominador |
 | `/conta`, `/privacidade`, `/termos` | sessão, dados e transparência |
 | `/admin/...` | filas editoriais, taxonomia, editor preview, revisão, denúncia, log |
+
+## Escolha de provas e questões
+
+Estudar organiza o ENEM por área e por edição. Provas abre o mesmo cartão de atividade por edição. O título identifica a prova e os controles exibem o recorte antes das ações. No ENEM, escolher dia e idioma habilita treino e simulado. A consulta de todas as questões inclui as duas versões de língua estrangeira. Na FGV, o número do caderno tipo 2 aparece junto à referência do tipo 1.
+
+O catálogo oferece busca no enunciado e, nas provas numeradas, acesso por número. Ao trocar de dia, a opção que remove filtros incompatíveis indica essa consequência. Voltar recupera o catálogo e o cartão de origem. Se a seleção mudar, o catálogo começa na primeira página. A configuração do simulado conserva a quantidade e o tempo escolhidos dentro dos limites disponíveis. O catálogo geral identifica o simulado misto antes do início e na retomada.
 
 ## Fluxo de treino
 
@@ -56,11 +63,15 @@ Conteúdo retirado mostra marcador genérico e mantém navegação. Nenhuma expl
 
 Criar somente componentes com uso real: layouts público/conta/admin, filtros, questão, opções, feedback, progresso, mapa do simulado, status de salvamento, empty state, erro de formulário, confirmação e paginação. Tokens centrais de tipografia/espaço/cor/foco, leitura confortável e uma ação principal por estado. Claro/escuro exige contraste nos dois; não declarar conformidade por usar um componente pronto.
 
-A navegação principal dá acesso a Estudar, Provas, Questões, Treinos e, para a conta verificada, Meu estudo. Na prévia de demonstração sem provas autorizadas, a navegação omite Provas. O tema segue a preferência do sistema. A correção separa o raciocínio da análise das alternativas, e a denúncia usa a revisão autorizada para a sessão. No catálogo, a busca textual considera o enunciado publicado, e cada filtro aplicado pode ser retirado individualmente. O formulário editorial reúne os erros de validação em links para campos e seções. [Auditoria de referência](AUDITORIA_VISUAL_UI_UX.md)
+Os cartões de Estudar, Provas, Questões e Sessões usam o mesmo fundo, borda, raio e espaçamento. O título identifica a atividade e o texto secundário mostra o contexto. Os botões de consulta e prática individual usam fundo branco no tema claro e a superfície do cartão no escuro. A ação principal de cada etapa recebe o maior contraste. [Estilos compartilhados](../resources/css/app.css)
+
+Os botões e os campos de uma mesma linha compartilham a altura mínima de 44 px. Nos formulários de conta, a altura mínima é de 48 px. Os controles lado a lado alinham as duas bordas mesmo quando um rótulo ocupa duas linhas. A opção Sem cronômetro ocupa uma linha própria acima dos campos de quantidade e tempo.
+
+A navegação principal dá acesso a Estudar, Provas, Questões, Sessões e, para a conta verificada, Meu estudo. Na prévia de demonstração sem provas autorizadas, a navegação omite Provas. O tema segue a preferência do sistema. A correção separa o raciocínio da análise das alternativas, e a denúncia usa a revisão autorizada para a sessão. No catálogo, a busca textual considera o enunciado publicado, e cada filtro aplicado pode ser retirado individualmente. O formulário editorial reúne os erros de validação em links para campos e seções. [Auditoria de referência](AUDITORIA_VISUAL_UI_UX.md)
 
 As páginas de estudo, catálogo e editorial usam a coluna de leitura de até 39 rem. Login e configurações usam 26 rem. O botão Voltar acompanha a borda da coluna. A página de atividade alinha os botões de treino e simulado na mesma altura quando há espaço para os dois cartões. Em telas estreitas, as opções ficam empilhadas. A navegação de Meu estudo organiza os seis destinos em duas linhas de três. A abertura e os resultados conservam a composição centralizada.
 
-As opções de questão e de conta abrem junto ao controle de origem. Escape fecha o menu e devolve o foco ao controle. Busca, filtros e paginação do catálogo devolvem o foco à região de resultados. No simulado, desfazer um rascunho devolve o foco à alternativa salva ou à primeira alternativa disponível. As transições de 120 a 180 ms realçam as mudanças locais, com pequenos deslocamentos e desaceleração. Filtros e mapas usam a expansão nativa, com animação de altura onde há suporte e mudança imediata com movimento reduzido.
+As opções de questão e de conta abrem junto ao controle de origem. Escape fecha o menu e devolve o foco ao controle. Busca, filtros e paginação do catálogo devolvem o foco à região de resultados ou à escolha de dia e idioma. No simulado, desfazer um rascunho devolve o foco à alternativa salva ou à primeira alternativa disponível. As transições de 120 a 180 ms realçam as mudanças locais, com pequenos deslocamentos e desaceleração. Filtros, mapas e famílias de provas usam a expansão nativa, com animação de altura onde há suporte. Em outros navegadores, a lista de provas aparece gradualmente ao abrir. Com movimento reduzido, a mudança é imediata.
 
 ## Registro da reavaliação local
 

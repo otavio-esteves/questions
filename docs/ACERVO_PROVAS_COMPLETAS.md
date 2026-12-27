@@ -1,6 +1,6 @@
 # Provas e simulados no Questions
 
-O Questions tem **3.078 questões oficiais em 15 entradas**. Na [prévia pública](https://debian.tail2cf92e.ts.net/questions/provas), o visitante pode escolher **Simulado**, ajustar quantidade e tempo e ver a correção no final. Em **Praticar**, pode responder a um item ou iniciar um treino de dez questões. O [catálogo](https://debian.tail2cf92e.ts.net/questions/questoes) oferece filtros de prova, área, banca e cargo.
+O Questions tem **3.078 questões oficiais em 15 entradas**. Na [prévia pública](https://debian.tail2cf92e.ts.net/questions/provas), o visitante escolhe a edição e, quando aplicável, o dia, o idioma ou o caderno. Em **Montar simulado**, pode ajustar quantidade e tempo e ver a correção no final. O treino oferece correção imediata. **Ver questões** abre o [catálogo](https://debian.tail2cf92e.ts.net/questions/questoes), com filtros de prova, área, banca e cargo e acesso por número nas provas numeradas.
 
 Na [instância local](http://localhost:18080/provas), o simulado exige conta verificada. A prévia pública usa sessões temporárias de visitante e a autorização específica do mantenedor para o acervo de desenvolvimento.
 
