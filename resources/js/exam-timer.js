@@ -1,9 +1,9 @@
 let timer;
-let animation;
+let tick;
 let refreshPending = false;
 
 function updateTimer() {
-    cancelAnimationFrame(animation);
+    clearTimeout(tick);
     timer = document.querySelector('[data-exam-remaining]');
     if (!timer) return;
 
@@ -12,7 +12,8 @@ function updateTimer() {
     function paint() {
         if (!timer.isConnected) return;
 
-        const remaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+        const milliseconds = deadline - performance.now();
+        const remaining = Math.max(0, Math.ceil(milliseconds / 1000));
         const minutes = Math.floor(remaining / 60).toString().padStart(2, '0');
         const seconds = (remaining % 60).toString().padStart(2, '0');
         const display = minutes + ':' + seconds;
@@ -21,7 +22,7 @@ function updateTimer() {
             refreshExam();
             return;
         }
-        animation = requestAnimationFrame(paint);
+        tick = setTimeout(paint, milliseconds - (remaining - 1) * 1000);
     }
 
     paint();

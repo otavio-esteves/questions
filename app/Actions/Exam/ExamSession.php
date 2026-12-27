@@ -25,7 +25,7 @@ use stdClass;
 /**
  * @phpstan-type Counts array{total:int,correct:int,incorrect:int,blank:int,invalid:int}
  * @phpstan-type Context array{StudySession, Collection<int, SessionItem>, Collection<int, Question>, Collection<int, QuestionRevision>, CarbonImmutable}
- * @phpstan-type ExamView array{phase:string,position:int,total:int,items:list<array{position:int,state:string,marked:bool,outcome?:string}>,remaining_ms?:?int,version?:int,marked?:bool,selection?:?string,stem?:string,options?:list<array{id:string,text:string,correct?:bool,explanation?:string}>,original?:Counts,current?:Counts,as_of?:CarbonImmutable,outcome?:string,question_id?:string,explanation?:string,revision?:int,reference_title?:string,paper_locator?: string, reference_locator?:string,attribution?:string,prompt_media?:list<string>,prompt_credits?:list<string>,feedback_media?:list<string>,feedback_credits?:list<string>,feedback_kind?:string}
+ * @phpstan-type ExamView array{phase:string,position:int,total:int,items:list<array{position:int,state:string,marked:bool,outcome?:string}>,remaining_ms?:?int,version?:int,marked?:bool,selection?:?string,stem?:string,options?:list<array{id:string,text:string,correct?:bool,explanation?:string}>,original?:Counts,current?:Counts,as_of?:CarbonImmutable,outcome?:string,question_id?:string,explanation?:string,revision?:int,reference_title?:string,paper_locator?: string, reference_locator?:string,attribution?:string,prompt_media?:list<string>, prompt_images?:array<string, array{width:int, height:int, attribution:string}>,prompt_credits?:list<string>,feedback_media?:list<string>, feedback_images?:array<string, array{width:int, height:int, attribution:string}>,feedback_credits?:list<string>,feedback_kind?:string}
  */
 final class ExamSession
 {

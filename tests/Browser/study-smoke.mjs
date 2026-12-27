@@ -221,7 +221,19 @@ async function assertExamMap(page) {
             assert.equal(await page.locator('[data-study-math]').count(), 0);
             await assertAccessible(page, 'questão em treino');
             const priorPractice = mutations;
+            await page.getByRole('button', { name: 'Enviar resposta' }).press('Enter');
+            const guidance = page.locator('#practice-selection-error [role="alert"]');
+            await guidance.waitFor();
+            assert.match(await guidance.innerText(), /Selecione uma alternativa/);
+            assert.equal(await page.getByRole('radio').first().evaluate(el => document.activeElement === el), true);
+            assert.equal(mutations, priorPractice);
+            await page.locator('summary[aria-label="Outras ações"]').press('Enter');
+            await page.getByRole('button', { name: 'Não sei', exact: true, description: /Registra a tentativa/ }).waitFor();
+            await page.getByRole('button', { name: 'Pular questão', exact: true, description: /sem registrar/ }).waitFor();
+            await assertAccessible(page, 'outras ações abertas');
+            await page.keyboard.press('Escape');
             await page.getByRole('radio').first().press('Space');
+            await guidance.waitFor({ state: 'hidden' });
             assert.equal(await page.getByRole('radio').first().isChecked(), true);
             assert.equal(mutations, priorPractice);
             const lostPractice = width === 320 ? await loseSubmissionResponse(page, true) : null;
@@ -341,11 +353,28 @@ async function assertExamMap(page) {
                 assert.equal(await answers.first().isChecked(), false);
                 assert.equal(mutations, beforeDiscard + 1);
             }
-            const beforeNetwork = mutations;
+            const beforeChoice = mutations;
             await page.getByRole('radio', { name: 'Deixar em branco' }).check();
             await answers.nth(1).check();
             await page.getByText('Marcar para conferir neste simulado', { exact: true }).click();
             await page.getByText('Alterações ainda não salvas.').waitFor();
+            assert.equal(mutations, beforeChoice);
+            await page.getByRole('button', { name: 'Salvar e avançar' }).evaluate(button => button.scrollIntoView({ block: 'center' }));
+            const bar = page.locator('.exam-bar');
+            assert.ok((await bar.boundingBox()).y >= 0);
+            assert.ok((await bar.boundingBox()).y <= 80);
+            assert.ok((await timer.boundingBox()).y >= 0);
+            for (const event of ['visibilitychange', 'online']) {
+                await page.evaluate(name => new Promise(resolve => {
+                    const stop = window.Livewire.hook('morphed', () => { stop(); resolve(); });
+                    (name === 'online' ? window : document).dispatchEvent(new Event(name));
+                }), event);
+                assert.equal(await bar.getByText('Alterações ainda não salvas.').isVisible(), true);
+                assert.equal(await page.getByRole('button', { name: 'Desfazer alterações' }).isVisible(), true);
+                assert.equal(await answers.nth(1).isChecked(), true);
+                assert.equal(await page.getByRole('checkbox', { name: 'Marcar para conferir neste simulado' }).isChecked(), true);
+            }
+            const beforeNetwork = mutations;
             const protectsDraft = await page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
             assert.equal(protectsDraft, true);
             assert.equal(mutations, beforeNetwork);
@@ -357,6 +386,10 @@ async function assertExamMap(page) {
             assert.equal(mutations, beforeNetwork + 1);
             await page.getByRole('button', { name: 'Salvar alterações' }).click();
             await page.locator('#save-warning').waitFor({ state: 'detached' });
+            await bar.getByText('Questão 1 salva.', { exact: true }).waitFor();
+            assert.equal(await bar.locator('[data-question-position]').getAttribute('data-question-position'), '1');
+            assert.ok((await bar.boundingBox()).y >= 0);
+            assert.equal(await page.evaluate(() => window.dispatchEvent(new Event('beforeunload', { cancelable: true }))), true);
             assert.equal(mutations, beforeNetwork + 2);
             await page.getByRole('button', { name: 'Salvar e avançar' }).waitFor();
             await page.waitForFunction(() => !document.querySelector('[data-submission-pending="true"]'));

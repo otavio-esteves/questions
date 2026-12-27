@@ -5,4 +5,4 @@
 @elseif (str_contains($option['text'], '$'))
     <span class="sr-only">{{ __('Alternativa :letter', ['letter' => chr(65 + $index)]) }}</span>
 @endif
-<span class="option-content">{{ $markdown->render($option['text'], $promptUrl, inline: true) }}</span>
+<span class="option-content">{{ $markdown->render($option['text'], $promptUrl, inline: true, images: $question['prompt_images']) }}</span>

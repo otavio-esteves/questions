@@ -30,8 +30,10 @@ final class EditorialMarkdown
         $this->inlines = $this->environment()->addExtension(new InlinesOnlyExtension);
     }
 
-    /** @param (Closure(string): ?string)|null $imageUrl */
-    public function render(string $markdown, ?Closure $imageUrl = null, bool $inline = false): HtmlString
+    /** @param (Closure(string): ?string)|null $imageUrl
+     * @param  array<string, array{width: int, height: int}>  $images
+     */
+    public function render(string $markdown, ?Closure $imageUrl = null, bool $inline = false, array $images = [], bool $lazy = false): HtmlString
     {
         $environment = $inline ? $this->inlines : $this->blocks;
         $document = (new MarkdownParser($environment))->parse($markdown);
@@ -44,6 +46,18 @@ final class EditorialMarkdown
                 } else {
                     $node->setUrl($url);
                     $node->setTitle(null);
+                    if (isset($images[$id])) {
+                        // O Chromium busca o src até no HTML temporário usado pelo Livewire para comparar o DOM.
+                        if (request()->hasHeader('X-Livewire')) {
+                            $node->setUrl('');
+                        }
+                        $node->data->set('attributes', [
+                            'width' => (string) $images[$id]['width'], 'height' => (string) $images[$id]['height'],
+                            'loading' => $lazy ? 'lazy' : 'eager',
+                            'data-study-src' => $url,
+                            'wire:ignore' => '',
+                        ]);
+                    }
                 }
             } elseif ($node instanceof Link && ($inline || parse_url($node->getUrl(), PHP_URL_SCHEME) !== 'https')) {
                 foreach ($node->children() as $child) {

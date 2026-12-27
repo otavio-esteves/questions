@@ -20,7 +20,7 @@ use stdClass;
 
 /**
  * @phpstan-type OptionView array{id: string, text: string, correct?: bool, explanation?: string}
- * @phpstan-type PracticeView array{phase: string, position: int, total: int, cursor: int, repeated: int, completed: bool, type?: string, stem?: string, topic?: string, options?: list<OptionView>, revision?: int, kind?: string, outcome?: string, explanation?: string, reference_title?: string, paper_locator?: string, reference_locator?: string, selected?: ?string, question_id?: string, attribution?: string, prompt_media?: list<string>, prompt_credits?: list<string>, feedback_media?: list<string>, feedback_credits?: list<string>, feedback_kind?: string, score?: array{correct: int, answered: int, blank: int, unavailable: int}, review_positions?: list<int>, marked_positions?: list<int>}
+ * @phpstan-type PracticeView array{phase: string, position: int, total: int, cursor: int, repeated: int, completed: bool, type?: string, stem?: string, topic?: string, options?: list<OptionView>, revision?: int, kind?: string, outcome?: string, explanation?: string, reference_title?: string, paper_locator?: string, reference_locator?: string, selected?: ?string, question_id?: string, attribution?: string, prompt_media?: list<string>, prompt_images?: array<string, array{width:int, height:int, attribution:string}>, prompt_credits?: list<string>, feedback_media?: list<string>, feedback_images?: array<string, array{width:int, height:int, attribution:string}>, feedback_credits?: list<string>, feedback_kind?: string, score?: array{correct: int, answered: int, blank: int, unavailable: int}, review_positions?: list<int>, marked_positions?: list<int>}
  */
 final class PracticeItem
 {
@@ -119,6 +119,8 @@ final class PracticeItem
         Validator::make(['kind' => $kind, 'selection' => $selection], [
             'kind' => ['required', Rule::in(['selected', 'unknown'])],
             'selection' => $kind === 'selected' ? ['required', 'uuid'] : ['prohibited'],
+        ], [
+            'selection.required' => __('Selecione uma alternativa, deixe em branco ou use “Não sei”.'),
         ])->validate();
 
         return $this->mutate($actor, $publicId, $expected, $requestId, 'submit', [$kind, $selection], $marked,

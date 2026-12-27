@@ -1,16 +1,16 @@
 @props(['question', 'markdown', 'promptUrl', 'feedbackUrl', 'selection' => null, 'showPrompt' => true])
 
 @php($feedbackKind = $question['feedback_kind'] ?? 'analysis')
-<div class="feedback-body">
+<div class="feedback-body" wire:key="feedback-{{ $question['position'] }}">
     @if ($showPrompt)
         <details class="extra-options">
             <summary>{{ __('Ver enunciado') }}</summary>
-            <div @class(['disclosure-body markdown explanation-prompt', 'official-prompt' => isset($question['edition'])])>{{ $markdown->render($question['stem'], $promptUrl) }}</div>
+            <div @class(['disclosure-body markdown explanation-prompt', 'official-prompt' => isset($question['edition'])])>{{ $markdown->render($question['stem'], $promptUrl, images: $question['prompt_images'], lazy: true) }}</div>
         </details>
     @endif
     <div class="feedback-summary">
         @foreach ($question['options'] as $option)
-            @if ($selection === $option['id'])
+            @if ($selection === $option['id'] && !$option['correct'])
                 <p>{{ __('Sua resposta') }} · <x-question-option :question="$question" :option="$option" :index="$loop->index" :markdown="$markdown" :prompt-url="$promptUrl" /></p>
             @endif
             @if ($option['correct'])
@@ -21,7 +21,7 @@
     @if ($feedbackKind !== 'official_key')
         <section class="feedback-detail">
             <h2>{{ $feedbackKind === 'official_comment' ? __('Comentário oficial') : __('Por que essa é a resposta?') }}</h2>
-            <div class="markdown">{{ $markdown->render($question['explanation'], $feedbackUrl) }}</div>
+            <div class="markdown">{{ $markdown->render($question['explanation'], $feedbackUrl, images: $question['feedback_images']) }}</div>
         </section>
     @endif
     @if ($feedbackKind === 'analysis')
@@ -29,7 +29,7 @@
             <h2>{{ __('Análise das alternativas') }}</h2>
             <ul class="answers">
                 @foreach ($question['options'] as $option)
-                    <li><strong>{{ $markdown->render($option['text'], $promptUrl, inline: true) }}</strong> · {{ $markdown->render($option['explanation'], $feedbackUrl, inline: true) }}</li>
+                    <li><strong>{{ $markdown->render($option['text'], $promptUrl, inline: true, images: $question['prompt_images']) }}</strong> · {{ $markdown->render($option['explanation'], $feedbackUrl, inline: true, images: $question['feedback_images']) }}</li>
                 @endforeach
             </ul>
         </section>

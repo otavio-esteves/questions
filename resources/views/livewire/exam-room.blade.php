@@ -6,8 +6,8 @@
     x-on:beforeunload.window="warnAboutExamDraft" aria-labelledby="exam-heading">
     @php
         $official = isset($current['edition']);
-        $promptUrl = fn (string $id) => in_array($id, $current['prompt_media'] ?? [], true)
-            ? route('study.media', ['simulado', $publicId, $current['position'], 'questao', $id]) : null;
+        $promptUrl = fn (string $id, bool $preview = true) => isset($current['prompt_images'][$id])
+            ? route('study.media', ['simulado', $publicId, $current['position'], 'questao', $id, 'preview' => $preview ? 1 : null]) : null;
         $feedbackUrl = fn (string $id) => in_array($id, $current['feedback_media'] ?? [], true)
             ? route('study.media', ['simulado', $publicId, $current['position'], 'explicacao', $id]) : null;
     @endphp
@@ -16,8 +16,18 @@
     @endif
 
     @if (in_array($current['phase'], ['active', 'unavailable'], true))
-        <x-question-context :title="$official ? ($current['attribution'] ?: $current['edition']) : $activityTitle ?? __('Simulado')"
+        <x-question-context exam :title="$official ? ($current['attribution'] ?: $current['edition']) : $activityTitle ?? __('Simulado')"
             :paper="$current['paper_locator'] ?? null" :locator="$current['reference_locator'] ?? null" :position="$current['position']" :total="$current['total']">
+            <x-slot:status>
+                <div class="exam-status hint" role="status">
+                    <span x-cloak x-show="examDirty">{{ __('Alterações ainda não salvas.') }}</span>
+                    @if ($notice !== '' && !$saveRequired)
+                        <span x-show="!examDirty">{{ $notice }}</span>
+                    @elseif ($current['phase'] === 'active')
+                        <span x-show="!examDirty">{{ $current['selection'] === null ? __('Em branco') : __('Resposta salva') }}</span>
+                    @endif
+                </div>
+            </x-slot:status>
             <div class="question-controls">
                 @if ($current['remaining_ms'] !== null)
                     @php
@@ -40,7 +50,7 @@
         @endif
         @if ($current['phase'] === 'active')
             <div @class(['markdown question-title', 'official-prompt' => $official]) id="exam-heading" role="heading" aria-level="1" x-ref="title" tabindex="-1" wire:key="exam-prompt-{{ $current['position'] }}" data-study-change>
-                {{ $markdown->render($current['stem'], $promptUrl) }}
+                {{ $markdown->render($current['stem'], $promptUrl, images: $current['prompt_images']) }}
             </div>
             <x-question-credits :show-attribution="!$official" :question="$current" :prompt-url="$promptUrl" />
             <form class="editor-form" x-on:submit.prevent="send('save', true)" wire:key="exam-answer-{{ $current['position'] }}">
@@ -56,15 +66,9 @@
                 </fieldset>
                 <div class="selection-error" id="exam-selection-error">@error('selection')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
                 <div class="exam-save">
-                    <div wire:dirty>
-                        <p class="hint" role="status">{{ __('Alterações ainda não salvas.') }}</p>
-                    </div>
-                    @if ($notice !== '' && !$saveRequired)
-                        <p role="status">{{ $notice }}</p>
-                    @endif
                     <div class="actions question-actions">
                         <button type="submit" class="button" x-bind:disabled="locked">{{ $current['position'] < $current['total'] ? __('Salvar e avançar') : __('Salvar resposta') }}</button>
-                        <button type="button" class="button ghost" wire:dirty wire:click="discard" x-bind:disabled="locked">{{ __('Desfazer alterações') }}</button>
+                        <button type="button" class="button ghost" x-cloak x-show="examDirty" wire:click="discard" x-bind:disabled="locked">{{ __('Desfazer alterações') }}</button>
                     </div>
                 </div>
                 <x-study-submission-status />

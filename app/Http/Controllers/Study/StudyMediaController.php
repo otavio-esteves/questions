@@ -17,19 +17,20 @@ final class StudyMediaController
     {
         $actor = StudyActorFromRequest::resolve($request);
         $explain = $scope === 'explicacao' && $mode === 'treino' && $request->hasValidSignature(false);
-        $image = DB::transaction(function () use ($mode, $session, $position, $scope, $asset, $actor, $practice, $exam, $explain): ?Response {
+        $preview = $scope === 'questao' && $request->boolean('preview');
+        $image = DB::transaction(function () use ($mode, $session, $position, $scope, $asset, $actor, $practice, $exam, $explain, $preview): ?Response {
             $page = $mode === 'treino'
                 ? $practice->view($actor, $session, $position, $explain)
                 : $exam->view($actor, $session, $position, true);
             $allowed = $scope === 'questao' ? ($page['prompt_media'] ?? []) : ($page['feedback_media'] ?? []);
 
-            return in_array($asset, $allowed, true) ? self::image($asset) : null;
+            return in_array($asset, $allowed, true) ? self::image($asset, $preview) : null;
         }, 3);
 
         return $image ?? throw new HttpException(404);
     }
 
-    public static function image(string $asset): ?Response
+    public static function image(string $asset, bool $preview = false): ?Response
     {
         if (! EditorialMedia::lockAvailable([$asset])) {
             return null;
@@ -38,8 +39,38 @@ final class StudyMediaController
         $encoded = DB::table('media_assets')->where('public_id', $asset)->selectRaw("encode(body, 'base64') as encoded")->value('encoded');
         $bytes = is_string($encoded) ? base64_decode($encoded, true) : false;
 
-        return is_string($bytes) ? response($bytes, 200, [
-            'Content-Type' => 'image/png', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',
-        ]) : null;
+        if (! is_string($bytes)) {
+            return null;
+        }
+
+        $thumbnail = $preview ? self::thumbnail($bytes) : null;
+
+        return response($thumbnail ?? $bytes, 200, [
+            'Content-Type' => $thumbnail === null ? 'image/png' : 'image/webp',
+            'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private static function thumbnail(string $bytes): ?string
+    {
+        $source = @imagecreatefromstring($bytes);
+        if ($source === false) {
+            return null;
+        }
+        $width = imagesx($source);
+        $height = imagesy($source);
+        $scale = min(1, 720 / $width, 1280 / $height);
+        $image = imagecreatetruecolor(max(1, (int) round($width * $scale)), max(1, (int) round($height * $scale)));
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagecopyresampled($image, $source, 0, 0, 0, 0, imagesx($image), imagesy($image), $width, $height);
+        ob_start();
+        try {
+            $encoded = @imagewebp($image, null, 90) ? ob_get_contents() : false;
+        } finally {
+            ob_end_clean();
+        }
+
+        return is_string($encoded) && $encoded !== '' && strlen($encoded) < strlen($bytes) ? $encoded : null;
     }
 }

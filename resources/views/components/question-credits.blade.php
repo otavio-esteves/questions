@@ -1,13 +1,14 @@
 @props(['question', 'promptUrl' => null, 'showAttribution' => true])
 @php($attribution = $showAttribution ? ($question['attribution'] ?? null) : null)
-@if ($attribution || ($promptUrl && count($question['prompt_media'] ?? []) === 1))
+@php($images = $promptUrl ? ($question['prompt_media'] ?? []) : [])
+@if ($attribution || $images)
     <div class="question-credits">
         @if ($attribution)
             <p class="hint">{{ $attribution }}</p>
         @endif
-        @if ($promptUrl && count($question['prompt_media'] ?? []) === 1)
-            <a href="{{ $promptUrl($question['prompt_media'][0]) }}" class="text-link" target="_blank" rel="noopener noreferrer">{{ __('Ampliar imagem') }}</a>
-        @endif
+        @foreach ($images as $id)
+            <a href="{{ $promptUrl($id, false) }}" class="text-link" target="_blank" rel="noopener noreferrer">{{ $loop->count === 1 ? __('Ampliar imagem') : __('Ampliar imagem :number', ['number' => $loop->iteration]) }}</a>
+        @endforeach
     </div>
 @endif
 @foreach (array_unique([...($question['prompt_credits'] ?? []), ...($question['feedback_credits'] ?? [])]) as $credit)

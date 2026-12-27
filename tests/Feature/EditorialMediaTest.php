@@ -24,7 +24,7 @@ it('revalida o lote da prévia no treino, na correção e na mídia', function (
     $this->seed(EditorialLaboratorySeeder::class);
     $author = catalogActor(UserRole::Author);
     $this->actingAs($author)->post(route('editorial.media.store'), [
-        'image' => UploadedFile::fake()->image('figura.png', 40, 40),
+        'image' => UploadedFile::fake()->image('figura.png', 1440, 800),
         'license_code' => 'permission-specific', 'rights_evidence' => 'Lote A', 'attribution' => 'Imagem fictícia',
     ])->assertRedirect();
     $asset = session('asset');
@@ -39,6 +39,12 @@ it('revalida o lote da prévia no treino, na correção e na mídia', function (
     $media = route('study.media', ['treino', $session->public_id, 1, 'questao', $asset]);
     $back = route('practice.show', ['session' => $session->public_id, 'questao' => 1]);
     $this->get($media)->assertOk();
+    $this->get(route('practice.show', $session->public_id))->assertOk()
+        ->assertSee('width="1440" height="800"', false)->assertSee('src="'.$media.'?preview=1"', false)
+        ->assertSee('href="'.$media.'"', false);
+    $preview = $this->get($media.'?preview=1')->assertOk()->assertHeader('Content-Type', 'image/webp');
+    expect($preview->baseResponse->headers->hasCacheControlDirective('no-store'))->toBeTrue()
+        ->and(array_slice(getimagesizefromstring($preview->getContent()), 0, 2))->toBe([720, 400]);
     $actor = StudyActor::forUser($student);
     $practice = app(PracticeItem::class);
     $requestId = (string) Str::uuid();
@@ -50,6 +56,7 @@ it('revalida o lote da prévia no treino, na correção e na mídia', function (
     $this->assertDatabaseCount('attempts', 1);
     $this->get($back)->assertOk()->assertSeeText('Questão indisponível')->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
     $this->get($media)->assertNotFound();
+    $this->get($media.'?preview=1')->assertNotFound();
     expect($practice->view($actor, $session->public_id)['review_positions'])->toBe([]);
     $this->get(route('practice.show', $session->public_id))->assertOk()->assertSeeText('Nota indisponível')
         ->assertSeeText('Indisponíveis')->assertDontSeeText('Acertos');
@@ -145,6 +152,7 @@ it('entrega imagens PNG somente no contexto e na fase autorizados', function ():
     $this->get(route('practice.show', $study->public_id))->assertOk()->assertDontSee($feedback);
     Livewire::test(PracticeSession::class, ['publicId' => $study->public_id])
         ->call('explain')->assertSee($signedFeedbackRoute)->assertSee('Descrição exclusiva da solução')
+        ->assertSee('data-study-src="'.$signedFeedbackRoute.'"', false)->assertSee('src=""', false)
         ->assertSeeText('Crédito da solução')->assertDontSee('DIREITOS_DA_IMAGEM_PRIVADOS');
     $this->get($signedFeedbackRoute)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
     $this->actingAs(User::factory()->create())->get($signedFeedbackRoute)->assertNotFound();
@@ -173,6 +181,7 @@ it('entrega imagens PNG somente no contexto e na fase autorizados', function ():
     $this->actingAs($student)->get(route('catalog.index'))->assertOk()->assertDontSeeText('Qual é o número?');
     $this->get(route('practice.show', $study->public_id))->assertOk()->assertSeeText('Questão indisponível');
     $this->get($promptRoute)->assertNotFound();
+    $this->get($promptRoute.'?preview=1')->assertNotFound();
     expect($exams->finalize($actor, $exam->public_id, true))->toBe('result');
     $this->assertDatabaseHas('exam_results', ['session_id' => $exam->id, 'invalid' => 1, 'correct' => 0]);
     $this->assertDatabaseHas('attempts', ['session_item_id' => $exam->items()->sole()->id, 'outcome' => 'invalid', 'option_id' => $option->id]);

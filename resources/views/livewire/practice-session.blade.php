@@ -7,8 +7,8 @@
     aria-labelledby="practice-heading">
     @php
         $official = isset($current['edition']);
-        $promptUrl = fn (string $id) => in_array($id, $current['prompt_media'] ?? [], true)
-            ? route('study.media', ['treino', $publicId, $current['position'], 'questao', $id]) : null;
+        $promptUrl = fn (string $id, bool $preview = true) => isset($current['prompt_images'][$id])
+            ? route('study.media', ['treino', $publicId, $current['position'], 'questao', $id, 'preview' => $preview ? 1 : null]) : null;
         $feedbackUrl = fn (string $id) => in_array($id, $current['feedback_media'] ?? [], true)
             ? \Illuminate\Support\Facades\URL::signedRoute('study.media', ['treino', $publicId, $current['position'], 'explicacao', $id], absolute: false) : null;
         $advanceWithArrow = $current['position'] === $current['cursor'] && $current['position'] < $current['total']
@@ -25,7 +25,7 @@
     @endif
     @if ($current['phase'] === 'pending')
         <div @class(['markdown question-title', 'official-prompt' => $official]) id="practice-heading" role="heading" aria-level="1" x-ref="title" tabindex="-1" wire:key="practice-prompt-{{ $current['position'] }}" data-study-change>
-            {{ $markdown->render($current['stem'], $promptUrl) }}
+            {{ $markdown->render($current['stem'], $promptUrl, images: $current['prompt_images']) }}
         </div>
         <x-question-credits :show-attribution="!$official" :question="$current" :prompt-url="$promptUrl" />
         @if ($current['position'] === 1 && $current['repeated'] > 0)
@@ -34,8 +34,12 @@
                 : __('As questões que você ainda não viu aparecem primeiro neste treino.') }}</p>
         @endif
         <form class="editor-form" x-on:submit.prevent="send('submit')" wire:key="prompt-{{ $current['position'] }}">
-            <fieldset class="practice-options" x-bind:disabled="locked" aria-describedby="practice-selection-error">
+            <fieldset class="practice-options" x-ref="practiceOptions" x-on:change="missingAnswer = false" x-bind:disabled="locked" aria-describedby="practice-selection-error">
                 <legend class="sr-only">{{ __('Alternativas') }}</legend>
+                <div class="selection-error" id="practice-selection-error" @unless ($errors->has('selection')) x-cloak x-show="missingAnswer" @endunless>
+                    <p x-show="missingAnswer" class="field-error" role="alert">{{ __('Selecione uma alternativa, deixe em branco ou use “Não sei”.') }}</p>
+                    @error('selection')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+                </div>
                 @foreach ($current['options'] as $option)
                     <label class="practice-option">
                         <input type="radio" value="{{ $option['id'] }}" name="selection" wire:model="selection">
@@ -44,21 +48,20 @@
                 @endforeach
                 <x-answer-controls />
             </fieldset>
-            <div class="selection-error" id="practice-selection-error">@error('selection')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
             <div class="actions question-actions">
                 <button type="submit" class="button" x-bind:disabled="locked">
                     <span x-show="$wire.selection !== ''">{{ __('Enviar resposta') }}</span>
                     <span x-cloak x-show="$wire.selection === ''">{{ __('Avançar sem responder') }}</span>
                 </button>
                 <x-context-menu :label="__('Outras ações')" x-bind:inert="locked">
-                    <button type="button" class="nav-link explanatory-action" x-on:click="send('unknown')" x-bind:disabled="locked" aria-labelledby="unknown-label" aria-describedby="unknown-note">
-                        <span id="unknown-label">{{ __('Não sei') }}</span>
-                        <span class="hint" id="unknown-note">{{ __('Registra a tentativa. Você pode consultar a correção.') }}</span>
-                    </button>
-                    <button type="button" class="nav-link explanatory-action" x-on:click="send('skip')" x-bind:disabled="locked" aria-labelledby="skip-label" aria-describedby="skip-note">
-                        <span id="skip-label">{{ __('Pular questão') }}</span>
-                        <span class="hint" id="skip-note">{{ __('Avança sem registrar uma tentativa.') }}</span>
-                    </button>
+                    <div class="explanatory-action">
+                        <button type="button" class="nav-link" x-on:click="send('unknown')" x-bind:disabled="locked" aria-describedby="unknown-note">{{ __('Não sei') }}</button>
+                        <p class="hint" id="unknown-note">{{ __('Registra a tentativa. Você pode consultar a correção.') }}</p>
+                    </div>
+                    <div class="explanatory-action">
+                        <button type="button" class="nav-link" x-on:click="send('skip')" x-bind:disabled="locked" aria-describedby="skip-note">{{ __('Pular questão') }}</button>
+                        <p class="hint" id="skip-note">{{ __('Avança sem registrar uma tentativa.') }}</p>
+                    </div>
                 </x-context-menu>
             </div>
             <x-study-submission-status />
@@ -107,7 +110,7 @@
         @endif
         <details class="extra-options" wire:key="practice-stem-{{ $current['position'] }}">
             <summary>{{ __('Ver enunciado') }}</summary>
-            <div @class(['disclosure-body markdown explanation-prompt', 'official-prompt' => $official])>{{ $markdown->render($current['stem'], $promptUrl) }}</div>
+            <div @class(['disclosure-body markdown explanation-prompt', 'official-prompt' => $official])>{{ $markdown->render($current['stem'], $promptUrl, images: $current['prompt_images'], lazy: true) }}</div>
         </details>
         @unless (isset($current['explanation']))
             <x-question-credits :show-attribution="!$official" :question="$current" :prompt-url="$promptUrl" />
@@ -129,7 +132,7 @@
         @endif
     @elseif ($current['phase'] === 'skipped')
         <h1 id="practice-heading" x-ref="title" tabindex="-1">{{ __('Questão pulada') }}</h1>
-        <div @class(['markdown practice-prompt', 'official-prompt' => $official])>{{ $markdown->render($current['stem'], $promptUrl) }}</div>
+        <div @class(['markdown practice-prompt', 'official-prompt' => $official])>{{ $markdown->render($current['stem'], $promptUrl, images: $current['prompt_images']) }}</div>
         <x-question-credits :show-attribution="!$official" :question="$current" :prompt-url="$promptUrl" />
     @else
         <header class="lead">

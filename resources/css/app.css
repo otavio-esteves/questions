@@ -579,6 +579,15 @@ html:has(.catalog-filters details[open] .catalog-apply) { scroll-padding-block-s
     .question-row-actions .button .choice-arrow { display: none; }
 }
 
+.exam-bar {
+    position: sticky; top: 0; z-index: 2; padding-block: .35rem;
+    background: var(--background); border-bottom: 1px solid var(--border);
+    font-size: .92rem; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.exam-bar [role="timer"] { color: var(--text); }
+.exam-status { min-height: 1.4rem; font-size: .85rem; font-weight: 500; }
+.exam-status [x-show="examDirty"] { color: var(--warning); }
+html:has(.exam-bar) { scroll-padding-block-start: 6.5rem; }
 .exam-save { display: grid; gap: .35rem; padding-block-start: .65rem; border-top: 1px solid var(--border); }
 .exam-save .actions { margin: 0; }
 .exam-map-item[data-answer-state="answered"], .exam-map-item[data-answer-state="correct"] { background: var(--accent-surface); }
@@ -597,8 +606,7 @@ html:has(.catalog-filters details[open] .catalog-apply) { scroll-padding-block-s
 .context-dots { font-size: 1.3rem; line-height: 1; }
 .context-menu .popover-options { transform-origin: top left; }
 .actions .context-menu:not(:first-child) .popover-options { inset-inline: auto 0; transform-origin: top right; }
-.popover-options .explanatory-action { display: grid; gap: .15rem; }
-.explanatory-action .hint { font-size: .8rem; font-weight: 450; }
+.explanatory-action .hint { font-size: .8rem; font-weight: 450; padding: 0 .65rem .5rem; }
 @media (max-width: 380px) {
     .popover-options { max-inline-size: min(13rem, 72vw); }
 }

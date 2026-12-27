@@ -13,6 +13,14 @@ const studyHeading = document.querySelector('[data-study-room] [tabindex="-1"]')
 if (studyHeading && !window.location.hash) studyHeading.focus({ preventScroll: true });
 document.querySelector('[data-form-error-summary]')?.focus();
 
+document.addEventListener('livewire:init', () => {
+    window.Livewire.hook('morphed', ({ el }) => {
+        for (const image of el.querySelectorAll('img[data-study-src][src=""]')) {
+            image.src = image.dataset.studySrc;
+        }
+    });
+});
+
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('popover', () => ({
         close() {
@@ -114,6 +122,7 @@ document.addEventListener('alpine:init', () => {
     }));
 
     window.Alpine.data('studySubmission', () => ({
+        missingAnswer: false,
         pending: null,
         sending: false,
         retryable: false,
@@ -142,6 +151,12 @@ document.addEventListener('alpine:init', () => {
         async send(method, ...parameters) {
             if (this.locked) return;
 
+            if (method === 'submit' && this.$wire.selection === null) {
+                this.missingAnswer = true;
+                this.$nextTick(() => this.$refs.practiceOptions.querySelector('input[name="selection"]').focus());
+                return;
+            }
+            this.missingAnswer = false;
             this.pending = { method, parameters, selection: this.$wire.selection, marked: this.$wire.marked };
             await this.retry();
         },
@@ -191,9 +206,12 @@ document.addEventListener('alpine:init', () => {
             (answer ?? this.$refs.title)?.focus();
         },
 
+        get examDirty() {
+            return (this.$wire.selection || null) !== this.$wire.savedSelection || this.$wire.marked !== this.$wire.savedMark;
+        },
+
         warnAboutExamDraft(event) {
-            const selection = this.$wire.selection || null;
-            if (selection !== this.$wire.savedSelection || this.$wire.marked !== this.$wire.savedMark) {
+            if (this.examDirty) {
                 event.preventDefault();
                 event.returnValue = '';
             }

@@ -72,20 +72,27 @@ final class EditorialMedia
      */
     public static function available(array $ids): array
     {
-        return array_keys(self::credits($ids));
+        return array_keys(self::details($ids));
     }
 
     /** @param list<string> $ids
-     * @return array<string, string>
+     * @return array<string, array{width: int, height: int, attribution: string}>
      */
-    public static function credits(array $ids): array
+    public static function details(array $ids): array
     {
         if ($ids === []) {
             return [];
         }
 
-        return self::authorizedAssets()->whereIn('public_id', $ids)
-            ->orderBy('public_id')->pluck('attribution', 'public_id')->all();
+        $images = [];
+        foreach (self::authorizedAssets()->whereIn('public_id', $ids)->orderBy('public_id')
+            ->get(['public_id', 'width', 'height', 'attribution']) as $image) {
+            $images[$image->public_id] = [
+                'width' => $image->width, 'height' => $image->height, 'attribution' => $image->attribution,
+            ];
+        }
+
+        return $images;
     }
 
     public static function authorizedAssets(): Builder
