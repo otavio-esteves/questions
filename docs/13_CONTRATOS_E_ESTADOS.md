@@ -57,6 +57,8 @@ O cursor de retomada do simulado ativo registra a questão visitada pelo mapa ou
 
 Exame ativo não libera feedback nem por endpoint/método diferente. Media route valida owner/contexto e o papel prompt/feedback a cada acesso. Asset retirado bloqueia todos os vínculos. URLs de solução não são públicas permanentes; cache/CDN não pula autorização. Restrição é verificada na projeção, não só na importação.
 
+Uma revisão que exige uma imagem do enunciado ou de uma alternativa fica indisponível quando a autorização atual exclui essa imagem. A regra vale para catálogo, seleção, retomada e cálculo corrigido. A indisponibilidade conserva a tentativa e o resultado original. A projeção de busca `revision_prompts` deriva o texto legível do enunciado na publicação, na mesma transação. A migração preenche a projeção de revisões publicadas sem editar conteúdo histórico.
+
 No treino, a resposta libera o resultado textual. A solução fica disponível mediante solicitação para o item respondido. Para um item pulado, a solução fica disponível na revisão de um treino concluído. A mídia da explicação no treino requer URL assinada e a mesma autorização do item.
 
 Retirada impede novas respostas/projeções após sua decisão; não é possível apagar informação já entregue ou garantir cancelamento de toda resposta anteriormente autorizada em trânsito. Replay consulta estado atual, não devolve um JSON antigo armazenado com gabarito.

@@ -23,7 +23,7 @@ O Questions retoma a abertura centrada do [guia navegável](references/guia-inte
 
 Estudar organiza o ENEM por área e por edição. Provas abre o mesmo cartão de atividade por edição. O título identifica a prova e os controles exibem o recorte antes das ações. No ENEM, escolher dia e idioma habilita treino e simulado. A consulta de todas as questões inclui as duas versões de língua estrangeira. Na FGV, o número do caderno tipo 2 aparece junto à referência do tipo 1.
 
-O catálogo oferece busca no enunciado e, nas provas numeradas, acesso por número. Ao trocar de dia, a opção que remove filtros incompatíveis indica essa consequência. Voltar recupera o catálogo e o cartão de origem. Se a seleção mudar, o catálogo começa na primeira página. A configuração do simulado conserva a quantidade e o tempo escolhidos dentro dos limites disponíveis. O catálogo geral identifica o simulado misto antes do início e na retomada.
+O catálogo pesquisa o texto legível do enunciado, incluindo descrições de imagens e rótulos dos links. O número escolhido permanece ao buscar ou refinar a mesma seleção. A troca de edição, dia, idioma ou caderno reinicia a numeração e a paginação. Ao trocar de edição, Voltar abre o cartão da prova selecionada. A configuração do simulado conserva a quantidade e o tempo escolhidos dentro dos limites disponíveis. O catálogo geral identifica o simulado misto antes do início e na retomada. Sessões de uma questão mostram o número da prova quando disponível.
 
 ## Fluxo de treino
 

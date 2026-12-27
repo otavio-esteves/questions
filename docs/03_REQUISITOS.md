@@ -59,4 +59,4 @@ FR13/FR15: aprovação pertence ao hash, edição invalida; contrato 1.1 usa obj
 
 FR17: autorizar também referências/mídia de feedback, preview, cache e replay; evidência privada de direitos nunca é devolvida no feedback. FR18: exportação privada/autenticada, eliminação de derivados e restauração que reaplica eliminações; excluir conta bloqueia novas gravações.
 
-Limites configuráveis propostos: paginação padrão 20/máximo 50; treino/revisão lote padrão 10/máximo 50; 5 simulados ativos por conta, 3 sessões temporárias por visitante; busca até 200 caracteres; denúncia até 2.000. Sem truncamento/relaxamento silencioso de filtros.
+Limites configuráveis propostos: paginação padrão 20/máximo 50; treino/revisão lote padrão 10/máximo 50; 5 simulados ativos por conta, 3 sessões temporárias ativas por visitante somando treinos e simulados; busca até 200 caracteres; denúncia até 2.000. Sem truncamento/relaxamento silencioso de filtros.

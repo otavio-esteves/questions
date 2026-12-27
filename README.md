@@ -6,6 +6,8 @@ Visitantes podem filtrar o catálogo e praticar questões com feedback imediato.
 
 Na prévia de desenvolvimento com autorização específica, visitantes também podem fazer simulados. A sessão HTTP da prévia usa um cookie persistente com sete dias de validade por inatividade. O visitante pode retomar o simulado no mesmo navegador até o vencimento da identidade temporária, sete dias após sua criação. A configuração de cada simulado mostra o prazo de retomada e limita o cronômetro ao tempo disponível. O catálogo, a correção e a mídia conferem a autorização vigente. [Regras da prévia](docs/06_PADRAO_DE_CONTEUDO.md#workflow)
 
+O visitante pode manter até três sessões ativas, somando treinos e simulados. Ao atingir o limite, a página Sessões permite retomar ou encerrar um treino e retomar um simulado para finalizá-lo.
+
 O simulado personalizado admite até 50 questões e 180 minutos. As edições oficiais admitem até 90 questões e 330 minutos, com 112 questões para o INSS 2022. No ENEM, escolha o dia e, no primeiro dia, o idioma. [Provas e simulados](docs/ACERVO_PROVAS_COMPLETAS.md)
 
 ## Ambiente local com Docker
@@ -64,6 +66,8 @@ docker compose run --rm \
 Acesse [localhost:18081/editorial](http://localhost:18081/editorial). As contas fictícias são `author@editorial.example.test`, `reviewer@editorial.example.test` e `admin@editorial.example.test`. Todas usam a senha `senha-ficticia-do-laboratorio`. Comece com a conta de autoria, escolha o objetivo de teste e crie uma questão de duas alternativas. Em seguida, envie para revisão, faça o checklist na conta revisora e publique com a conta administrativa. A publicação fica registrada no banco de teste e aparece no catálogo.
 
 ### Importação e acervo descartável
+
+Para reproduzir o acervo versionado em um banco de teste novo, use `questions:restore-archive` com o administrador do laboratório. A simulação é o padrão. [Procedimento de restauração](content/acervo/README.md#restauração-em-laboratório)
 
 Informe o ID de uma conta administrativa verificada com identidade editorial. O laboratório cadastra os objetivos dos exemplos. Use o comando primeiro em modo de validação.
 

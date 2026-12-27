@@ -63,4 +63,8 @@ docker compose exec -T php php artisan questions:import storage/app/private/acer
 | `texto-v2-complemento.json` | 14 | `1cd90af97c76290ebe0f818358c68e5da284a0cf0c8fa7104a64e824683fc0bc` |
 | `texto-v2-formatacao.json` | 7 | `7d8ce1e47793904948a8da79d556b05bd7bd5710abaefc0bfdd07cd8e1c45a34` |
 
-A conferência automatizada cobre numeração, alternativas, gabaritos, anulações e integridade dos arquivos. Os recortes visuais têm textos alternativos extraídos dos enunciados. Ainda é necessária a revisão humana das descrições, especialmente dos diagramas, fórmulas e gráficos.
+Em 26/12/2026, o lote `acessibilidade-v2.json` acrescentou 24 revisões ao acervo local e à cópia versionada. São 23 enunciados em texto e a questão 91 do ENEM 2024 com texto e descrição da figura. A versão local conserva os direitos pendentes e o lote público conserva a indicação de autorização do repositório. A prévia usa a autorização própria. [Restauração do laboratório](../content/acervo/README.md#restauração-em-laboratório)
+
+O lote local tem SHA-256 `aff3bc75ec65f287e34740508984abacbb4543c6009096b3aff81c5105382d87`. Para restaurá-lo, use o comando de importação acima com o nome desse lote depois dos anteriores.
+
+A conferência automatizada cobre numeração, alternativas, gabaritos, anulações e integridade dos arquivos. As 401 revisões atuais que ainda contêm imagens usam 400 arquivos distintos. A revisão humana das descrições continua pendente, especialmente para os diagramas, fórmulas e gráficos.
