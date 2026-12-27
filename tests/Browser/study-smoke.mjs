@@ -229,7 +229,21 @@ async function assertControlRow(page, selector) {
             await page.getByRole('button', { name: 'Entrar', exact: true }).click();
             await page.waitForURL(url => url.pathname === '/simulados' && url.searchParams.get('atividade') === 'matematica');
             await page.goto(new URL('/provas', origin).href);
-            await page.locator('#family-enem').waitFor();
+            const family = page.locator('#family-enem');
+            await family.waitFor();
+            await family.press('Enter');
+            await page.waitForFunction(() => !document.querySelector('#family-enem').parentElement.open);
+            await family.press('Enter');
+            await page.waitForFunction(() => document.querySelector('#family-enem').parentElement.open);
+            const motion = await family.evaluate(summary => {
+                const group = summary.parentElement;
+                const supportsHeight = CSS.supports('(interpolate-size: allow-keywords) and selector(details::details-content)');
+                const animated = supportsHeight
+                    ? getComputedStyle(group, '::details-content').transitionDuration !== '0s'
+                    : getComputedStyle(group.querySelector('.paper-list')).animationName !== 'none';
+                return { animated, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };
+            });
+            assert.equal(motion.animated, !motion.reduced, 'Expansão das provas respeita a preferência de movimento');
             await assertAccessible(page, 'cartões de provas');
             await page.getByRole('link', { name: /^ENEM 2099/ }).click();
             await page.waitForLoadState('load');
