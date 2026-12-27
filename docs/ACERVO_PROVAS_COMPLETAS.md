@@ -33,7 +33,7 @@ A ordem do tipo 2 é uma permutação das questões do tipo 1. O simulado grava 
 
 ## Acesso e restauração
 
-O [acervo do GitHub](../content/acervo/README.md) reúne os 11 lotes originais, as 227 revisões em texto, os gabaritos, as taxonomias, a ordem dos cadernos e as 650 imagens referenciadas. A publicação segue a instrução do mantenedor de 26/12/2026, que assumiu a responsabilidade pelas autorizações. A cópia pública usa `permission-specific` e registra essa decisão em `rights.evidence`. Os hashes abaixo correspondem aos arquivos locais.
+A [cópia versionada do acervo](../content/acervo/README.md) reúne os 11 lotes originais, as revisões em texto e de acessibilidade, os gabaritos, as taxonomias, a ordem dos cadernos e as 650 imagens referenciadas. A publicação segue a instrução do mantenedor de 26/12/2026, que assumiu a responsabilidade pelas autorizações. A cópia pública usa `permission-specific` e registra essa decisão em `rights.evidence`. Os hashes abaixo correspondem aos arquivos locais.
 
 Os lotes, imagens, fontes e manifesto SHA-256 ficam em `storage/app/private/acervo-local`, ignorado pelo Git. A instância local usa `QUESTIONS_LOCAL_CONTENT=true` no banco `questions_dev` com as revisões originais de licença pendente. Em 25/12/2026, o mantenedor autorizou a distribuição e a inclusão direta na prévia pública de desenvolvimento. A prévia usa seu próprio banco e registra a autorização como `permission-specific`, com referência privada ao inventário das questões e imagens autorizadas. A declaração do mantenedor é a base registrada para essa distribuição. A prévia tem zero pareceres para esse acervo.
 
@@ -67,4 +67,15 @@ Em 26/12/2026, o lote `acessibilidade-v2.json` acrescentou 24 revisões ao acerv
 
 O lote local tem SHA-256 `aff3bc75ec65f287e34740508984abacbb4543c6009096b3aff81c5105382d87`. Para restaurá-lo, use o comando de importação acima com o nome desse lote depois dos anteriores.
 
-A conferência automatizada cobre numeração, alternativas, gabaritos, anulações e integridade dos arquivos. As 401 revisões atuais que ainda contêm imagens usam 400 arquivos distintos. A revisão humana das descrições continua pendente, especialmente para os diagramas, fórmulas e gráficos.
+## Revisões de acessibilidade de 27/12/2026
+
+As 401 questões que continham imagens em 26/12 incluem a questão 91 do ENEM 2024, revisada naquele dia. Para as outras 400, preparei dois lotes com transcrições e descrições visuais com assistência de IA. Na restauração local, importe os arquivos abaixo na ordem indicada depois de `acessibilidade-v2.json`, usando o mesmo procedimento de simulação e aplicação.
+
+| Lote local | Questões | SHA-256 |
+|---|---:|---|
+| `acessibilidade-v2-complemento.json` | 290 | `99b34747397ea7eba925914551892357b5b8ea401839d8b66eebacedab2c675d` |
+| `acessibilidade-v2-figuras.json` | 110 | `75378db0bb37862023ec162daa46a31e3a766b5b29820fcde5a91d3d08a30aae` |
+
+O primeiro lote cobre as descrições com 450 caracteres. O segundo cobre as outras 90 questões do ENEM, 15 de Caraguatatuba, três do INSS e duas do CPNU. As alternativas visuais de 127 questões ganharam texto. Os gabaritos e a ordem das opções foram conferidos com as revisões anteriores.
+
+A instância local e a cópia versionada têm 3.078 questões e 3.729 revisões. As versões atuais de 247 questões usam 246 imagens distintas. As demais imagens continuam vinculadas às revisões históricas. As descrições de gráficos, diagramas, fórmulas e alternativas visuais aguardam conferência humana. Os dois lotes estão disponíveis para avaliação local.
