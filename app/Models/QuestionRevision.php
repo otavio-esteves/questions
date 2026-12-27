@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Editorial\EditorialMedia;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,8 +29,14 @@ class QuestionRevision extends Model
         return app()->environment(['local', 'testing']) && config('questions.local_content') === true;
     }
 
-    public function availableForStudy(): bool
+    /** @param list<string>|null $availableMedia */
+    public function availableForStudy(?array $availableMedia = null): bool
     {
+        $required = $this->media_bindings['prompt'] ?? [];
+        if ($required !== [] && array_diff($required, $availableMedia ?? EditorialMedia::available($required)) !== []) {
+            return false;
+        }
+
         if (config('questions.preview_papers')) {
             return $this->origin === 'official_exam' && $this->license_code === 'permission-specific'
                 && $this->rights_evidence === config('questions.preview_authorization');
@@ -49,6 +56,12 @@ class QuestionRevision extends Model
     /** @param Builder<QuestionRevision> $query */
     public function scopeStudyAccess(Builder $query): void
     {
+        $assets = EditorialMedia::authorizedAssets()->selectRaw('1')
+            ->whereRaw('media_assets.public_id = required.asset_id::uuid');
+        $query->whereNotExists(fn ($missing) => $missing->selectRaw('1')
+            ->fromRaw("jsonb_array_elements_text(question_revisions.media_bindings->'prompt') as required(asset_id)")
+            ->whereNotExists($assets));
+
         if (config('questions.preview_papers')) {
             $query->where('question_revisions.origin', 'official_exam')
                 ->where('question_revisions.license_code', 'permission-specific')

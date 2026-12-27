@@ -10,7 +10,10 @@ use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\InlinesOnly\InlinesOnlyExtension;
+use League\CommonMark\Node\Block\AbstractBlock;
+use League\CommonMark\Node\Inline\Newline;
 use League\CommonMark\Node\Inline\Text;
+use League\CommonMark\Node\RawMarkupContainerInterface;
 use League\CommonMark\Node\StringContainerInterface;
 use League\CommonMark\Parser\MarkdownParser;
 use League\CommonMark\Renderer\HtmlRenderer;
@@ -51,6 +54,22 @@ final class EditorialMarkdown
         }
 
         return new HtmlString((new HtmlRenderer($environment))->renderDocument($document)->getContent());
+    }
+
+    public function promptText(string $markdown): string
+    {
+        $document = (new MarkdownParser($this->blocks))->parse($markdown);
+        $text = '';
+        foreach ($document->iterator() as $node) {
+            if ($node instanceof AbstractBlock || $node instanceof Newline) {
+                $text .= ' ';
+            }
+            if ($node instanceof StringContainerInterface && ! $node instanceof RawMarkupContainerInterface) {
+                $text .= $node->getLiteral();
+            }
+        }
+
+        return Str::squish($text);
     }
 
     /** @return list<array{id: string, alt: string}> */

@@ -107,6 +107,26 @@ it('mantém a retomada na prévia após inatividade e encerra o acesso no vencim
     $this->get(route('study.selection'))->assertOk()->assertDontSee($url);
 })->with([330, null]);
 
+it('limita a três sessões de visitante somando treinos e simulados e libera a vaga ao finalizar', function (): void {
+    config(['questions.public_preview' => true, 'questions.preview_papers' => true, 'questions.preview_authorization' => 'Teste']);
+    $this->withoutMiddleware([Authenticate::class, EnsureEmailIsVerified::class]);
+    $draft = catalogOfficialDraft('Questão de limite', 'Prova de teste');
+    $draft->forceFill(['license_code' => 'permission-specific', 'rights_evidence' => 'Teste']);
+    $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
+    publishCatalogDraft($draft);
+    $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    $this->post(route('exam.start'), ['count' => 1])->assertRedirect();
+    $this->post(route('exam.start'), ['count' => 1])->assertRedirect();
+    foreach (['practice.start', 'exam.start'] as $route) {
+        $this->post(route($route), ['count' => 1])->assertRedirect(route('practice.index'))->assertSessionHasErrors('sessions');
+    }
+    $this->assertDatabaseCount('study_sessions', 3);
+    $first = StudySession::query()->where('mode', 'practice')->sole();
+    $this->post(route('practice.abandon', $first->public_id))->assertRedirect();
+    $this->post(route('exam.start'), ['count' => 1])->assertRedirect();
+    $this->assertDatabaseCount('study_sessions', 4);
+});
+
 it('limita o cronômetro à validade do visitante e mantém a opção sem tempo', function (): void {
     config(['questions.public_preview' => true, 'questions.preview_papers' => true, 'questions.preview_authorization' => 'Teste']);
     $draft = catalogOfficialDraft('Questão de duração', 'Prova de teste');

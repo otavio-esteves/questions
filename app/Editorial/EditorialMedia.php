@@ -3,6 +3,7 @@
 namespace App\Editorial;
 
 use App\Models\QuestionRevision;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -83,12 +84,17 @@ final class EditorialMedia
             return [];
         }
 
-        return DB::table('media_assets')->whereIn('public_id', $ids)
+        return self::authorizedAssets()->whereIn('public_id', $ids)
+            ->orderBy('public_id')->pluck('attribution', 'public_id')->all();
+    }
+
+    public static function authorizedAssets(): Builder
+    {
+        return DB::table('media_assets')
             ->when(! QuestionRevision::allowsLocalContent(), fn ($assets) => $assets->where('license_code', '<>', 'pending'))
             ->when(config('questions.public_preview'), fn ($assets) => $assets->where(fn ($policy) => $policy
                 ->where('license_code', '<>', 'permission-specific')
                 ->when(config('questions.preview_papers'), fn ($allowed) => $allowed->orWhere('rights_evidence', config('questions.preview_authorization')))))
-            ->whereNotIn('public_id', DB::table('media_withdrawals')->select('asset_id'))
-            ->orderBy('public_id')->pluck('attribution', 'public_id')->all();
+            ->whereNotIn('public_id', DB::table('media_withdrawals')->select('asset_id'));
     }
 }

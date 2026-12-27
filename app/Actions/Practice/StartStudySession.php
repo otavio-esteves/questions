@@ -80,13 +80,16 @@ final class StartStudySession
 
         return DB::transaction(function () use ($actor, $data, $query, $filters, $mode, $count, $context): StudySession {
             $guestExpiry = $actor->lock();
-            $limit = $mode === 'exam' ? 5 : 3;
-            $active = StudySession::query()->where('mode', $mode)->where('status', 'active')
-                ->where('user_id', $actor->userId)->where('guest_actor_id', $actor->guestId)
+            $limit = $mode === 'exam' && $actor->userId !== null ? 5 : 3;
+            $active = $actor->sessions()->where('status', 'active')
+                ->when($actor->userId !== null, fn ($sessions) => $sessions->where('mode', $mode))
                 ->where(fn ($scope) => $scope->whereNull('expires_at')->orWhere('expires_at', '>', now()))
                 ->limit($limit)->pluck('id');
 
             if ($active->count() >= $limit) {
+                if ($actor->guestId !== null) {
+                    throw ValidationException::withMessages(['sessions' => __('Você tem três sessões em andamento. Encerre um treino ou finalize um simulado para continuar.')]);
+                }
                 throw ValidationException::withMessages($mode === 'exam'
                     ? ['exam' => __('Você tem cinco simulados em andamento. Finalize um para continuar.')]
                     : ['sessions' => __('Você atingiu o limite de sessões em andamento desta modalidade. Retome ou encerre uma delas para iniciar outra.')]);

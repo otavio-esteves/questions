@@ -29,7 +29,7 @@
             @isset($filters['exam_series'])
                 <input type="hidden" name="exam_series" value="{{ $filters['exam_series'] }}">
             @endisset
-            @foreach (\Illuminate\Support\Arr::only($filters + $context, ['exam_day', 'language', 'paper_type', 'edition_identity']) as $field => $value)
+            @foreach (\Illuminate\Support\Arr::only($filters + $context, ['exam_day', 'language', 'paper_type', 'number', 'edition_identity']) as $field => $value)
                 <input type="hidden" name="{{ $field }}" value="{{ $value }}" data-edition="{{ $filters['exam'] }}">
             @endforeach
             <div class="catalog-search">

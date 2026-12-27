@@ -32,7 +32,8 @@ class StudySession extends Model
         if ($catalog !== null) {
             return $catalog;
         }
-        $context = StudyPaths::activity($this->filters)['context'] ?? [];
+        $context = StudyPaths::navigation($this->filters);
+        unset($context['edition_identity']);
         if (isset($this->filters['exam'])) {
             $selection = Arr::only($this->filters, ['exam', 'exam_day', 'language', 'paper_type', 'organization', 'year']);
 
@@ -67,6 +68,16 @@ class StudySession extends Model
         }
         if (isset($filters['language'])) {
             $parts[] = __(ListEligibleQuestions::ENEM_LANGUAGES[$filters['language']] ?? '');
+        }
+        $number = $filters['number'] ?? $this->getAttribute('current_number');
+        if (! isset($filters['number']) && ($filters['paper_type'] ?? null) === 2 && $number !== null) {
+            $index = array_search((int) $number, ListEligibleQuestions::TYPE_TWO_ORDER[$filters['exam'] ?? ''] ?? [], true);
+            $number = $index === false ? null : $index + 1;
+        }
+        if ($this->item_count === 1 && $number !== null) {
+            $parts[] = __('Questão :number', ['number' => $number]);
+        } elseif ($this->item_count === 1) {
+            $parts[] = __('Sessão :code', ['code' => substr($this->public_id, 0, 8)]);
         }
 
         return implode(' · ', array_filter($parts));

@@ -2,10 +2,12 @@
 
 namespace App\Actions\Catalog;
 
+use App\Editorial\EditorialMarkdown;
 use App\Models\QuestionRevision;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -281,7 +283,8 @@ final class ListEligibleQuestions
         }
         $query = QuestionRevision::query()->eligible();
         if (isset($filters['q'])) {
-            $query->whereRaw('strpos(lower(stem_md), lower(?)) > 0', [$filters['q']]);
+            $query->whereIn('question_revisions.id', DB::table('revision_prompts')->select('revision_id')
+                ->whereRaw('strpos(lower(prompt), lower(?)) > 0', [$filters['q']]));
         }
 
         foreach (['area', 'discipline', 'topic'] as $name) {
@@ -338,17 +341,16 @@ final class ListEligibleQuestions
     /** @return Summary */
     public static function summary(QuestionRevision $revision): array
     {
-        $prompt = preg_replace('/!\[(.*?)\]\(asset:[a-f0-9-]{36}\)/u', '$1', $revision->stem_md) ?? $revision->stem_md;
+        $prompt = app(EditorialMarkdown::class)->promptText($revision->stem_md);
         $source = $revision->origin === 'official_exam' ? $revision->import_metadata?->source : null;
         if ($source !== null) {
             $prompt = preg_replace('/^Questão \d+(?: do ENEM \d{4})?\. (?:Enunciado(?: e alternativas)?\. )?/u', '', $prompt) ?? $prompt;
-            $prompt = str_replace('**', '', $prompt);
         }
 
         return [
             'id' => $revision->question->public_id,
             'revision' => $revision->revision_no,
-            'prompt' => Str::limit(Str::squish(strip_tags($prompt)), 280),
+            'prompt' => Str::limit($prompt, 280),
             'discipline' => $revision->taxonomy_snapshot['discipline']['label'],
             'topic' => $revision->taxonomy_snapshot['topic']['label'],
             'type' => $revision->type,

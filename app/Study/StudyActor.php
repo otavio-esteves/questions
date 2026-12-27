@@ -37,17 +37,20 @@ final readonly class StudyActor
     /** @return Collection<int, StudySession> */
     public function activeSessions(?string $mode = null): Collection
     {
-        $label = QuestionRevision::query()->eligible()
+        $current = QuestionRevision::query()->studyAccess()
+            ->where('question_revisions.status', 'published')->where('question_revisions.validity', 'valid')
+            ->where('question_revisions.access', 'readable')->whereRelation('question', 'visibility', 'active')
             ->join('session_items', 'session_items.revision_id', '=', 'question_revisions.id')
             ->whereColumn('session_items.session_id', 'study_sessions.id')
-            ->whereColumn('session_items.position', 'study_sessions.cursor')
-            ->selectRaw("coalesce(import_metadata->'source'->>'exam', taxonomy_snapshot->'topic'->>'label')");
+            ->whereColumn('session_items.position', 'study_sessions.cursor');
+        $label = (clone $current)->selectRaw("coalesce(import_metadata->'source'->>'exam', taxonomy_snapshot->'topic'->>'label')");
+        $number = $current->where('origin', 'official_exam')->selectRaw("import_metadata->'source'->>'number'");
 
         return $this->sessions()->where('status', 'active')
             ->when($this->userId === null && ! config('questions.preview_papers'), fn ($query) => $query->where('mode', 'practice'))
             ->when($mode !== null, fn ($query) => $query->where('mode', $mode))
             ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-            ->select('study_sessions.*')->selectSub($label, 'current_label')
+            ->select('study_sessions.*')->selectSub($label, 'current_label')->selectSub($number, 'current_number')
             ->latest('id')->limit(11)->get();
     }
 

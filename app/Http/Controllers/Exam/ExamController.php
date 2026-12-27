@@ -8,6 +8,7 @@ use App\Http\StudyActorFromRequest;
 use App\Study\StudyPaths;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 final class ExamController
@@ -104,7 +105,15 @@ final class ExamController
     {
         $input = $request->except('_token');
         $path = StudyPaths::activity($input);
-        $session = StudyActorFromRequest::start($request, $action, StudyPaths::selection($input), 'exam');
+        try {
+            $session = StudyActorFromRequest::start($request, $action, StudyPaths::selection($input), 'exam');
+        } catch (ValidationException $error) {
+            if (! isset($error->errors()['sessions'])) {
+                throw $error;
+            }
+
+            return to_route('practice.index')->withErrors($error->errors());
+        }
 
         return to_route('exam.show', ['session' => $session->public_id] + ($path['context'] ?? []));
     }

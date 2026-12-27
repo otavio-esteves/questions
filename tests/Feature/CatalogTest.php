@@ -83,8 +83,10 @@ it('usa a ordem do segundo caderno sem duplicar as questões ou aceitar tipos de
     expect($search)->toContain('name="paper_type" value="2"', 'data-edition="'.$edition.'"');
     $this->get(route('catalog.index', $filters + ['q' => 'Item']))->assertOk()
         ->assertSeeInOrder(['Item fictício 15', 'Item fictício 4', 'Item fictício 1']);
-    $this->get(route('catalog.index', $filters + ['number' => 1]))->assertOk()
+    $numbered = $this->get(route('catalog.index', $filters + ['number' => 1]))->assertOk()
         ->assertSeeText('Questão 1 · Tipo 1, questão 15')->assertSeeText('Item fictício 15')->assertDontSeeText('Item fictício 4');
+    $search = explode('</form>', explode('<form class="catalog-filters"', $numbered->getContent())[1])[0];
+    expect($search)->toContain('name="number" value="1" data-edition="'.$edition.'"');
     $this->get(route('catalog.index', ['exam' => $edition, 'number' => 1]))->assertOk()
         ->assertSeeText('Item fictício 1')->assertDontSeeText('Item fictício 15')->assertSeeText('Caderno tipo 2');
     $this->get(route('catalog.index', ['number' => 1]))->assertSessionHasErrors('number');
@@ -96,6 +98,36 @@ it('usa a ordem do segundo caderno sem duplicar as questões ou aceitar tipos de
     $this->post(route('exam.start'), ['paper_type' => 3] + $filters)->assertSessionHasErrors('paper_type');
     $this->assertDatabaseCount('questions', 3);
     $this->assertDatabaseCount('study_sessions', 1);
+});
+
+it('retorna à edição selecionada e distingue as questões avulsas na retomada', function (): void {
+    $this->actingAs(User::factory()->create());
+    $filters = ['exam' => 'ENEM 2023', 'exam_day' => 2];
+    $old = ['objetivo' => 'enem', 'atividade' => 'enem-2024'];
+    foreach ([91, 117] as $number) {
+        $draft = catalogOfficialDraft('Questão de teste '.$number, $filters['exam']);
+        $metadata = $draft->import_metadata;
+        $metadata->source->number = (string) $number;
+        $draft->forceFill(['import_metadata' => $metadata, 'content_hash' => EditorialRevision::hash($draft)])->save();
+        publishCatalogDraft($draft);
+        $selection = $filters + ['number' => $number];
+        $this->get(route('catalog.index', $selection + $old))->assertOk()
+            ->assertViewHas('back', route('paper.edition', $selection))->assertViewHas('context', []);
+        $this->post(route('practice.start'), $selection + ['catalog_page' => 1, 'question' => $draft->question->public_id])->assertRedirect();
+    }
+    $this->get(route('study.selection'))->assertSeeText('ENEM 2023 · 2º dia · Questão 91')
+        ->assertSeeText('ENEM 2023 · 2º dia · Questão 117');
+    $this->get(route('catalog.index', $filters + ['q' => 'Questão', 'number' => 117, 'type' => 'single_choice']))
+        ->assertSeeText('Questão de teste 117')->assertDontSeeText('Questão de teste 91');
+});
+
+it('pesquisa o texto visível do Markdown sem indexar destinos, atributos ou referências', function (): void {
+    $draft = catalogDraft('Qual é a **força** de [atrito](https://example.test/oculto) no plano? <span title="privado">Texto</span>');
+    publishCatalogDraft($draft);
+    $this->get(route('catalog.index', ['q' => 'força de atrito']))->assertSeeText('Qual é a força de atrito no plano? Texto');
+    foreach (['oculto', 'privado', 'https://example.test'] as $term) {
+        $this->get(route('catalog.index', ['q' => $term]))->assertSeeText('Nenhuma questão disponível');
+    }
 });
 
 it('mantém a seleção de temas sem trocar um treino indisponível por um PDF', function (): void {

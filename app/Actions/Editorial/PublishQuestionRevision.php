@@ -2,6 +2,7 @@
 
 namespace App\Actions\Editorial;
 
+use App\Editorial\EditorialMarkdown;
 use App\Editorial\EditorialMedia;
 use App\Editorial\EditorialRevision;
 use App\Models\QuestionRevision;
@@ -13,61 +14,73 @@ class PublishQuestionRevision
 {
     public function handle(User $actor, QuestionRevision $candidate, string $expectedHash): void
     {
-        $this->publish($actor, $candidate, $expectedHash, direct: false, local: false);
+        DB::transaction(fn () => $this->publish($actor, $candidate, $expectedHash, direct: false, local: false), 3);
     }
 
     public function direct(User $actor, QuestionRevision $candidate, string $expectedHash, bool $local = false): void
     {
-        abort_if($local && ! QuestionRevision::allowsLocalContent(), 403);
-        $this->publish($actor, $candidate, $expectedHash, direct: true, local: $local);
+        DB::transaction(fn () => $this->publish($actor, $candidate, $expectedHash, direct: true, local: $local), 3);
+    }
+
+    /** @param list<QuestionRevision> $revisions */
+    public function publishImport(User $actor, array $revisions, bool $local): void
+    {
+        // A importação já tem uma transação por lote. Evita um savepoint por questão.
+        abort_unless(DB::transactionLevel() > 0, 409);
+        foreach ($revisions as $revision) {
+            $this->publish($actor, $revision, $revision->content_hash, direct: true, local: $local);
+        }
     }
 
     private function publish(User $actor, QuestionRevision $candidate, string $expectedHash, bool $direct, bool $local): void
     {
-        DB::transaction(function () use ($actor, $candidate, $expectedHash, $direct, $local): void {
-            $actor = EditorialRevision::lockActor($actor);
-            EditorialMedia::serializePublication();
-            $revision = EditorialRevision::lock($candidate);
-            $this->authorize($actor, $revision, $local);
+        abort_if($local && ! QuestionRevision::allowsLocalContent(), 403);
+        $actor = EditorialRevision::lockActor($actor);
+        EditorialMedia::serializePublication();
+        $revision = EditorialRevision::lock($candidate);
+        $this->authorize($actor, $revision, $local);
 
-            $question = $revision->question;
-            abort_unless($question !== null && hash_equals($revision->content_hash, $expectedHash), 409,
-                __('O conteúdo mudou. Reabra a prévia antes de publicar.'));
+        $question = $revision->question;
+        abort_unless($question !== null && hash_equals($revision->content_hash, $expectedHash), 409,
+            __('O conteúdo mudou. Reabra a prévia antes de publicar.'));
 
-            if ($revision->status === 'published' && $question->current_revision_id === $revision->id) {
-                abort_if(! $local && $revision->license_code === 'pending', 409);
+        if ($revision->status === 'published' && $question->current_revision_id === $revision->id) {
+            abort_if(! $local && $revision->license_code === 'pending', 409);
 
-                return;
-            }
+            return;
+        }
 
-            $previous = $question->current_revision_id === null ? null
-                : $question->revisions()->whereKey($question->current_revision_id)->firstOrFail();
-            $direct = $direct && $this->allowsDirectPublication($revision);
-            $this->assertPublishable($revision, $previous, $direct, $local);
-            $generation = $question->learning_generation + (int) ($revision->change_kind !== 'editorial');
+        $previous = $question->current_revision_id === null ? null
+            : $question->revisions()->whereKey($question->current_revision_id)->firstOrFail();
+        $direct = $direct && $this->allowsDirectPublication($revision);
+        $this->assertPublishable($revision, $previous, $direct, $local);
+        $generation = $question->learning_generation + (int) ($revision->change_kind !== 'editorial');
 
-            $revision->forceFill([
-                'status' => 'published',
-                'learning_generation' => $generation,
-                'published_at' => now(),
-            ])->save();
-            $question->forceFill([
-                'current_revision_id' => $revision->id,
-                'learning_generation' => $generation,
-                'content_state_version' => $question->content_state_version + 1,
-            ])->save();
+        DB::table('revision_prompts')->insert([
+            'revision_id' => $revision->id,
+            'prompt' => app(EditorialMarkdown::class)->promptText($revision->stem_md),
+        ]);
+        $revision->forceFill([
+            'status' => 'published',
+            'learning_generation' => $generation,
+            'published_at' => now(),
+        ])->save();
+        $question->forceFill([
+            'current_revision_id' => $revision->id,
+            'learning_generation' => $generation,
+            'content_state_version' => $question->content_state_version + 1,
+        ])->save();
 
-            $reason = match (true) {
-                $local && $revision->license_code === 'pending' => 'Ativação direta para uso local. Direitos pendentes.',
-                $direct && app()->environment('preview') => 'Inclusão direta na prévia por autorização do mantenedor.',
-                $direct => 'Publicação direta por operador autorizado.',
-                default => null,
-            };
-            EditorialRevision::event($revision, $actor, 'published', $reason);
-            if ($previous !== null) {
-                EditorialRevision::event($previous, $actor, 'superseded');
-            }
-        }, 3);
+        $reason = match (true) {
+            $local && $revision->license_code === 'pending' => 'Ativação direta para uso local. Direitos pendentes.',
+            $direct && app()->environment('preview') => 'Inclusão direta na prévia por autorização do mantenedor.',
+            $direct => 'Publicação direta por operador autorizado.',
+            default => null,
+        };
+        EditorialRevision::event($revision, $actor, 'published', $reason);
+        if ($previous !== null) {
+            EditorialRevision::event($previous, $actor, 'superseded');
+        }
     }
 
     public function validateImportPublication(User $actor, QuestionRevision $revision, ?QuestionRevision $previous, bool $local): void

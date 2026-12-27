@@ -45,11 +45,10 @@ final class PersonalStudyRecords
             ->join('questions', 'questions.id', '=', 'attempts.question_id')
             ->select('attempts.public_id', 'attempts.kind', 'attempts.outcome', 'attempts.effective_at',
                 'question_revisions.revision_no', 'study_sessions.mode', 'questions.public_id as question_id')
-            ->selectRaw(<<<'SQL'
-                CASE WHEN question_revisions.access = 'readable' AND questions.visibility = 'active'
-                    AND (cast(? as boolean) OR question_revisions.license_code <> 'pending')
-                    THEN question_revisions.stem_md END AS prompt
-                SQL, [QuestionRevision::allowsLocalContent()])
+            ->selectSub(QuestionRevision::query()->studyAccess()
+                ->join('revision_prompts', 'revision_prompts.revision_id', '=', 'question_revisions.id')
+                ->whereColumn('question_revisions.id', 'attempts.revision_id')->where('questions.visibility', 'active')
+                ->where('question_revisions.access', 'readable')->select('revision_prompts.prompt'), 'prompt')
             ->selectRaw("question_revisions.validity = 'annulled' as annulled")
             ->selectSub($this->practiceAvailability(), 'can_practice');
 
@@ -63,16 +62,14 @@ final class PersonalStudyRecords
         abort_unless($actor->hasVerifiedEmail() && $actor->isActive(), 403);
 
         return DB::table('bookmarks')->join('questions', 'questions.id', '=', 'bookmarks.question_id')
-            ->leftJoin('question_revisions', 'question_revisions.id', '=', 'questions.current_revision_id')
             ->where('bookmarks.user_id', $actor->id)
             ->select('questions.public_id as question_id', 'bookmarks.created_at')
             ->selectSub($this->practiceAvailability(), 'can_practice')
-            ->selectRaw(<<<'SQL'
-                CASE WHEN questions.visibility = 'active' AND question_revisions.access = 'readable'
-                    AND question_revisions.validity = 'valid' AND question_revisions.status = 'published'
-                    AND (cast(? as boolean) OR question_revisions.license_code <> 'pending')
-                    THEN question_revisions.stem_md END AS prompt
-                SQL, [QuestionRevision::allowsLocalContent()])
+            ->selectSub(QuestionRevision::query()->studyAccess()
+                ->join('revision_prompts', 'revision_prompts.revision_id', '=', 'question_revisions.id')
+                ->whereColumn('question_revisions.id', 'questions.current_revision_id')->where('questions.visibility', 'active')
+                ->where('question_revisions.access', 'readable')->where('question_revisions.validity', 'valid')
+                ->where('question_revisions.status', 'published')->select('revision_prompts.prompt'), 'prompt')
             ->orderByDesc('bookmarks.created_at')->orderByDesc('bookmarks.question_id')->paginate(20);
     }
 
@@ -112,10 +109,10 @@ final class PersonalStudyRecords
 
         return DB::query()->fromSub($counts, 'counts')->join('questions', 'questions.id', '=', 'counts.question_id')
             ->join('attempts as latest_error', 'latest_error.id', '=', 'counts.last_error_id')
-            ->join('question_revisions', 'question_revisions.id', '=', 'latest_error.revision_id')
+            ->join('revision_prompts', 'revision_prompts.revision_id', '=', 'latest_error.revision_id')
             ->leftJoinSub($manual, 'manual', fn ($join) => $join->on('manual.question_id', '=', 'counts.question_id')
                 ->on('manual.learning_generation', '=', 'counts.learning_generation'))
-            ->select('questions.public_id as question_id', 'counts.error_count', 'latest_error.effective_at', 'question_revisions.stem_md as prompt')
+            ->select('questions.public_id as question_id', 'counts.error_count', 'latest_error.effective_at', 'revision_prompts.prompt')
             ->selectSub($this->practiceAvailability(), 'can_practice')
             ->selectRaw(<<<'SQL'
                 CASE WHEN greatest(coalesce(counts.last_correct_id, 0), coalesce(manual.last_resolved, 0)) >= counts.last_error_id
@@ -159,7 +156,7 @@ final class PersonalStudyRecords
     {
         return $this->attempts($actor)->where('questions.visibility', 'active')
             ->where('question_revisions.access', 'readable')->where('question_revisions.validity', 'valid')
-            ->when(! QuestionRevision::allowsLocalContent(), fn (Builder $query) => $query->where('question_revisions.license_code', '<>', 'pending'))
+            ->whereIn('question_revisions.id', QuestionRevision::query()->studyAccess()->select('id'))
             ->whereColumn('attempts.learning_generation', 'questions.learning_generation');
     }
 

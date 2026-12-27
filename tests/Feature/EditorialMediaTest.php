@@ -56,6 +56,41 @@ it('revalida o lote da prévia no treino, na correção e na mídia', function (
     $this->get($back)->assertOk()->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
 });
 
+it('impede seleção, retomada e pontuação quando a autorização atual exclui a imagem do enunciado', function (): void {
+    $this->seed(EditorialLaboratorySeeder::class);
+    $author = catalogActor(UserRole::Author);
+    $this->actingAs($author)->post(route('editorial.media.store'), [
+        'image' => UploadedFile::fake()->image('figura.png', 40, 40),
+        'license_code' => 'permission-specific', 'rights_evidence' => 'Lote B', 'attribution' => 'Figura de teste',
+    ])->assertRedirect();
+    $id = session('asset');
+    $draft = catalogOfficialDraft("Item fictício ![Diagrama de teste](asset:$id)", 'Prova fictícia');
+    $draft->forceFill(['license_code' => 'permission-specific', 'rights_evidence' => 'Lote A']);
+    $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
+    publishCatalogDraft($draft);
+    $student = User::factory()->create();
+    $this->actingAs($student);
+    $this->get(route('catalog.index', ['q' => 'diagrama']))->assertSeeText('Diagrama de teste');
+    foreach (['asset', $id] as $term) {
+        $this->get(route('catalog.index', ['q' => $term]))->assertSeeText('Nenhuma questão disponível');
+    }
+    $this->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    $this->post(route('exam.start'), ['count' => 1])->assertRedirect();
+    $practice = StudySession::query()->where('mode', 'practice')->sole();
+    $exam = StudySession::query()->where('mode', 'exam')->sole();
+    $actor = StudyActor::forUser($student);
+    config(['questions.public_preview' => true, 'questions.preview_papers' => true, 'questions.preview_authorization' => 'Lote A']);
+    $this->get(route('catalog.index'))->assertSeeText('Nenhuma questão disponível');
+    $this->post(route('exam.start'), ['count' => 1])->assertSessionHasErrors('count');
+    $this->get(route('study.media', ['treino', $practice->public_id, 1, 'questao', $id]))->assertNotFound();
+    expect(app(PracticeItem::class)->view($actor, $practice->public_id)['phase'])->toBe('unavailable');
+    $service = app(ExamSession::class);
+    expect($service->view($actor, $exam->public_id, 1)['phase'])->toBe('unavailable');
+    $service->finalize($actor, $exam->public_id, true);
+    $this->assertDatabaseHas('exam_results', ['session_id' => $exam->id, 'invalid' => 1]);
+    expect($service->view($actor, $exam->public_id, 1, true))->not->toHaveKeys(['stem', 'options', 'explanation']);
+});
+
 it('entrega imagens PNG somente no contexto e na fase autorizados', function (): void {
     Storage::fake('privacy');
     $this->seed(EditorialLaboratorySeeder::class);

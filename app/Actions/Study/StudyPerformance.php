@@ -28,7 +28,7 @@ final class StudyPerformance
             ->join('questions', 'questions.id', '=', 'attempts.question_id')
             ->where('attempts.user_id', $user->id)->where('attempts.effective_at', '<', $end)
             ->where('questions.visibility', 'active')->where('question_revisions.validity', 'valid')->where('question_revisions.access', 'readable')
-            ->when(! QuestionRevision::allowsLocalContent(), fn ($query) => $query->where('question_revisions.license_code', '<>', 'pending'))
+            ->whereIn('question_revisions.id', QuestionRevision::query()->studyAccess()->select('id'))
             ->whereIn('attempts.outcome', ['correct', 'incorrect', 'blank'])
             ->select('attempts.question_id', 'attempts.outcome', 'attempts.kind', 'attempts.effective_at', 'question_revisions.discipline_label as subject')
             ->selectRaw("row_number() over (partition by attempts.question_id, (attempts.kind = 'blank') order by attempts.effective_at, attempts.id) as first_position");

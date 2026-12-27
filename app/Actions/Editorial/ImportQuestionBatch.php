@@ -33,10 +33,19 @@ final class ImportQuestionBatch
     public function handle(User $actor, string $path, bool $dryRun, bool $publish = false, bool $local = false): array
     {
         Gate::forUser($actor)->authorize('import', QuestionRevision::class);
+        $entries = QuestionBatch::read($path);
+
+        return $this->importEntries($actor, $entries, $dryRun, $publish, $local);
+    }
+
+    /** @param non-empty-list<Entry> $entries
+     * @return list<ReportItem>
+     */
+    public function importEntries(User $actor, array $entries, bool $dryRun, bool $publish, bool $local): array
+    {
         if ($local && (! $publish || ! QuestionRevision::allowsLocalContent())) {
             throw new ImportRejected('uso_local_indisponivel', 'publication');
         }
-        $entries = QuestionBatch::read($path);
 
         for ($attempt = 0; ; $attempt++) {
             try {
@@ -226,9 +235,7 @@ final class ImportQuestionBatch
         }
 
         usort($toPublish, fn (QuestionRevision $left, QuestionRevision $right): int => [$left->question_id, $left->revision_no] <=> [$right->question_id, $right->revision_no]);
-        foreach ($toPublish as $revision) {
-            $this->publisher->direct($actor, $revision, $revision->content_hash, $local);
-        }
+        $this->publisher->publishImport($actor, $toPublish, $local);
 
         return $report;
     }

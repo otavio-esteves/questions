@@ -29,8 +29,25 @@ final class StoreEditorialMedia
         /** @var UploadedFile $upload */
         $upload = $data['image'];
         $source = $upload->get();
-        $size = is_string($source) ? @getimagesizefromstring($source) : false;
-        if (! is_string($source) || $size === false || ! in_array($size[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_WEBP], true)
+        if (! is_string($source)) {
+            throw ValidationException::withMessages(['image' => __('Não foi possível ler a imagem.')]);
+        }
+        $image = self::encodeImage($source);
+        $id = (string) Str::uuid();
+        DB::transaction(function () use ($actor, $id, $image, $data): void {
+            $actor = EditorialRevision::lockActor($actor);
+            $this->authorize($actor);
+            self::insert($id, $actor, $image, $data['license_code'], $data['rights_evidence'], $data['attribution']);
+        }, 3);
+
+        return $id;
+    }
+
+    /** @return array{body:string,width:int,height:int,sha256:string} */
+    public static function encodeImage(string $source): array
+    {
+        $size = @getimagesizefromstring($source);
+        if (strlen($source) > 5 * 1024 * 1024 || $size === false || ! in_array($size[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_WEBP], true)
             || $size[0] < 1 || $size[0] > 4096 || $size[1] < 1 || $size[1] > 4096 || $size[0] * $size[1] > 8_000_000) {
             throw ValidationException::withMessages(['image' => __('Use PNG, JPEG ou WebP com até 4.096 pixels por lado e 8 milhões de pixels.')]);
         }
@@ -50,20 +67,19 @@ final class StoreEditorialMedia
             throw ValidationException::withMessages(['image' => __('O PNG processado deve ter até 5 MiB.')]);
         }
 
-        $id = (string) Str::uuid();
-        DB::transaction(function () use ($actor, $id, $encoded, $size, $data): void {
-            $actor = EditorialRevision::lockActor($actor);
-            $this->authorize($actor);
-            DB::insert(<<<'SQL'
-                insert into media_assets (public_id, owner_identity, body, width, height, sha256, license_code, rights_evidence, attribution, created_at)
-                values (?, ?, decode(?, 'base64'), ?, ?, ?, ?, ?, ?, ?)
-                SQL, [
-                $id, $actor->editorial_identity, base64_encode($encoded), $size[0], $size[1], hash('sha256', $encoded),
-                $data['license_code'], $data['rights_evidence'], $data['attribution'], now(),
-            ]);
-        }, 3);
+        return ['body' => $encoded, 'width' => $size[0], 'height' => $size[1], 'sha256' => hash('sha256', $encoded)];
+    }
 
-        return $id;
+    /** @param array{body:string,width:int,height:int,sha256:string} $image */
+    public static function insert(string $id, User $actor, array $image, string $license, string $evidence, string $credit): void
+    {
+        DB::insert(<<<'SQL'
+            insert into media_assets (public_id, owner_identity, body, width, height, sha256, license_code, rights_evidence, attribution, created_at)
+            values (?, ?, decode(?, 'base64'), ?, ?, ?, ?, ?, ?, ?)
+            SQL, [
+            $id, $actor->editorial_identity, base64_encode($image['body']), $image['width'], $image['height'], $image['sha256'],
+            $license, $evidence, $credit, now(),
+        ]);
     }
 
     private function authorize(User $actor): void

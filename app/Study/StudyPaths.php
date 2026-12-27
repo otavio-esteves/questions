@@ -184,7 +184,12 @@ final class StudyPaths
      */
     public static function navigation(array $input): array
     {
-        $context = self::activity($input)['context'] ?? [];
+        $activity = self::activity($input);
+        $context = $activity['context'] ?? [];
+        $original = $activity['activity']['filter']['exam'] ?? null;
+        if ($original !== null && $original !== ($input['exam'] ?? null)) {
+            $context = [];
+        }
         if (isset($input['exam']) && in_array($input['edition_identity'] ?? null, [1, '1'], true)) {
             $context['edition_identity'] = 1;
         }

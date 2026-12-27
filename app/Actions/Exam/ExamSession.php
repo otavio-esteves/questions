@@ -4,6 +4,7 @@ namespace App\Actions\Exam;
 
 use App\Actions\Practice\PracticeQuestionView;
 use App\Actions\Review\ReviewAgenda;
+use App\Editorial\EditorialMedia;
 use App\Models\Attempt;
 use App\Models\GuestActor;
 use App\Models\Option;
@@ -310,6 +311,11 @@ final class ExamSession
         $pinned = $session->items()->get(['id', 'question_id', 'revision_id']);
         $questions = Question::query()->whereKey($pinned->pluck('question_id')->all())->orderBy('id')->lock('FOR SHARE')->get()->keyBy('id');
         $revisions = QuestionRevision::query()->whereKey($pinned->pluck('revision_id')->all())->orderBy('id')->lock('FOR SHARE')->get()->keyBy('id');
+        $required = $revisions->flatMap(fn (QuestionRevision $revision) => $revision->media_bindings['prompt'] ?? [])->unique()->values()->all();
+        $available = EditorialMedia::available(array_values($required));
+        foreach ($revisions as $revision) {
+            $revision->setAttribute('study_available', $revision->availableForStudy($available));
+        }
         $locked = StudySession::query()->whereKey($session->id)->lockForUpdate()->firstOrFail();
         $items = $locked->items()->orderBy('id')->lockForUpdate()->get();
         /** @var stdClass $clock */
@@ -321,7 +327,7 @@ final class ExamSession
     private function available(Question $question, QuestionRevision $revision): bool
     {
         return $question->visibility === 'active' && $revision->status === 'published'
-            && $revision->validity === 'valid' && $revision->access === 'readable' && $revision->availableForStudy();
+            && $revision->validity === 'valid' && $revision->access === 'readable' && $revision->getAttribute('study_available') === true;
     }
 
     /**

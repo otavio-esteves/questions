@@ -24,6 +24,8 @@ insert into options(revision_id, public_id, position, text_md, explanation_md, i
     select r.id, gen_random_uuid(), opt, opt::text, 'Amostra de explicação', opt=4
     from question_revisions r join load_questions q on q.id=r.question_id cross join generate_series(2,4) opt;
 update question_revisions r set status='published', published_at=now(), learning_generation=1 from load_questions q where q.id=r.question_id;
+insert into revision_prompts(revision_id, prompt)
+    select r.id, r.stem_md from question_revisions r join load_questions q on q.id=r.question_id;
 update questions q set current_revision_id=r.id from load_questions l join question_revisions r on r.question_id=l.id where q.id=l.id;
 insert into users(name,email,password,email_verified_at,role,locale,timezone,created_at,updated_at)
     select 'Conta fictícia '||n, 'carga-'||n||'@estudo.example.test', u.password, now(), 'student', 'pt-BR', 'America/Sao_Paulo', now(), now()

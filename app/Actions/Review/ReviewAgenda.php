@@ -90,7 +90,8 @@ final class ReviewAgenda
     public function queue(User $user): LengthAwarePaginator
     {
         return $this->currentCards($user->id)
-            ->select('questions.public_id', 'question_revisions.stem_md as prompt', 'review_cards.due_at', 'review_cards.stage', 'review_cards.suspended_at')
+            ->join('revision_prompts', 'revision_prompts.revision_id', '=', 'question_revisions.id')
+            ->select('questions.public_id', 'revision_prompts.prompt', 'review_cards.due_at', 'review_cards.stage', 'review_cards.suspended_at')
             ->selectRaw('review_cards.due_at <= ? as is_due', [now()])
             ->orderByRaw('review_cards.suspended_at IS NOT NULL')->orderBy('review_cards.due_at')->orderBy('questions.id')->paginate(20);
     }

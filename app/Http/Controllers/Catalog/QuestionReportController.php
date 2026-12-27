@@ -8,6 +8,7 @@ use App\Actions\Catalog\ResolveQuestionReport;
 use App\Actions\Exam\ExamSession;
 use App\Actions\Practice\PracticeItem;
 use App\Actions\Privacy\ReportPrivacy;
+use App\Editorial\EditorialMarkdown;
 use App\Http\StudyActorFromRequest;
 use App\Models\Question;
 use App\Models\QuestionReport;
@@ -82,7 +83,7 @@ final class QuestionReportController
         return [
             'question' => $view['question_id'],
             'revision' => $view['revision'],
-            'prompt' => Str::limit(Str::squish(strip_tags($view['stem'])), 280),
+            'prompt' => Str::limit(app(EditorialMarkdown::class)->promptText($view['stem']), 280),
         ];
     }
 
