@@ -1,6 +1,6 @@
 # Acervo de provas do Questions
 
-Este diretório reúne 3.078 questões de 15 entradas, com gabaritos, fontes, atribuições e 650 imagens. Os 11 lotes iniciais, as 227 revisões em texto e as 24 revisões de acessibilidade somam 3.329 revisões. Para consultar a versão atual, use o maior valor de `revision` de cada `id`. A alternativa correta tem `is_correct: true`.
+Este diretório reúne 3.078 questões de 15 entradas, com gabaritos, fontes, atribuições e 650 imagens. Os 11 lotes iniciais, as 227 revisões em texto e as 424 revisões de acessibilidade somam 3.729 revisões. Para consultar a versão atual, use o maior valor de `revision` de cada `id`. A alternativa correta tem `is_correct: true`.
 
 | Provas | Lotes iniciais | Questões |
 |---|---|---:|
@@ -11,11 +11,13 @@ Este diretório reúne 3.078 questões de 15 entradas, com gabaritos, fontes, at
 | INSS | `inss.json` | 112 |
 | Caraguatatuba | `transito.json` | 88 |
 
-As revisões seguintes estão em `texto-v2.json`, `texto-v2-complemento.json`, `texto-v2-formatacao.json` e `acessibilidade-v2.json`. O último lote inclui o texto completo e a descrição da figura da questão 91 do ENEM 2024. Os arquivos `*-tax.json` descrevem as classificações e os objetivos de cada lote. Os arquivos `*-media.json` associam cada UUID à atribuição da imagem em `media/<UUID>.png`. O arquivo `order.json` registra a ordem do segundo caderno das provas de Caraguatatuba.
+Depois dos lotes iniciais, a restauração aplica `texto-v2.json`, `texto-v2-complemento.json`, `texto-v2-formatacao.json`, `acessibilidade-v2.json`, `acessibilidade-v2-complemento.json` e `acessibilidade-v2-figuras.json`. Os dois últimos lotes incluem 400 revisões com transcrições e descrições visuais preparadas com assistência de IA. As 127 questões que apresentavam alternativas apenas em imagens agora têm as opções em texto. A revisão humana das descrições está pendente.
+
+As revisões atuais de 247 questões usam 246 imagens distintas. Os arquivos `*-tax.json` descrevem as classificações e os objetivos de cada lote. Os arquivos `*-media.json` associam cada UUID à atribuição da imagem em `media/<UUID>.png`. O arquivo `order.json` registra a ordem do segundo caderno das provas de Caraguatatuba.
 
 ## Verificação
 
-Execute na raiz do repositório para conferir os 685 arquivos de dados.
+Execute na raiz do repositório para conferir os 687 arquivos de dados.
 
 ```sh
 (cd content/acervo && sha256sum --check --quiet SHA256SUMS)
@@ -25,7 +27,7 @@ Os lotes seguem o [contrato de conteúdo 1.1](../README.md). O campo `rights` da
 
 ## Restauração em laboratório
 
-Com o ambiente Docker configurado, use um banco de teste descartável novo. O comando confere o manifesto e a ordem dos cadernos, prepara a taxonomia, recodifica os PNGs com os UUIDs originais e importa as revisões em sequência. A verificação padrão reverte a transação. O parâmetro `--apply` grava o acervo. A repetição deve informar 3.329 registros `sem_mudanca`.
+Com o ambiente Docker configurado, use um banco de teste descartável novo. O comando confere o manifesto e a ordem dos cadernos, prepara a taxonomia, recodifica os PNGs com os UUIDs originais e importa as revisões em sequência. A verificação padrão reverte a transação. O parâmetro `--apply` grava o acervo. A repetição deve informar 3.729 registros `sem_mudanca`.
 
 ```sh
 docker compose run --rm php-test php artisan migrate

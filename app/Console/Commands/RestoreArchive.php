@@ -25,6 +25,7 @@ final class RestoreArchive extends Command
         'cnh1.json', 'cnh2.json', 'cpnu.json', 'enem2020.json', 'enem2022.json', 'enem2023.json',
         'enem2024.json', 'enem2025.json', 'inss.json', 'oab.json', 'transito.json',
         'texto-v2.json', 'texto-v2-complemento.json', 'texto-v2-formatacao.json', 'acessibilidade-v2.json',
+        'acessibilidade-v2-complemento.json', 'acessibilidade-v2-figuras.json',
     ];
 
     protected $signature = 'questions:restore-archive {--actor= : ID do administrador do laboratório} {--apply : Confirmar a importação no banco de testes}';
