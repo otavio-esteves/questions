@@ -1,0 +1,1948 @@
+[
+ {
+  "schema_version": "1.1",
+  "id": "5553da65-1742-5dca-895f-262f14c4babe",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "industrial e pela consolidação das metrópoles como locais de seu desenvolvimento. Na segunda metade do século XX, as metrópoles brasileiras estenderam-se por áreas de ocupação contínua, configurando densas regiões urbanizadas. MOURA, R. Arranjos urbano-regionais no Brasil: especificidades e reprodução de padrões. Disponível em: www.ub.edu. Acesso em: 11 fev. 2015. O resultado do processo geográfico descrito foi o(a)",
+  "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+  "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-humanas",
+   "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+   "topic": "ciencias-humanas-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "72dc445b-32b5-5aa8-b838-20018d373253",
+    "text_md": "valorização da escala local.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "fc8b494a-831b-5e5d-8311-c17edd889703",
+    "text_md": "crescimento das áreas periféricas.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "752d98ca-2ec2-5e5f-866b-16ddd2dcc589",
+    "text_md": "densificação do transporte ferroviário.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "e45a047d-3a00-5a0c-b8e1-79147accb6f2",
+    "text_md": "predomínio do planejamento estadual.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "57a300d1-b68a-5715-ad57-14700d03b002",
+    "text_md": "inibição de consórcios intermunicipais.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · B.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2020",
+   "year": 2020,
+   "organizer": "Inep",
+   "number": "50",
+   "locator": "1º dia · Caderno 1 azul · Página 21 · Questão 50",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D1_CD1.pdf#page=21",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2020"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2020",
+    "locator": "1º dia · Caderno 1 azul · Página 21 · Questão 50",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 1º dia · Caderno 1 azul · Página 21 · Questão 50",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "aa2af182-b20e-518d-9a14-67236f49f17a",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Dois engenheiros estão verificando se uma cavidade perfurada no solo está de acordo com o planejamento de uma obra, cuja profundidade requerida é de 30 m. O teste é feito por um dispositivo denominado oscilador de áudio de frequência variável, que permite relacionar a profundidade com os valores da frequência de duas ressonâncias consecutivas, assim como em um tubo sonoro fechado. A menor frequência de ressonância que o aparelho mediu foi 135 Hz. Considere que a velocidade do som dentro da cavidade perfurada é de 360 m s-1. Se a profundidade estiver de acordo com o projeto, qual será o valor da próxima frequência de ressonância que será medida?",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "ecc62cda-1fa6-50bc-80a3-9bcdd212f734",
+    "text_md": "137 Hz.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "d8b3530b-bd91-5154-9549-3183954ca6f7",
+    "text_md": "138 Hz.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "f6f46553-8f5b-5596-8eff-f2897507e1f0",
+    "text_md": "141 Hz.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "4c35b160-9892-5e2d-9122-117647d0af30",
+    "text_md": "144 Hz.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "55d807dc-dc3c-56b6-ad76-a3ca0ca4d0ef",
+    "text_md": "159 Hz.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · C.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2020",
+   "year": 2020,
+   "organizer": "Inep",
+   "number": "114",
+   "locator": "2º dia · Caderno 7 azul · Página 9 · Questão 114",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf#page=9",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2020"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2020",
+    "locator": "2º dia · Caderno 7 azul · Página 9 · Questão 114",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 9 · Questão 114",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "3eec3ac5-a13c-5b7e-830f-414d10c75aae",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "no mundo tem levado à busca e desenvolvimento de tecnologias que permitam minimizar emissões de poluentes atmosféricos. O uso de veículos elétricos é uma das propostas mais propagandeadas por serem de emissão zero. Podemos comparar a emissão de carbono na forma de CO2 (massa molar igual a 44 g mol−1) para os dois tipos de carros (a combustão e elétrico). Considere\n\nque os veículos tradicionais a combustão, movidos a etanol (massa molar igual a 46 g mol−1), emitem uma média de 2,6 mol de CO2 por quilômetro rodado, e os elétricos emitem o equivalente a 0,45 mol de CO2 por quilômetro rodado (considerando as emissões na geração e transmissão da eletricidade). A reação de combustão do etanol pode ser representada pela equação química:\n\nC2H5OH (l) + 3 O2 (g) → 2 CO2 (g) + 3 H2O (g)\n\nForam analisadas as emissões de CO2 envolvidas em dois veículos, um movido a etanol e outro elétrico, em um mesmo trajeto de 1 000 km.\n\nCHIARADIA, C. A. Estudo da viabilidade da implantação de frotas de veículos elétricos e híbridos elétricos no atual cenário econômico, político, energético e ambiental brasileiro. Guaratinguetá: Unesp, 2015 (adaptado). A quantidade equivalente de etanol economizada, em quilograma, com o uso do veículo elétrico nesse trajeto, é mais próxima de",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "4c0d7cdf-9f4b-5232-8cfc-c1ada21609ec",
+    "text_md": "50.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "6ce52d29-97ac-5efe-bfe1-a0046970916b",
+    "text_md": "60.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "46e82535-d377-546e-8fca-8881914f8035",
+    "text_md": "95.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "d8a7837c-1fc5-534a-b106-908b9e82a54c",
+    "text_md": "99.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "c1d4b3e6-fae2-50c8-89e9-73d6123bb306",
+    "text_md": "120.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · A.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2020",
+   "year": 2020,
+   "organizer": "Inep",
+   "number": "120",
+   "locator": "2º dia · Caderno 7 azul · Página 11 · Questão 120",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf#page=11",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2020"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2020",
+    "locator": "2º dia · Caderno 7 azul · Página 11 · Questão 120",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 11 · Questão 120",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "4f5ecfcc-3219-51e7-ac0a-86bfc06d7f49",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Em seu laboratório, um técnico em química foi incumbido de tratar um resíduo, evitando seu descarte direto no meio ambiente. Ao encontrar o frasco, observou a seguinte informação: “Resíduo: mistura de acetato de etila e água”. Considere os dados do acetato de etila: •  Baixa solubilidade em água; •  Massa específica = 0,9 g cm−3; •  Temperatura de fusão = −83 °C; •  Pressão de vapor maior que a da água.\n\nA fim de tratar o resíduo, recuperando o acetato de etila, o técnico deve",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "42e3be42-23f8-515b-8e24-46aa54113a54",
+    "text_md": "evaporar o acetato de etila sem alterar o conteúdo de água.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "84d84ea6-cdfd-5bd2-b298-4ac9338811e6",
+    "text_md": "filtrar a mistura utilizando um funil comum e um papel de filtro.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "58186932-6cd7-5e58-b75c-d0615005fe13",
+    "text_md": "realizar uma destilação simples para separar a água do acetato de etila.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "3479433a-a415-562e-8371-00962fd05b3d",
+    "text_md": "proceder a uma centrifugação da mistura para remover o acetato de etila.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "7410df3c-fa9d-55b7-a035-450756972431",
+    "text_md": "decantar a mistura separando os dois componentes em um funil adequado.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · E.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2020",
+   "year": 2020,
+   "organizer": "Inep",
+   "number": "123",
+   "locator": "2º dia · Caderno 7 azul · Página 12 · Questão 123",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf#page=12",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2020"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2020",
+    "locator": "2º dia · Caderno 7 azul · Página 12 · Questão 123",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 12 · Questão 123",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "7da72862-7d85-5df4-8cce-a306b9e2de56",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Mesmo para peixes de aquário, como o peixe arco-íris, a temperatura da água fora da faixa ideal (26 °C a 28 °C), bem como sua variação brusca, pode afetar a saúde do animal. Para manter a temperatura da água dentro do aquário na média desejada, utilizam-se dispositivos de aquecimento com termostato. Por exemplo, para um aquário de 50 L, pode-se utilizar um sistema de aquecimento de 50 W otimizado para suprir sua taxa de resfriamento. Essa taxa pode ser considerada praticamente constante, já que a temperatura externa ao aquário é mantida pelas estufas. Utilize para a água o calor específico 4,0 kJ kg−1 K−1 e a densidade 1 kg L−1.\n\nSe o sistema de aquecimento for desligado por 1 h, qual o valor mais próximo para a redução da temperatura da água do aquário?",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "adaed354-3568-543e-9fd8-08d259011e0f",
+    "text_md": "4,0 °C",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "2ae0853a-6cc6-5fbe-8d86-86166ed9ce9a",
+    "text_md": "3,6 °C",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "2cd40866-1d0a-5c92-9cbd-a23a35f26d97",
+    "text_md": "0,9 °C",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "cac466ef-12cc-5534-b64c-b20c39777fec",
+    "text_md": "0,6 °C",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "13af0914-c239-5621-bbce-bd8706a8a995",
+    "text_md": "0,3 °C",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · C.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2020",
+   "year": 2020,
+   "organizer": "Inep",
+   "number": "128",
+   "locator": "2º dia · Caderno 7 azul · Página 13 · Questão 128",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf#page=13",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2020"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2020",
+    "locator": "2º dia · Caderno 7 azul · Página 13 · Questão 128",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 13 · Questão 128",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "ca237839-8480-541b-a5fd-a0e46f8bcdcd",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Um pai faz um balanço utilizando dois segmentos paralelos e iguais da mesma corda para fixar uma tábua a uma barra horizontal. Por segurança, opta por um tipo de corda cuja tensão de ruptura seja 25% superior à tensão máxima calculada nas seguintes condições: • O ângulo máximo atingido pelo balanço em relação à vertical é igual a 90°; • Os filhos utilizarão o balanço até que tenham uma massa de 24 kg. Além disso, ele aproxima o movimento do balanço para o movimento circular uniforme, considera que a m aceleração da gravidade é igual a 10 e despreza 2 s forças dissipativas.\n\nQual é a tensão de ruptura da corda escolhida?",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "1e036ae3-098c-57b0-9487-7dddd52d447c",
+    "text_md": "120 N",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "5f93a40a-fe8b-5ec0-9c95-aa259dcdf7d8",
+    "text_md": "300 N",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "5d5a5cf3-e3fb-5f6c-b03c-e2b8c70e0ea1",
+    "text_md": "360 N",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "efc64cdc-4188-58f9-9162-061ddf964fe4",
+    "text_md": "450 N",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "57f7d119-b2f7-58ce-8df3-62e94e578dab",
+    "text_md": "900 N",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · D.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2022",
+   "year": 2022,
+   "organizer": "Inep",
+   "number": "112",
+   "locator": "2º dia · Caderno 7 azul · Página 10 · Questão 112",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D2_CD7.pdf#page=10",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2022"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2022",
+    "locator": "2º dia · Caderno 7 azul · Página 10 · Questão 112",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 10 · Questão 112",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "74da756a-f898-5d69-8c79-75d9153a0304",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Para que uma molécula dê origem a um medicamento de administração oral, além de apresentar atividade farmacológica, deve ser capaz de atingir o local de ação. Para tanto, essa molécula não deve se degradar no estômago (onde o meio é fortemente ácido e há várias enzimas que reagem mediante catálise ácida), deve ser capaz de atravessar as membranas celulares e ser solúvel no plasma sanguíneo (sistema aquoso). Para os fármacos cujas estruturas são formadas por cadeias carbônicas longas contendo pelo menos um grupamento amino, um recurso tecnológico empregado é sua conversão no cloridrato correspondente. Essa conversão é representada, de forma genérica, pela equação química:\n\nR3N + HCl (R3NH)+Cl–\n\nO aumento da eficiência de circulação do fármaco no sangue, promovido por essa conversão, deve-se ao incremento de seu(sua)",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "4c4c0986-0b3d-5b6e-9ec1-8657430de73f",
+    "text_md": "basicidade.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "860ca83a-ca25-5b35-8b7d-ec41321f66f5",
+    "text_md": "lipofilicidade.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "7165798e-54e9-578e-95bf-8a2817e90389",
+    "text_md": "caráter iônico.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "d5875c86-be00-502c-975a-b6e653e6269d",
+    "text_md": "cadeia carbônica.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "211437a4-c174-5444-afa1-f54e5ff15713",
+    "text_md": "estado de oxidação.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · C.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2023",
+   "year": 2023,
+   "organizer": "Inep",
+   "number": "126",
+   "locator": "2º dia · Caderno 7 azul · Página 12 · Questão 126",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D2_CD7.pdf#page=12",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2023"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2023",
+    "locator": "2º dia · Caderno 7 azul · Página 12 · Questão 126",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 12 · Questão 126",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "d36d5a0b-638c-5602-b08d-97fa3dda006a",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "O consumo exagerado de refrigerantes é preocupante, pois contribui para o aumento de casos de obesidade e diabetes. Considere dois refrigerantes enlatados, um comum e um diet, e que ambos possuam a mesma quantidade de aditivos, exceto pela presença de açúcar. O refrigerante comum contém basicamente água carbonatada e grande quantidade de açúcar; já o refrigerante diet tem água carbonatada e adoçantes, cujas massas são muito pequenas. CAVAGIS, A. D. M.; PEREIRA, E. A.; OLIVEIRA, L. C. Um método simples para avaliar o teor de sacarose e CO2 em refrigerantes. Química Nova na Escola, n. 3, ago. 2014 (adaptado). Entre as duas versões apresentadas, o refrigerante comum possui",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "075eae53-eb5b-5a20-a1a8-3819866e96ed",
+    "text_md": "maior densidade.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "40a0c425-4c48-5c56-a09e-8f28fbf3c947",
+    "text_md": "menor viscosidade.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "f31c4e3e-0f1a-5c78-8a1d-d1158ef1cd0e",
+    "text_md": "maior volume de gás dissolvido.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "d6e46191-4262-572a-87ed-ce0d54cbb6ee",
+    "text_md": "menor massa de solutos dissolvidos.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "fe9ac297-b231-53bb-a29f-ed1c23dabb45",
+    "text_md": "maior temperatura de congelamento.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · A.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2023",
+   "year": 2023,
+   "organizer": "Inep",
+   "number": "131",
+   "locator": "2º dia · Caderno 7 azul · Página 13 · Questão 131",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D2_CD7.pdf#page=13",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2023"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2023",
+    "locator": "2º dia · Caderno 7 azul · Página 13 · Questão 131",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 13 · Questão 131",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "4dc7586c-2b28-5d38-97a0-72fcac8b016c",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Avaliação de substâncias genotóxicas\n\nO ensaio de micronúcleos é um teste de avaliação de genotoxicidade que associa a presença de micronúcleos (pequenos núcleos que aparecem próximo aos núcleos das células) com lesões genéticas. Os micronúcleos são fragmentos de DNA encapsulados, provenientes do fuso mitótico durante a divisão celular.\n\nDIAS, V. M. Micronúcleos em células tumorais: biologia e implicações para a tumorigênese. Dissertação de Mestrado. USP, 2006 (adaptado). Os micronúcleos se originam dos(as)",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "3e18c3f1-4d31-5133-8119-0ad366d450bf",
+    "text_md": "nucléolos.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "42b44552-2a63-5ac2-98df-18f762a98a63",
+    "text_md": "lisossomos.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "54949551-27e9-58b6-af8d-cb9ed4187a4a",
+    "text_md": "ribossomos.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "821554e2-e7bd-5951-8e64-a99a98987fb1",
+    "text_md": "mitocôndrias.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "90f05c44-8714-55e3-8d97-ee02a32a2e10",
+    "text_md": "cromossomos.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · E.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2023",
+   "year": 2023,
+   "organizer": "Inep",
+   "number": "134",
+   "locator": "2º dia · Caderno 7 azul · Página 15 · Questão 134",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D2_CD7.pdf#page=15",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2023"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2023",
+    "locator": "2º dia · Caderno 7 azul · Página 15 · Questão 134",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 15 · Questão 134",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "f345b087-37b5-5f6f-9328-295837f469ce",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Por trás do universo “masculino” das lutas, é cada vez mais notório o aumento da participação de mulheres nessa prática corporal. Algumas situações reforçam esse fenômeno de ocupação em ambientes de lutas: a inclusão de mulheres em combates de artes marciais mistas, ou MMA, a transmissão televisiva de lutas de mulheres e a criação de horários específicos para elas em academias que ensinam lutas. Uma pesquisa científica mostrou menor participação e mobilização das meninas em comparação com os meninos nas aulas de Educação Física. Entre as justificativas discentes para essa situação está o fato de que eles relacionam a luta como uma expressão corporal masculina e, por consequência, não adequada aos interesses femininos. Dessa forma, o ensino de lutas nas aulas de Educação Física é atravessado por tensões relacionadas às questões de gênero e sexualidade, o que, por sua vez, pode favorecer a sua exclusão do conteúdo próprio da disciplina.\n\nSO, M. R.; MARTINS, M. Z.; BETTI, M. As relações das meninas com os saberes das lutas nas aulas de Educação Física. Motrivivência, n. 56, dez. 2018 (adaptado).\n\nSegundo o texto, apesar do aumento da participação de mulheres em lutas, a realidade na escola ainda é diferente em razão do(a)",
+  "objective": "Resolver questões de Linguagens e códigos.",
+  "objective_key": "praticar-linguagens-e-codigos",
+  "taxonomy": {
+   "area": "linguagens",
+   "discipline": "linguagens-linguagens-e-codigos",
+   "topic": "linguagens-e-codigos"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "b7ce6cbc-bc67-5b82-9901-56bc90ccae63",
+    "text_md": "esportivização desse conteúdo.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "27e0a6ae-3a49-52e5-a197-161bff7fa7a9",
+    "text_md": "masculinização dessa modalidade.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "54321dc0-48b4-5d6d-b46b-4a3190630a5b",
+    "text_md": "enfoque desses eventos pela mídia.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "82f695cd-a0a3-56a0-87dd-578ed0190d67",
+    "text_md": "trato pedagógico dessa manifestação.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "b8425d61-867a-560f-8ac5-ed9096c11462",
+    "text_md": "marginalização desse tema pela Educação Física.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · B.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2024",
+   "year": 2024,
+   "organizer": "Inep",
+   "number": "26",
+   "locator": "1º dia · Caderno 1 azul · Página 12 · Questão 26",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D1_CD1.pdf#page=12",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D1_CD1.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2024"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2024",
+    "locator": "1º dia · Caderno 1 azul · Página 12 · Questão 26",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D1_CD1.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 1º dia · Caderno 1 azul · Página 12 · Questão 26",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "6dc1d98b-c573-59ef-a72d-79e3dc43026a",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "pessoas com suas malas  \nmochilas e valises  \nchegam e se vão  \nse encontram  \nse despedem  \ne se despem  \nde seus pertences  \ncomo se pudessem chegar  \na algum lugar  \nonde elas mesmas  \nnão estivessem\n\nRUIZ, A. In: SANT’ANNA, A. Rua Aribau: coletânea de poemas. Porto Alegre: TAG, 2018.\n\nEsse poema, por meio da ideia de deslocamento, metaforiza a tentativa de pessoas",
+  "objective": "Resolver questões de Linguagens e códigos.",
+  "objective_key": "praticar-linguagens-e-codigos",
+  "taxonomy": {
+   "area": "linguagens",
+   "discipline": "linguagens-linguagens-e-codigos",
+   "topic": "linguagens-e-codigos"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "3b66f04e-7e6f-5c58-8c94-52a10cd378aa",
+    "text_md": "buscarem novos encontros.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "4e0f741f-cfeb-555e-8935-d5ba03af4b90",
+    "text_md": "fugirem da própria identidade.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "2c43d161-dcec-5996-b453-0b0ace90874b",
+    "text_md": "procurarem lugares inexplorados.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "0c7d097b-ce08-557d-9ec2-9ef4faf91b19",
+    "text_md": "partirem em experiências inusitadas.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "2dd4bef0-a09c-55f7-bcd4-9709b4a59c43",
+    "text_md": "desaparecerem da vida em sociedade.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · B.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2024",
+   "year": 2024,
+   "organizer": "Inep",
+   "number": "38",
+   "locator": "1º dia · Caderno 1 azul · Página 16 · Questão 38",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D1_CD1.pdf#page=16",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D1_CD1.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2024"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2024",
+    "locator": "1º dia · Caderno 1 azul · Página 16 · Questão 38",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D1_CD1.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 1º dia · Caderno 1 azul · Página 16 · Questão 38",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "edd45bde-93da-5608-8e40-e76683c4802d",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "TEXTO I\n\nO empirismo moderno foi, em grande parte, condicionado por dois dogmas. Um deles é a crença em certa divisão fundamental entre verdades analíticas, ou fundadas em significados independentemente de questões de fato, e verdades sintéticas, ou fundadas em fatos. O outro dogma é o reducionismo: a crença de que todo enunciado significativo é equivalente a algum construto lógico sobre termos que se referem à experiência imediata. QUINE, W. V. O. Dois dogmas do empirismo. In: RYLE, G. et al. Ensaios. São Paulo: Abril Cultural, 1975.\n\nTEXTO II\n\nTeses: 1. Somente os enunciados que possuem conteúdo factual são teoricamente significativos; enunciados que não podem, em princípio, estar fundamentados pela experiência são carentes de significado. 2. As ciências empíricas usam somente o conteúdo empírico da realidade. 3. A filosofia usa um conceito não empírico da realidade. CARNAP, R. Pseudoproblemas na filosofia. In: SCHLICK, M.; CARNAP, R.; POPPER, K. Coletânea de textos. São Paulo: Abril Cultural, 1975.\n\nAo comparar os textos, conclui-se que eles apresentam posicionamentos filosóficos divergentes com relação ao",
+  "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+  "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-humanas",
+   "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+   "topic": "ciencias-humanas-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "7f561d90-fec6-5c67-b81a-2af455a19aab",
+    "text_md": "estatuto epistemológico da linguagem.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "83691b5c-a705-5d58-990b-2e5e080b12df",
+    "text_md": "alicerce estruturante da moralidade.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "44fbb39d-5daf-56e3-8ea9-2cb970fccb92",
+    "text_md": "conteúdo essencial da metafísica.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "e8f06257-e457-5cb3-b117-b08b42434bc2",
+    "text_md": "princípio constitutivo da ontologia.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "3d8f9692-2ac9-5009-92ff-7e146732dcfa",
+    "text_md": "domínio reflexivo da estética.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · A.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2024",
+   "year": 2024,
+   "organizer": "Inep",
+   "number": "62",
+   "locator": "1º dia · Caderno 1 azul · Página 24 · Questão 62",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D1_CD1.pdf#page=24",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D1_CD1.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2024"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2024",
+    "locator": "1º dia · Caderno 1 azul · Página 24 · Questão 62",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D1_CD1.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 1º dia · Caderno 1 azul · Página 24 · Questão 62",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "5b64f226-c9d2-5781-9749-01cd522a7a52",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Muitas pessoas ainda se espantam com o fato de um passageiro sair ileso de um acidente de carro enquanto o veículo onde estava teve perda total. Essas pessoas talvez considerem, equivocadamente, que os carros mais seguros são os que têm as estruturas mais rígidas, ou seja, estruturas, que durante uma colisão, apresentam menor deformação. Na verdade, o que ocorre é o contrário. Por isso, a partir de 1958, passaram a ser produzidos carros com partes que se deformam facilmente.\n\nDAY, C. Crumple Zones. Disponível em: https://pubs.aip.org. Acesso em: 2 jul. 2024 (adaptado).\n\nAssim, além dos cintos de segurança e dos airbags, os carros modernos passaram a contar com o dispositivo de segurança conhecido como crumple zone (região deformável, em inglês), conforme a figura.\n\n![Um carro bate de frente contra um muro. A parte dianteira do carro está amassada e identificada como região deformável. O desenho indica o airbag diante do motorista e os cintos de segurança dos dois ocupantes, sentados na frente e atrás.](asset:ca76115a-a3d4-50b5-a63d-e7bf30729603)\n\nMomentum and Car safety. GCSE Physics Revision. Disponível em: www.shalom-education.com. Acesso em: 5 jul. 2024 (adaptado).\n\nConsiderando o carro, seus ocupantes e o muro da figura como um sistema isolado, o crumple zone aumenta a segurança dos passageiros porque, durante uma colisão, a deformação da estrutura do carro",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "de1f2295-763a-5460-8a66-6ea346432cdf",
+    "text_md": "aciona os airbags do veículo.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "7026c45d-8ce6-5d11-a1a2-f31a411cb7a6",
+    "text_md": "absorve a energia cinética do sistema.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "c8ff626c-2335-5685-8add-87a1ab8d0d6e",
+    "text_md": "consome a quantidade de movimento do sistema.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "9dab5969-58c0-58a5-8564-6f158f296f84",
+    "text_md": "cria uma barreira de proteção para seus ocupantes.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "d0534a0d-2c8b-5424-a25a-48e9d757994d",
+    "text_md": "diminui a velocidade do centro de massa do sistema.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · B.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2024",
+   "year": 2024,
+   "organizer": "Inep",
+   "number": "91",
+   "locator": "2º dia · Caderno 7 azul · Página 2 · Questão 91",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D2_CD7.pdf#page=2",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2024"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2024",
+    "locator": "2º dia · Caderno 7 azul · Página 2 · Questão 91",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [
+   "ca76115a-a3d4-50b5-a63d-e7bf30729603"
+  ],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 2 · Questão 91",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "05533220-d551-5c08-bfe8-a77363cfc1e5",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "O biogás é uma alternativa energética muito importante, pois, além de reduzir a dependência por combustíveis fósseis, sua obtenção pode ser realizada a partir de resíduos da produção agroindustrial. Considere que o biogás produzido em um empreendimento de suinocultura contém 70% em volume de metano (massa molar 16 g/mol; volume molar 22 L/mol). Ele será utilizado para geração de energia em substituição ao etanol (massa molar 46 g/mol) em um gerador no qual 1 m3 de biogás de origem suína substitui 0,59 L de etanol anidro (densidade 0,78 g/mL).\n\nNessas condições, a massa de metano necessária para substituir 10 mol de etanol na produção de energia é mais próxima de",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "f2345a3b-8095-507c-8b83-89c299a44c1a",
+    "text_md": "300 g.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "fdbc4209-a7e6-56ce-9f06-ea0f8ed4e685",
+    "text_md": "400 g.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "c2cb97dc-b991-5769-b8c6-d740719ee004",
+    "text_md": "510 g.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "b1970420-845a-5a4f-a90f-5cd67b6756f9",
+    "text_md": "590 g.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "c1dfd363-0e7e-501f-9033-0fbe4f66ebda",
+    "text_md": "720 g.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · C.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2024",
+   "year": 2024,
+   "organizer": "Inep",
+   "number": "133",
+   "locator": "2º dia · Caderno 7 azul · Página 14 · Questão 133",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D2_CD7.pdf#page=14",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2024"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2024",
+    "locator": "2º dia · Caderno 7 azul · Página 14 · Questão 133",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 14 · Questão 133",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "1591764c-44db-58b2-9d09-9e04488adabe",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "O arquiteto Renzo Piano exibiu a maquete da nova sede do Museu Whitney de Arte Americana, um prédio assimétrico que tem um vão aberto para a galeria principal, cuja medida da área é 1 672 m2. Considere que a escala da maquete exibida é 1 : 200. Época, n. 682, jun. 2011 (adaptado).\n\nA medida da área do vão aberto nessa maquete, em centímetro quadrado, é",
+  "objective": "Resolver questões de Matemática e suas tecnologias.",
+  "objective_key": "praticar-matematica-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "matematica",
+   "discipline": "matematica-matematica-e-suas-tecnologias",
+   "topic": "matematica-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "64054966-1f9c-53a1-91a3-d49a38475f54",
+    "text_md": "4,18.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "8ce2f0e4-b002-5048-9f0e-0f12e82e2626",
+    "text_md": "8,36.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "3472bbd8-702c-588f-87f5-ceb17eb18cda",
+    "text_md": "41,80.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "cf350653-9b4f-505c-8490-74985dcaf8a3",
+    "text_md": "83,60.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "610452bc-6d43-5ff2-a90f-478139b515ce",
+    "text_md": "418,00.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · E.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2024",
+   "year": 2024,
+   "organizer": "Inep",
+   "number": "151",
+   "locator": "2º dia · Caderno 7 azul · Página 20 · Questão 151",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D2_CD7.pdf#page=20",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2024"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2024",
+    "locator": "2º dia · Caderno 7 azul · Página 20 · Questão 151",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 20 · Questão 151",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "73f88592-d34a-5aec-b6f8-73b72a290ad5",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Desenvolvendo-se nesse meio, é natural que Celina, filha mais velha de D. Adozinda, tivesse seus pequenos flirts com alguns desses rapazes, muito íntimos da casa e trazendo-lhe da cidade presentes de doces, de balas de ovo, de jornais ilustrados ou de frutas. As irmãs mais novas iam ao colégio; ela ficava, enchendo o tempo com uns crochês vagarosos, costuras leves, a leitura dos folhetins dos jornais; e o Gilberto, que raramente saía, andava sempre ao seu lado, muito caído por esse tipo um pouco mórbido de menina anêmica \\[...\\]. O Gilberto não valia nada, mas quem sabe se apareceria outro, simplório e sincero como ele? E a filha, com os seus dezessete anos, começava a embaraçá-la um pouco, nesse difícil papel de virgem numa casa de pensão, cheia de rapazes. Ora, o melhor era esperar, dar tempo ao tempo... E o Gilberto e a Celina continuaram a namorar-se, ele cândido, ela dúbia; enquanto o Coronel Juvenato, que deixara a mulher em Sobral para tratar de uma concessão rendosa com os políticos do Rio, ia agora monopolizando, como protetor mais importante, as alegres visitas matinais da viúva, que já lhe levava sempre o café — mas sem flores colhidas no jardim, ainda rociadas de orvalho, porque o cearense não dava para essas coisas de poesia. Era rápido, prático, e não admitia bobagens. Por isso, todos os sábados à noite, ele dizia a D. Adozinda com um tremor lúbrico nas banhas moles da face, os olhinhos vivos pestanejando: — A senhora não se esqueça que amanhã é domingo... Leve-me cedo o café, hein?... que eu tenho de ir à missa... — Pois não, pois não, Coronel! fique descansado — respondia a viúva do Ferreira, muito atenciosamente, tirando-lhe umas caspas da gola do paletó, com a mão repolhuda. Os outros hóspedes riam-se à socapa; e no domingo o café não faltava, bem cedinho... DOLORES, C. A luta. Rio de Janeiro: Ímã, s.d.\n\nNesse trecho, ao explorar a descrição como recurso que demarca impressões e pontos de vista, o narrador cria uma ambiência sugestiva do(a)",
+  "objective": "Resolver questões de Linguagens e códigos.",
+  "objective_key": "praticar-linguagens-e-codigos",
+  "taxonomy": {
+   "area": "linguagens",
+   "discipline": "linguagens-linguagens-e-codigos",
+   "topic": "linguagens-e-codigos"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "4af5b5d1-64d3-59d9-9a05-bf58f7a57a7d",
+    "text_md": "escárnio relacionado à degradação moral dos indivíduos.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "c1c14591-6012-5beb-95c6-52a859968cb9",
+    "text_md": "cenário urbano marcado por condições de insalubridade.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "42b67e1c-e9f8-5f87-845d-75d4a3c2106f",
+    "text_md": "persistência do sentimentalismo explorado pelos folhetins.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "0879802e-4e6f-5c83-be1e-67b19d8ad3f1",
+    "text_md": "prática do enriquecimento ilícito visto nas grandes cidades.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "be081143-e2b6-5665-a7dd-6bba91168a64",
+    "text_md": "desigualdade de gênero acentuada pela baixa escolarização.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · A.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2025",
+   "year": 2025,
+   "organizer": "Inep",
+   "number": "40",
+   "locator": "1º dia · Caderno 1 azul · Página 17 · Questão 40",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D1_CD1.pdf#page=17",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2025"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2025",
+    "locator": "1º dia · Caderno 1 azul · Página 17 · Questão 40",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 1º dia · Caderno 1 azul · Página 17 · Questão 40",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "3402862a-501d-51e3-b9a3-e97a40266bfd",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "TEXTO I A partir do século IV, com os imperadores ditos cristãos, o teatro e a dança foram condenados. O batismo era recusado aos que atuavam no circo ou na pantomima. E em 398, no Concílio de Cartago, os que iam ao teatro nos dias santos foram excomungados. DINIZ, T.; SANTOS, G. História da dança. Disponível em: www.uel.br. Acesso em: 18 out. 2023. TEXTO II A dança no ato litúrgico cumpre tanto um papel de adoração quanto mercadológico. Não à toa há aceitação, expansão e investimento nessa prática percebida massivamente pela ampla divulgação principalmente nas redes sociais. A expansão e ampliação por via de festivais, aulas, cursos, palestras etc. consolida a criação de um mercado específico para esse público. SANTOS, Z. Dança gospel. Salvador: UFBA, 2021. A percepção sobre a dança e a cultura corporal apresenta aspectos relacionados, respectivamente, a",
+  "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+  "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-humanas",
+   "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+   "topic": "ciencias-humanas-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "235fa1a0-b07d-5462-b59d-d34281a8fe57",
+    "text_md": "segregação social e intolerância eclesiástica.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "2f3cccb6-fa4d-5366-a978-701fc2fb3062",
+    "text_md": "rituais eucarísticos e sacramentos da Igreja.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "305ba66b-9905-5303-bd69-866ab3997b74",
+    "text_md": "transe individual e progresso intelectual.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "4675283f-9fd0-5807-8065-199aec19b2c5",
+    "text_md": "penitência pessoal e juramento coletivo.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "a244cfa9-9218-5f04-8e6f-bb6edb49f413",
+    "text_md": "dogmatismo religioso e adesão de fiéis.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · E.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2025",
+   "year": 2025,
+   "organizer": "Inep",
+   "number": "53",
+   "locator": "1º dia · Caderno 1 azul · Página 24 · Questão 53",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D1_CD1.pdf#page=24",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2025"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2025",
+    "locator": "1º dia · Caderno 1 azul · Página 24 · Questão 53",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 1º dia · Caderno 1 azul · Página 24 · Questão 53",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "60efb441-6331-597f-9272-449b4836bed0",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Em 1872, havia mais de 1 milhão de votantes, correspondentes a 13% da população livre. Em 1886, votaram nas eleições parlamentares pouco mais de 100 mil eleitores, ou 0,8% da população total. Houve um corte de quase 90% do eleitorado. O dado é chocante, sobretudo se lembrarmos que a tendência de todos os países europeus da época era na direção de ampliar os direitos políticos. O mais grave é que esse retrocesso foi duradouro. A Proclamação da República não alterou o quadro. CARVALHO, J. M. Cidadania no Brasil. Rio de Janeiro: Civilização Brasileira, 2002 (adaptado).\n\nDe acordo com o texto, a participação no processo eleitoral brasileiro após a Reforma de 1881 sofreu uma variação que se explica pela",
+  "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+  "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-humanas",
+   "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+   "topic": "ciencias-humanas-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "f96b0e3e-434b-52f5-8c24-c776e934a542",
+    "text_md": "restrição de gênero.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "126f9a3e-bc73-5ab1-bdb8-d17f2a8d64cc",
+    "text_md": "exclusão de imigrantes.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "b35d6acf-dc87-50fc-8921-79afef3bf739",
+    "text_md": "comprovação de domicílio.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "403dde0c-f0a2-5f6c-9cfa-aaed6ab753e4",
+    "text_md": "exigência da alfabetização.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "2e718240-549e-5f68-92d0-72a4c24d831f",
+    "text_md": "obrigatoriedade do sufrágio.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · D.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2025",
+   "year": 2025,
+   "organizer": "Inep",
+   "number": "58",
+   "locator": "1º dia · Caderno 1 azul · Página 25 · Questão 58",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D1_CD1.pdf#page=25",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2025"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2025",
+    "locator": "1º dia · Caderno 1 azul · Página 25 · Questão 58",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 1º dia · Caderno 1 azul · Página 25 · Questão 58",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "898ca272-4773-5c97-b4a7-aba66caf70b5",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "TEXTO I O cinema constituía um encanto indefinível: além do entretenimento delicioso das vidas alheias por meio dos filmes, o pretexto amável para os encontros de olhos, para a mostra dos vestidos, para as tagarelices com as vizinhas de cadeiras. SETTE, M. Anquinhas e bernardas. São Paulo: Livraria Martins, 1940 (adaptado). TEXTO II O pouco caso na seleção dos filmes para serem exibidos nos espetáculos diurnos tem sido causa de inúmeros dissabores sofridos pelos progenitores que levam os seus filhos ao cinema para recreá-los. Em toda parte, tanto nas casas de famílias como nos colégios, só se ouve a petizada falar em fitas, em artistas cinematográficos, nas proezas de William Hart ou nas façanhas de Mutt. O cinema e a criança. Diário de Pernambuco. 29 ago. 1925 (adaptado).\n\nPublicados na primeira metade do século XX, os textos apresentam",
+  "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+  "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-humanas",
+   "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+   "topic": "ciencias-humanas-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "68b448ec-6207-5203-aaf8-f5fdf7ab96ca",
+    "text_md": "conclusões semelhantes sobre o mesmo suporte midiático.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "043dcbf1-4efd-5888-922a-fb806dd0e81b",
+    "text_md": "argumentos contrários sobre o mesmo tipo de diversão.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "2735fe7b-70fd-591d-8d1f-2af2ecafd231",
+    "text_md": "discursos contraditórios sobre a mesma didática escolar.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "5b17eac1-3111-55bb-9696-089f865dc6a8",
+    "text_md": "regras teológicas acerca de um mesmo recurso pedagógico.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "732f243f-5bef-597f-9ee7-0d57a248b435",
+    "text_md": "justificativas idênticas acerca de um mesmo aspecto cultural.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · B.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2025",
+   "year": 2025,
+   "organizer": "Inep",
+   "number": "85",
+   "locator": "1º dia · Caderno 1 azul · Página 30 · Questão 85",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D1_CD1.pdf#page=30",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2025"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2025",
+    "locator": "1º dia · Caderno 1 azul · Página 30 · Questão 85",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 1º dia · Caderno 1 azul · Página 30 · Questão 85",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "d289e146-39a9-5c16-b1ae-f57e50ff5bca",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Em 1914, uma expedição estudantil saiu da Rússia em direção à América do Sul, sendo considerada a segunda campanha científica da Rússia no continente depois da longa viagem do barão Langsdorff pelo interior do Brasil na primeira metade do século XIX. O empreendimento foi enviado pelo Museu de Antropologia e Etnografia de São Petersburgo e integrado por cinco jovens cientistas, sendo dois zoólogos, dois etnógrafos e um antropólogo, cujo objetivo era a coleta de material de valor biológico e etnográfico para compor coleções nas instituições que participaram de seu financiamento. A expedição passou por países como Brasil, Paraguai e Argentina, resultando em amplo material manuscrito e algumas publicações, além dos objetos coletados. CARNEIRO, L. A. F. A Rússia no Brasil do início do século XX. Rio de Janeiro: Casa de Oswaldo Cruz, 2015 (adaptado).\n\nAlém do significado científico, o evento mencionado conectava-se a um projeto nacionalista de caráter",
+  "objective": "Resolver questões de Ciências humanas e suas tecnologias.",
+  "objective_key": "praticar-ciencias-humanas-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-humanas",
+   "discipline": "ciencias-humanas-ciencias-humanas-e-suas-tecnologias",
+   "topic": "ciencias-humanas-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "0a720d69-54f8-5d2c-b8b9-a1b8ba8d1392",
+    "text_md": "imperialista e colonizador.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "9ba6478c-88cb-5daf-9432-e8b46fcfa75a",
+    "text_md": "militar e disciplinador.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "96477d41-43d3-5b43-b93d-8cb43d58a784",
+    "text_md": "lúdico e filantrópico.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "86cbfd35-11cd-5beb-b5a5-a3433b9feee6",
+    "text_md": "mercantil e predatório.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "013445ac-a6ae-5d80-9470-9b267e301bd2",
+    "text_md": "religioso e humanitário.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · A.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2025",
+   "year": 2025,
+   "organizer": "Inep",
+   "number": "90",
+   "locator": "1º dia · Caderno 1 azul · Página 31 · Questão 90",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D1_CD1.pdf#page=31",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2025"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2025",
+    "locator": "1º dia · Caderno 1 azul · Página 31 · Questão 90",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D1_CD1.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 1º dia · Caderno 1 azul · Página 31 · Questão 90",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "d377f8ef-80cd-5832-b419-f305c4cf21df",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "A laje de um depósito de bebidas tem 50 m2 de área útil de armazenamento e foi projetada para suportar pressões de até 104 Pa. O gerente do estabelecimento pretende armazenar um produto cuja densidade é 1 250 kg/m3. Considere a aceleração da gravidade igual a 10 m/s2.\n\nA altura máxima, em metro, de empilhamento do produto que essa laje é capaz de suportar é",
+  "objective": "Resolver questões de Ciências da natureza e suas tecnologias.",
+  "objective_key": "praticar-ciencias-da-natureza-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "ciencias-da-natureza",
+   "discipline": "ciencias-da-natureza-ciencias-da-natureza-e-suas-tecnologias",
+   "topic": "ciencias-da-natureza-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "f44a5050-b4f0-522e-ac2f-54588a7edc2b",
+    "text_md": "0,16 m.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "9bebe305-9155-56e1-838b-a4ac7c20f4a1",
+    "text_md": "0,50 m.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "c72f32bb-228c-556a-b370-9dc81fb7122e",
+    "text_md": "0,80 m.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "1c02a73d-d34d-5dc9-b4cb-265a0b82dadb",
+    "text_md": "1,60 m.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "7d396400-d583-5fe4-a4cb-d9b8e9e07b5a",
+    "text_md": "8,00 m.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · C.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2025",
+   "year": 2025,
+   "organizer": "Inep",
+   "number": "118",
+   "locator": "2º dia · Caderno 7 azul · Página 9 · Questão 118",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D2_CD7.pdf#page=9",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2025"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2025",
+    "locator": "2º dia · Caderno 7 azul · Página 9 · Questão 118",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 9 · Questão 118",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "a69ee766-ac94-5db9-9a6c-ae08b07e5779",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Uma pessoa pretende instalar um kit de gás natural veicular (GNV) em seu carro. Na loja que escolheu para realizar a compra e instalação desse kit, havia cinco modelos de cilindro para armazenamento do gás, cujas capacidades, em metro cúbico, eram, respectivamente: 10, 14, 17, 21 e 25. O preço do cilindro é proporcional à sua capacidade. Esse carro rodará 30 km diariamente, 7 dias por semana, e o consumo do GNV é de 1 m3 a cada 13 km rodados. A pessoa escolherá o modelo de cilindro de menor preço e que garanta apenas um abastecimento semanal.\n\nNessas condições, qual será a capacidade, em metro cúbico, do cilindro escolhido por essa pessoa?",
+  "objective": "Resolver questões de Matemática e suas tecnologias.",
+  "objective_key": "praticar-matematica-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "matematica",
+   "discipline": "matematica-matematica-e-suas-tecnologias",
+   "topic": "matematica-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "1c42da19-a157-5066-8737-194d53d5621e",
+    "text_md": "10",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "50edd7ca-f6e5-531e-8848-1e7ebaa0db26",
+    "text_md": "14",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "df205985-fddf-5073-96cc-101eb04420b9",
+    "text_md": "17",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "10945501-9202-527c-8bf4-7d68462c4a9e",
+    "text_md": "21",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "faf7bf5b-6274-5e36-a5d4-0d7b3168c9d8",
+    "text_md": "25",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · C.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2025",
+   "year": 2025,
+   "organizer": "Inep",
+   "number": "136",
+   "locator": "2º dia · Caderno 7 azul · Página 16 · Questão 136",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D2_CD7.pdf#page=16",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2025"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2025",
+    "locator": "2º dia · Caderno 7 azul · Página 16 · Questão 136",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 16 · Questão 136",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "7a213241-14e2-52f9-9e5d-12a5eb7e11f9",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "Em um laboratório, um recipiente contém 10 litros de uma solução composta apenas pelas substâncias S1 e S2. Dessa solução, 99,95% é de S1. Uma quantidade de S1 será retirada dessa solução, mantendo a quantidade inicial de S2, de modo que 99,90% da nova solução seja de S1.\n\nQual é a quantidade de S1, em litro, que será retirada?",
+  "objective": "Resolver questões de Matemática e suas tecnologias.",
+  "objective_key": "praticar-matematica-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "matematica",
+   "discipline": "matematica-matematica-e-suas-tecnologias",
+   "topic": "matematica-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "9f2a17cf-7e68-5560-9df7-ad9f80a29c81",
+    "text_md": "0,0050",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "fc45b056-0020-5334-9513-d7420061319e",
+    "text_md": "0,0100",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "768b7c59-4b3b-56f1-87fa-b3cdc2d417ad",
+    "text_md": "0,5000",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "abf52ad7-0735-51e6-8719-90d66247ce22",
+    "text_md": "4,9775",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "203581e5-373f-5398-932c-4823a99cf886",
+    "text_md": "5,0000",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · E.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2025",
+   "year": 2025,
+   "organizer": "Inep",
+   "number": "140",
+   "locator": "2º dia · Caderno 7 azul · Página 18 · Questão 140",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D2_CD7.pdf#page=18",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2025"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2025",
+    "locator": "2º dia · Caderno 7 azul · Página 18 · Questão 140",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 18 · Questão 140",
+   "created_on": "2026-12-26"
+  }
+ },
+ {
+  "schema_version": "1.1",
+  "id": "d50fdd19-6b3c-54fc-ab6f-55ee9f17bd64",
+  "revision": 2,
+  "type": "single_choice",
+  "locale": "pt-BR",
+  "stem_md": "O dono de uma sorveteria armazena sorvete em potes de 20 000 cm3. Ele serve o sorvete em taças, em porções de 250 mL.\n\nA quantidade de taças que ele consegue servir a partir de um pote cheio de sorvete é",
+  "objective": "Resolver questões de Matemática e suas tecnologias.",
+  "objective_key": "praticar-matematica-e-suas-tecnologias",
+  "taxonomy": {
+   "area": "matematica",
+   "discipline": "matematica-matematica-e-suas-tecnologias",
+   "topic": "matematica-e-suas-tecnologias"
+  },
+  "difficulty": "medium",
+  "change_kind": "substantive",
+  "options": [
+   {
+    "id": "a0761134-6e89-5660-969c-5cebf0dbc9fb",
+    "text_md": "5.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "8284697c-cffc-50da-978f-19789ec1aa4c",
+    "text_md": "8.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "dc4b8090-e748-526e-9d29-8a0ccf6f6f0e",
+    "text_md": "50.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   },
+   {
+    "id": "b388e797-9aa8-5b94-a985-e96b6160e04e",
+    "text_md": "80.",
+    "is_correct": true,
+    "explanation_md": "Alternativa indicada no gabarito oficial."
+   },
+   {
+    "id": "65c4d05e-a3bb-5058-a853-cb44ff8f1065",
+    "text_md": "800.",
+    "is_correct": false,
+    "explanation_md": "Alternativa divergente do gabarito oficial."
+   }
+  ],
+  "explanation_md": "Gabarito oficial · D.",
+  "feedback_kind": "official_key",
+  "source": {
+   "kind": "official_exam",
+   "exam": "ENEM 2025",
+   "year": 2025,
+   "organizer": "Inep",
+   "number": "159",
+   "locator": "2º dia · Caderno 7 azul · Página 23 · Questão 159",
+   "source_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D2_CD7.pdf#page=23",
+   "official_key_url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D2_CD7.pdf"
+  },
+  "rights": {
+   "license": "permission-specific",
+   "evidence": "Publicação no repositório público otavio-esteves/questions por instrução do mantenedor em 26/12/2026. O mantenedor responde pelas autorizações.",
+   "attribution": "Inep · ENEM 2025"
+  },
+  "references": [
+   {
+    "kind": "reference",
+    "title": "ENEM 2025",
+    "locator": "2º dia · Caderno 7 azul · Página 23 · Questão 159",
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D2_CD7.pdf",
+    "accessed_on": "2026-12-25"
+   }
+  ],
+  "media_ids": [],
+  "provenance": {
+   "method": "imported",
+   "notes": "Transcrição do enunciado a partir do caderno local. Alternativas e gabarito preservados da primeira revisão. 2º dia · Caderno 7 azul · Página 23 · Questão 159",
+   "created_on": "2026-12-26"
+  }
+ }
+]
