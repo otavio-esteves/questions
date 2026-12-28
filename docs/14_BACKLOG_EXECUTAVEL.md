@@ -21,6 +21,15 @@ Fila proposta, não tarefas já executadas. M0–M5 preservados. Cada fatia deve
 | Q-015 / M5 | Segurança e acessibilidade completas | todas anteriores | MFA administrativo, CSP, rate/cookies, teclado/leitor/reflow, T01–T20, dependências revisadas; sem afirmar conformidade sem auditoria |
 | Q-016 / M5 | Operação, carga e release | Q-014/Q-015 | backup/restore medido, workers/scheduler/e-mail, cenário de carga, rollback, gate editorial/jurídico, mantenedor autoriza beta |
 
+## Q-016 — Reativar a confirmação de e-mail na prévia
+
+**Pendente.** Antes de abrir o beta, voltar a exigir confirmação de e-mail para o estudo pessoal na prévia autorizada. A dispensa atual permite testar o cadastro com endereços fictícios enquanto o transporte de e-mail usa `array`. [Decisão e validação da prévia](DECISOES_E_PROGRESSO.md#27122026--estudo-sem-confirmação-de-e-mail-na-prévia)
+
+- [ ] Configurar o transporte de e-mail e confirmar a entrega em uma caixa de teste controlada. Validar o cadastro, o reenvio e a abertura do link assinado pelo endereço HTTPS da prévia.
+- [ ] Avisar os estudantes antes da mudança. Permitir que quem já tem conta entre com a senha, corrija o endereço fictício e solicite a confirmação. Preservar o histórico, os favoritos, as revisões e os simulados da conta. Registrar `email_verified_at` somente após confirmação válida.
+- [ ] Restabelecer a exigência nas rotas, no estudo pessoal e no agendador de simulados. Verificar o tratamento de simulados em andamento durante a transição. Habilitar a recuperação de senha por e-mail apenas para endereços com titularidade confirmada.
+- [ ] Testar contas novas e existentes. Antes da confirmação, o estudo pessoal deve exigir verificação. Depois dela, o estudante deve acessar os próprios registros. Cobrir links vencidos e de outra conta, o isolamento entre estudantes e o treino de visitante. Registrar os resultados por HTTPS em [Decisões e progresso](DECISOES_E_PROGRESSO.md).
+
 ## Critério comum de conclusão
 
 Código funcional + domínio/policies/constraints + estados UI + testes relevantes executados + registro de resultados reais. FAIL/NOT RUN essencial mantém fatia parcial. Toda feature tem pelo menos caminho positivo, erro, ausência de acesso e edge case pertinente. Não deixar botões sem efeito nem fake data parecendo acervo real.

@@ -45,7 +45,7 @@ P0 obrigatório antes do MVP público. P1/P2 não devem atrasar P0. Todos os req
 
 ## Regras transversais
 
-Visitante usa sessão do servidor com TTL e limites; não há migração automática de histórico de convidado para conta no P0. Treino público não é avaliação certificada. Conta verificada necessária para persistir histórico, favoritos, simulados e revisão. A prévia de desenvolvimento autorizada admite simulados temporários de visitante. Administração exige autorização e MFA antes de produção. Estados vazios, falhas, carregamento, expiração e repetição devem ser explícitos em todos os fluxos.
+Visitante usa sessão do servidor com TTL e limites; não há migração automática de histórico de convidado para conta no P0. Treino público não é avaliação certificada. O histórico, os favoritos, os simulados e a revisão exigem uma conta verificada. Na prévia de desenvolvimento autorizada, estudantes com conta ativa têm acesso imediato a esses recursos e visitantes podem fazer simulados temporários. Administração exige autorização e MFA antes de produção. Estados vazios, falhas, carregamento, expiração e repetição devem ser explícitos em todos os fluxos.
 
 ## Precisões de aceite v0.2
 

@@ -6,7 +6,7 @@ Detalhamento normativo proposto na v0.2. Não é código de aplicação já exec
 
 Questão = identidade estável. Revisão = conteúdo imutável publicado. Item = participação de uma revisão em uma sessão. Tentativa = resposta final do item. Nenhum identificador é autorização.
 
-Conta verificada para persistência, exame e revisão. O visitante treina com guest_actor autenticado pela sessão do servidor. A prévia autorizada também admite simulados desse visitante. Não há merge automático no login. Toda mutação tem ator/proprietário explícito. Jobs têm identidade de sistema limitada à operação, não bypass genérico.
+A persistência, o exame e a revisão exigem uma conta verificada. Na prévia autorizada, basta uma conta ativa de estudante. O visitante treina com guest_actor autenticado pela sessão do servidor. A prévia autorizada também admite simulados desse visitante. Não há merge automático no login. Toda mutação tem ator/proprietário explícito. Jobs têm identidade de sistema limitada à operação, não bypass genérico.
 
 `submitted_at` é a aceitação de treino/revisão ou materialização no fechamento do exame. `effective_at` é o horário que alimenta aprendizagem: aceitação no treino; fechamento no exame. Autosave guarda `saved_at`, mas não cria tentativa nem evento de revisão. Todos timezone-aware/UTC.
 
@@ -101,7 +101,7 @@ Deadlock/serialization retry é limitado (proposta: até 3 tentativas com jitter
 
 ### SubmitAnswer
 
-Validar tipo e intenção; autenticar/autorizar proprietário. Na transação: owner/idem/questão/revisão/mídia/sessão/item, conforme ordem; revalidar elegibilidade, estado e TTL; selected exige opção da revisão, unknown exige null. Se item finalizado, não criar tentativa adicional. Registrar tentativa, sequence, review_event e caderno/agenda de usuário verificado exatamente uma vez. Guest recebe feedback sem dados persistentes de conta. Criar projeção autorizada e referência idempotente; commit.
+Validar tipo e intenção; autenticar/autorizar proprietário. Na transação: owner/idem/questão/revisão/mídia/sessão/item, conforme ordem; revalidar elegibilidade, estado e TTL; selected exige opção da revisão, unknown exige null. Se item finalizado, não criar tentativa adicional. Registrar tentativa, sequence, review_event e caderno/agenda do usuário autorizado exatamente uma vez. Guest recebe feedback sem dados persistentes de conta. Criar projeção autorizada e referência idempotente; commit.
 
 Questão anulada/restrita fica unavailable; treino não registra erro por isso. Avançar/skipping é Action separada com expected item/session version; somente pending pode virar skipped. Avançar não altera resposta nem reinicia o mesmo item.
 

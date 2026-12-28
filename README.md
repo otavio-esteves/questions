@@ -2,11 +2,11 @@
 
 Plataforma educacional gratuita para praticar questões e entender o raciocínio por trás das respostas. Aplicação web em Laravel, Blade, Livewire, Tailwind e PostgreSQL.
 
-Visitantes podem filtrar o catálogo e praticar questões com feedback imediato. Uma conta verificada acrescenta histórico, favoritos, caderno de erros, simulados, revisão espaçada e indicadores. O laboratório editorial dá acesso a importação, revisão independente, publicação e retirada. [Registro de decisões e progresso](docs/DECISOES_E_PROGRESSO.md)
+Visitantes podem filtrar o catálogo e praticar questões com feedback imediato. Uma conta de estudante acrescenta histórico, favoritos, caderno de erros, simulados, revisão espaçada e indicadores. O laboratório editorial dá acesso a importação, revisão independente, publicação e retirada. [Registro de decisões e progresso](docs/DECISOES_E_PROGRESSO.md)
 
 Na prévia de desenvolvimento com autorização específica, visitantes também podem fazer simulados. A sessão HTTP da prévia usa um cookie persistente com sete dias de validade por inatividade. O visitante pode retomar o simulado no mesmo navegador até o vencimento da identidade temporária, sete dias após sua criação. A configuração de cada simulado mostra o prazo de retomada e limita o cronômetro ao tempo disponível. O catálogo, a correção e a mídia conferem a autorização vigente. [Regras da prévia](docs/06_PADRAO_DE_CONTEUDO.md#workflow)
 
-Na prévia autorizada, **Fazer login** e **Criar conta** estão disponíveis para estudantes. Use dados fictícios. Com `MAIL_MAILER=array`, a prévia permite testar o cadastro, o acesso e a exclusão da própria conta após confirmação da senha. O envio de e-mail e a recuperação de senha estão indisponíveis nessa configuração. Até confirmar o e-mail, o estudo usa a identidade de visitante. A sessão da conta segue `SESSION_LIFETIME`.
+Na prévia autorizada, **Fazer login** e **Criar conta** estão disponíveis para estudantes. Use dados fictícios. Com `MAIL_MAILER=array`, a prévia permite testar o cadastro, o acesso e a exclusão da própria conta após confirmação da senha. O envio de e-mail e a recuperação de senha estão indisponíveis nessa configuração. A prévia libera o estudo pessoal desde o cadastro, sem exigir confirmação de e-mail. Os demais ambientes exigem confirmação para o estudo pessoal. A sessão da conta segue `SESSION_LIFETIME`.
 
 O visitante pode manter até três sessões ativas, somando treinos e simulados. Ao atingir o limite, a página Sessões permite retomar ou encerrar um treino e retomar um simulado para finalizá-lo.
 
