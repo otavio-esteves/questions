@@ -157,6 +157,8 @@ async function assertExamMap(page) {
             await avatar.focus();
             await page.keyboard.press('Enter');
             await page.getByRole('link', { name: 'Fazer login' }).waitFor();
+            await page.getByRole('link', { name: 'Criar conta' }).waitFor();
+            await assertAccessible(page, 'menu da conta aberto');
             await page.keyboard.press('Escape');
             await page.waitForFunction(() => {
                 const summary = document.querySelector('.profile summary');

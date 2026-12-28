@@ -52,7 +52,7 @@
                     @endif
                 </div>
                 <div class="catalog-actions"><button type="submit" class="button">{{ __('Iniciar simulado') }}</button></div>
-                @if (config('questions.preview_papers'))
+                @if (config('questions.preview_papers') && !auth()->user()?->hasVerifiedEmail())
                     <p class="hint">
                         @if ($guestExpiry)
                             {{ __('Retome neste navegador até :date (horário de Brasília).', ['date' => $guestExpiry->format('d/m/Y H:i')]) }}

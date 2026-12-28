@@ -3,9 +3,19 @@
 namespace App\Http;
 
 use Illuminate\Session\DatabaseSessionHandler;
+use Illuminate\Support\Carbon;
 
 final class ActiveAccountSessionHandler extends DatabaseSessionHandler
 {
+    protected function expired($session): bool
+    {
+        if (isset($session->user_id, $session->last_activity) && config('questions.preview_papers')) {
+            return $session->last_activity < Carbon::now()->subMinutes((int) config('session.account_lifetime'))->getTimestamp();
+        }
+
+        return parent::expired($session);
+    }
+
     public function write($sessionId, $data): bool
     {
         $owner = $this->userId();

@@ -7,6 +7,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Session;
 
 uses(RefreshDatabase::class);
 
@@ -118,4 +119,57 @@ it('rejeita a senha incorreta e limita sucessivas tentativas', function () {
     ])->assertTooManyRequests();
 
     $this->assertGuest();
+});
+
+it('permite criar conta e entrar na prévia autorizada sem conceder acesso a dados de estudo antes da confirmação', function (): void {
+    config(['questions.public_preview' => true, 'questions.preview_papers' => true, 'mail.default' => 'array']);
+    $this->get(route('home'))->assertOk()->assertSee(route('login'))->assertSee(route('register'));
+    $this->get(route('catalog.index'))->assertSeeText('Fazer login')->assertSeeText('Criar conta');
+    $this->get(route('login'))->assertOk()->assertDontSee(route('password.request'));
+    $this->get(route('register'))->assertOk()->assertSeeText('Use dados fictícios');
+    $this->get(route('password.request'))->assertNotFound();
+
+    $credentials = ['email' => 'visitante@example.test', 'password' => 'uma-senha-longa'];
+    $this->post(route('register.store'), $credentials + [
+        'name' => 'Estudante de teste', 'password_confirmation' => $credentials['password'], 'role' => 'admin',
+    ])->assertRedirect(route('account'));
+    $user = User::query()->sole();
+    $this->assertAuthenticatedAs($user);
+    expect($user->role)->toBe(UserRole::Student)->and($user->hasVerifiedEmail())->toBeFalse();
+    $this->get(route('account'))->assertRedirect(route('verification.notice'));
+    $this->get(route('verification.notice'))->assertOk()->assertSeeText('Estudar como visitante')
+        ->assertSee(route('privacy.index'))->assertDontSeeText('Reenviar link');
+    $this->get(route('study.history'))->assertRedirect(route('verification.notice'));
+    $this->get(route('editorial.index'))->assertNotFound();
+    $this->post(route('logout'))->assertRedirect(route('home'));
+    $this->assertGuest();
+    $this->post(route('login.store'), $credentials)->assertRedirect(route('account'));
+    $this->assertAuthenticatedAs($user);
+    $this->get(route('privacy.index'))->assertRedirect(route('password.confirm'));
+    $this->post(route('password.confirm.store'), ['password' => $credentials['password']])->assertRedirect(route('privacy.index'));
+    $this->get(route('privacy.index'))->assertOk()->assertDontSeeText('Solicitar arquivo JSON');
+    $this->post(route('privacy.erase'), ['confirmed' => 1])->assertRedirect(route('home'));
+    $this->assertGuest();
+    $this->assertDatabaseHas('privacy_erasures', ['privacy_key' => $user->privacy_key]);
+});
+
+it('limita o login da prévia a estudantes e preserva o prazo de inatividade da conta', function (): void {
+    config(['questions.public_preview' => true, 'questions.preview_papers' => true,
+        'session.driver' => 'database', 'session.lifetime' => 60]);
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $this->post(route('login.store'), ['email' => $admin->email, 'password' => 'senha-de-teste'])->assertSessionHasErrors('email');
+    $this->assertGuest();
+    $student = User::factory()->create(['remember_token' => null]);
+    $login = $this->post(route('login.store'), ['email' => $student->email, 'password' => 'senha-de-teste', 'remember' => 1]);
+    $login->assertRedirect(route('account'));
+    $cookie = $login->getCookie(config('session.cookie'));
+    expect($cookie->getExpiresTime())->toBeLessThanOrEqual(now()->addMinutes(61)->timestamp);
+    expect($student->refresh()->remember_token)->toBeNull();
+    $this->withCookie($cookie->getName(), $cookie->getValue());
+    $this->get(route('study.history'))->assertOk();
+    DB::table('sessions')->where('id', $cookie->getValue())->update(['last_activity' => now()->subMinutes(61)->timestamp]);
+    Session::forgetDrivers();
+    $this->app->forgetInstance('session.store');
+    auth()->forgetGuards();
+    $this->get(route('account'))->assertRedirect(route('login'));
 });

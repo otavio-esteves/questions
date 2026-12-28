@@ -1,5 +1,8 @@
 <x-layout mode="home">
     <section class="entry-screen" aria-labelledby="inicio">
+        @if (session('status'))
+            <p role="status">{{ session('status') }}</p>
+        @endif
         <header class="lead">
             <h1 id="inicio">{{ __('Estude no seu ritmo.') }}</h1>
             @if (config('questions.preview_papers'))

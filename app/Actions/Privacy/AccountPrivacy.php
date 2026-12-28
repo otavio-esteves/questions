@@ -44,7 +44,7 @@ final class AccountPrivacy
     {
         DB::transaction(function () use ($actor): void {
             $user = User::query()->whereKey($actor->id)->lockForUpdate()->firstOrFail();
-            abort_unless($user->isActive() && $user->hasVerifiedEmail(), 403);
+            abort_unless($user->canSignIn() && ($user->hasVerifiedEmail() || config('questions.preview_papers')), 403);
             $time = now();
             DB::table('privacy_erasures')->insertOrIgnore(['privacy_key' => $user->privacy_key, 'requested_at' => $time]);
             $user->forceFill([

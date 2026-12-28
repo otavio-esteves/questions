@@ -14,13 +14,21 @@ final class EnsureActiveAccount
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        if ($user instanceof User && ! $user->isActive()) {
+        if ($user instanceof User && ! $user->canSignIn()) {
             Auth::logoutCurrentDevice();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
             abort(403);
         }
 
-        return $next($request);
+        $response = $next($request);
+        if (config('questions.preview_papers') && $request->user() instanceof User) {
+            config([
+                'session.lifetime' => config('session.account_lifetime'),
+                'session.expire_on_close' => config('session.account_expire_on_close'),
+            ]);
+        }
+
+        return $response;
     }
 }

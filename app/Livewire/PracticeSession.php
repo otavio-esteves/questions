@@ -121,7 +121,7 @@ final class PracticeSession extends Component
     public function saveBookmark(PracticeItem $action, PersonalStudyRecords $records): void
     {
         $user = request()->user();
-        abort_unless($user instanceof User && ! config('questions.public_preview'), 403);
+        abort_unless($user instanceof User && $user->hasVerifiedEmail(), 403);
         $view = $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $this->readingPosition);
         if ($this->showClosedSession($view)) {
             return;

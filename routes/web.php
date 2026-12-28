@@ -12,6 +12,7 @@ use App\Http\Controllers\Study\PersonalStudyController;
 use App\Http\Controllers\Study\StudyMediaController;
 use App\Http\Controllers\Study\StudySelectionController;
 use App\Http\Middleware\EditorialLaboratory;
+use App\Http\Middleware\EnsurePrivacyAccess;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -52,7 +53,7 @@ Route::view('/conta/seguranca', 'auth.security')
     ->middleware(['auth', 'verified', 'password.confirm', 'cache.headers:private;no_store'])
     ->name('security.index');
 
-Route::middleware(['auth', 'verified', 'password.confirm', 'cache.headers:private;no_store'])
+Route::middleware(['auth', EnsurePrivacyAccess::class, 'password.confirm', 'cache.headers:private;no_store'])
     ->prefix('conta/dados')->name('privacy.')->group(function (): void {
         Route::get('/', [PrivacyController::class, 'index'])->name('index');
         Route::post('/exportar', [PrivacyController::class, 'requestExport'])->name('export');

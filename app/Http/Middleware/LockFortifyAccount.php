@@ -16,6 +16,10 @@ final class LockFortifyAccount
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
+        if (config('questions.public_preview') && $request->routeIs('login.store', 'register.store')) {
+            $request->merge(['remember' => false]);
+        }
+
         if ($request->routeIs('login.store', 'password.email', 'password.update')) {
             return $this->byEmail($request, $next);
         }
@@ -23,7 +27,7 @@ final class LockFortifyAccount
         if ($request->routeIs('two-factor.login', 'two-factor.login.store')) {
             return DB::transaction(function () use ($request, $next): Response {
                 $user = User::query()->whereKey($request->session()->get('login.id'))->lockForUpdate()->first();
-                if (! $user?->isActive()) {
+                if (! $user?->canSignIn()) {
                     $request->session()->forget(['login.id', 'login.remember']);
 
                     return to_route('login');
@@ -57,7 +61,7 @@ final class LockFortifyAccount
 
         return DB::transaction(function () use ($request, $next, $email): Response {
             $user = User::query()->where('email', $email)->lockForUpdate()->first();
-            if ($request->routeIs('login.store') || $user?->isActive()) {
+            if ($request->routeIs('login.store') || $user?->canSignIn()) {
                 return $next($request);
             }
 

@@ -35,7 +35,7 @@
                     @endif
                 </nav>
             @endif
-            @if (config('questions.public_preview'))
+            @if (config('questions.public_preview') && !config('questions.preview_papers'))
                 <span class="hint visitor-label">{{ __('Visitante') }}</span>
             @elseif ($mode === 'home' && auth()->guest())
                 <nav class="account-nav" aria-label="{{ __('Acesso à conta') }}">
@@ -53,7 +53,9 @@
                     <div class="profile-options popover-options">
                         @auth
                             <a class="nav-link" href="{{ route('account') }}">{{ __('Minha conta') }}</a>
-                            <a class="nav-link" href="{{ route('account.settings') }}">{{ __('Configurações') }}</a>
+                            @if (auth()->user()->hasVerifiedEmail())
+                                <a class="nav-link" href="{{ route('account.settings') }}">{{ __('Configurações') }}</a>
+                            @endif
                             @if (\App\Http\Middleware\EditorialLaboratory::enabled())
                                 @can('viewAny', \App\Models\QuestionRevision::class)
                                     <a class="nav-link" href="{{ route('editorial.index') }}">{{ __('Editorial') }}</a>

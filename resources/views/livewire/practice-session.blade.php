@@ -96,14 +96,16 @@
                     {{ $current['position'] === $current['total'] ? __('Ver resultado') : __('Próxima questão') }}
                 </button>
             @endif
-            @unless (config('questions.public_preview'))
+            @if (!config('questions.public_preview') || auth()->user()?->hasVerifiedEmail())
             <x-context-menu :label="__('Opções da questão')">
                 @if (auth()->user()?->hasVerifiedEmail())
                     <button class="nav-link" type="button" wire:click="saveBookmark" wire:loading.attr="disabled" wire:target="saveBookmark">{{ __('Salvar nos favoritos') }}</button>
                 @endif
-                <a class="nav-link" href="{{ route('study.report', ['mode' => 'treino', 'session' => $publicId, 'position' => $current['position']]) }}">{{ __('Denunciar questão') }}</a>
+                @unless (config('questions.public_preview'))
+                    <a class="nav-link" href="{{ route('study.report', ['mode' => 'treino', 'session' => $publicId, 'position' => $current['position']]) }}">{{ __('Denunciar questão') }}</a>
+                @endunless
             </x-context-menu>
-            @endunless
+            @endif
         </div>
         @if (session('status'))
             <p role="status" x-ref="bookmarkStatus" tabindex="-1">{{ session('status') }}</p>

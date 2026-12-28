@@ -11,7 +11,11 @@
     </form>
 
     <div class="auth-links">
-        <a class="text-link" href="{{ route('password.request') }}">{{ __('Esqueci minha senha') }}</a>
+        @if (\App\Http\Middleware\RestrictPublicPreview::mailAvailable())
+            <a class="text-link" href="{{ route('password.request') }}">{{ __('Esqueci minha senha') }}</a>
+        @else
+            <p class="hint">{{ __('A recuperação de senha por e-mail está indisponível nesta prévia.') }}</p>
+        @endif
         <a class="text-link" href="{{ route('register') }}">{{ __('Criar conta') }}</a>
     </div>
 </x-auth-layout>

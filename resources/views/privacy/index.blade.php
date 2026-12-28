@@ -6,6 +6,7 @@
         </header>
         @if (session('status'))<p role="status">{{ session('status') }}</p>@endif
         <x-editorial-errors />
+        @unless (config('questions.public_preview'))
         <section class="editor-form">
             <h2>{{ __('Exportar dados da conta') }}</h2>
             <form method="post" action="{{ route('privacy.export') }}">
@@ -35,9 +36,14 @@
             </ul>
             <x-page-nav :page="$exports" />
         </section>
+        @endunless
         <section class="editor-form">
             <h2>{{ __('Excluir conta e dados de estudo') }}</h2>
-            <p>{{ __('A exclusão encerra as sessões e remove histórico, favoritos e revisões. Baixe os dados antes de confirmar se quiser guardá-los.') }}</p>
+            <p>{{ __('A exclusão encerra as sessões e remove histórico, favoritos e revisões.') }}
+                @unless (config('questions.public_preview'))
+                    {{ __('Baixe os dados antes de confirmar se quiser guardá-los.') }}
+                @endunless
+            </p>
             <form class="editor-form" method="post" action="{{ route('privacy.erase') }}">
                 @csrf
                 <label class="check-row"><input type="checkbox" name="confirmed" value="1" required> {{ __('Confirmo a exclusão da minha conta.') }}</label>

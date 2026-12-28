@@ -1,4 +1,7 @@
 <x-auth-layout :title="__('Criar conta')">
+    @unless (\App\Http\Middleware\RestrictPublicPreview::mailAvailable())
+        <p class="hint">{{ __('Esta prévia usa contas de teste e não envia e-mails. Use dados fictícios. O histórico exige confirmação do e-mail.') }}</p>
+    @endunless
     <form method="POST" action="{{ route('register.store') }}">
         @csrf
         <x-field name="name" :label="__('Nome')" :value="old('name')" autocomplete="name" maxlength="255" required />

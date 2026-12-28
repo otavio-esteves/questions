@@ -51,6 +51,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->account_status === 'active';
     }
 
+    public function canSignIn(): bool
+    {
+        return $this->isActive() && (! config('questions.public_preview') || $this->role === UserRole::Student);
+    }
+
     public function studyPeriodEnd(string $through): CarbonImmutable
     {
         return CarbonImmutable::parse($through, $this->timezone)->addDay()->startOfDay()->utc();
