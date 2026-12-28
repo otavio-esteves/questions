@@ -61,7 +61,7 @@ final class LockFortifyAccount
 
         return DB::transaction(function () use ($request, $next, $email): Response {
             $user = User::query()->where('email', $email)->lockForUpdate()->first();
-            if ($request->routeIs('login.store') || $user?->canSignIn()) {
+            if ($request->routeIs('login.store') || $user?->canResetPassword()) {
                 return $next($request);
             }
 

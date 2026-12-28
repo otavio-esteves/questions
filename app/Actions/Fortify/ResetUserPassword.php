@@ -20,12 +20,13 @@ class ResetUserPassword implements ResetsUserPasswords
 
         DB::transaction(function () use ($user, $data): void {
             $locked = User::query()->whereKey($user->id)->lockForUpdate()->first();
-            if (! $locked?->isActive() || $locked->email !== $user->email) {
+            if (! $locked?->canResetPassword() || $locked->email !== $user->email) {
                 throw ValidationException::withMessages(['email' => __('passwords.token')]);
             }
 
             $user->setRawAttributes($locked->getAttributes(), true);
-            $user->forceFill(['password' => $data['password']])->save();
+            $user->forceFill(['password' => $data['password'], 'remember_token' => null])->save();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
         }, 3);
     }
 }

@@ -61,6 +61,21 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->canSignIn() && (config('questions.preview_papers') || $this->hasVerifiedEmail());
     }
 
+    public function canResetPassword(): bool
+    {
+        return $this->canSignIn() && $this->hasVerifiedEmail();
+    }
+
+    protected static function booted(): void
+    {
+        static::updating(function (User $user): void {
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+                DB::table('password_reset_tokens')->whereIn('email', [$user->getRawOriginal('email'), $user->email])->delete();
+            }
+        });
+    }
+
     public function studyPeriodEnd(string $through): CarbonImmutable
     {
         return CarbonImmutable::parse($through, $this->timezone)->addDay()->startOfDay()->utc();

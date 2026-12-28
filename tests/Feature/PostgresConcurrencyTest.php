@@ -8,6 +8,7 @@ use App\Actions\Editorial\RestrictEditorialMedia;
 use App\Actions\Editorial\SaveQuestionDraft;
 use App\Actions\Editorial\StoreEditorialMedia;
 use App\Actions\Exam\ExamSession;
+use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Practice\PracticeItem;
 use App\Actions\Practice\StartStudySession;
 use App\Actions\Privacy\AccountPrivacy;
@@ -87,6 +88,37 @@ it('revalida fuso, senha, sessão HTTP e submissão depois de esperar pela exclu
     $this->assertDatabaseMissing('sessions', ['id' => $sessionId]);
     $this->assertDatabaseHas('users', ['id' => $user->id, 'timezone' => 'America/Sao_Paulo', 'password' => $user->password]);
     $this->assertDatabaseCount('attempts', 0);
+});
+
+it('reutiliza a sessão criada por outro processo com a mesma intenção de início', function (): void {
+    $this->seed(EditorialLaboratorySeeder::class);
+    publishCatalogDraft(catalogDraft('Treino concorrente'));
+    $user = User::factory()->create();
+    $intent = (string) Str::uuid();
+    [$session, $process] = DB::transaction(function () use ($user, $intent): array {
+        $session = app(StartStudySession::class)->handle(StudyActor::forUser($user), ['count' => 1, 'request_id' => $intent]);
+
+        return [$session, blockedStudyProcess('start', $user, $intent)];
+    });
+    expect(studyProcessResult($process))->toBe(['result' => $session->public_id]);
+    $this->assertDatabaseCount('study_sessions', 1);
+    $this->assertDatabaseCount('session_items', 1);
+});
+
+it('impede que uma requisição anterior à redefinição de senha recrie a sessão', function (): void {
+    $user = User::factory()->create();
+    $id = Str::random(40);
+    $process = DB::transaction(function () use ($user, $id): Process {
+        DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
+        $process = blockedStudyProcess('session', $user, $id);
+        app(ResetUserPassword::class)->reset($user, [
+            'password' => 'senha-ficticia-nova', 'password_confirmation' => 'senha-ficticia-nova',
+        ]);
+
+        return $process;
+    });
+    expect(studyProcessResult($process))->toBe(['result' => null]);
+    $this->assertDatabaseMissing('sessions', ['id' => $id]);
 });
 
 it('conserva uma escrita aceita antes da confirmação concorrente da exclusão', function (): void {

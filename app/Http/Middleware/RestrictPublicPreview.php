@@ -9,9 +9,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class RestrictPublicPreview
 {
-    public static function mailAvailable(): bool
+    public static function passwordResetAvailable(): bool
     {
-        return ! config('questions.public_preview') || ! in_array(config('mail.default'), ['array', 'log'], true);
+        return ! config('questions.public_preview') || (config('questions.preview_password_reset')
+            && ! in_array(config('mail.default'), ['array', 'log'], true));
     }
 
     /** @param Closure(Request): Response $next */
@@ -33,7 +34,7 @@ final class RestrictPublicPreview
                     'password.confirm', 'password.confirm.store',
                     'two-factor.*', 'account', 'account.settings', 'security.index', 'privacy.index', 'privacy.erase',
                     'study.history', 'study.performance', 'study.bookmarks*', 'study.errors*', 'review.*')
-                    || (self::mailAvailable() && $request->routeIs('password.request', 'password.email', 'password.reset', 'password.update'))) {
+                    || (self::passwordResetAvailable() && $request->routeIs('password.request', 'password.email', 'password.reset', 'password.update'))) {
                     return $next($request);
                 }
             }
