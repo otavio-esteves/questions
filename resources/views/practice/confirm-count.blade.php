@@ -4,7 +4,7 @@
         <p>{{ __('Você pediu :count questões.', ['count' => $requested]) }}
             {{ trans_choice('Há :count questão disponível com esses filtros.|Há :count questões disponíveis com esses filtros.', $available) }}</p>
         <form method="post" action="{{ route('practice.start') }}" class="actions">
-            @csrf
+            <x-study-start />
             @foreach ($fields as $field => $value)
                 <input name="{{ $field }}" type="hidden" value="{{ $value }}">
             @endforeach

@@ -14,6 +14,13 @@ final class StudyActorFromRequest
 {
     private const SESSION_KEY = 'study_guest_token';
 
+    public static function prepareStart(Request $request): void
+    {
+        if (! $request->user()?->canStudy() && ! $request->session()->has(self::SESSION_KEY)) {
+            $request->session()->put(self::SESSION_KEY, bin2hex(random_bytes(32)));
+        }
+    }
+
     public static function resolve(Request $request): StudyActor
     {
         return self::existingActor($request) ?? abort(404);
@@ -27,13 +34,14 @@ final class StudyActorFromRequest
             return $start->handle($actor, $input, $mode);
         }
 
-        $token = bin2hex(random_bytes(32));
+        $token = $request->session()->get(self::SESSION_KEY) ?? bin2hex(random_bytes(32));
         $session = DB::transaction(function () use ($start, $input, $token, $mode): StudySession {
-            $guest = new GuestActor;
-            $guest->forceFill([
+            // O primeiro envio concorrente do mesmo formulário compartilha a identidade do navegador.
+            GuestActor::query()->insertOrIgnore([
                 'secret_hash' => hash('sha256', $token),
                 'expires_at' => now()->addMinutes(GuestActor::LIFETIME_MINUTES),
-            ])->save();
+            ]);
+            $guest = GuestActor::query()->where('secret_hash', hash('sha256', $token))->firstOrFail();
 
             return $start->handle(StudyActor::forGuest($guest), $input, $mode);
         }, 3);
@@ -52,6 +60,12 @@ final class StudyActorFromRequest
         $token = $request->session()->get(self::SESSION_KEY);
         $guest = is_string($token) ? GuestActor::query()->where('secret_hash', hash('sha256', $token))->first() : null;
 
-        return $guest !== null && $guest->expires_at->isFuture() ? StudyActor::forGuest($guest) : null;
+        if ($guest !== null && ! $guest->expires_at->isFuture()) {
+            $request->session()->forget(self::SESSION_KEY);
+
+            return null;
+        }
+
+        return $guest === null ? null : StudyActor::forGuest($guest);
     }
 }

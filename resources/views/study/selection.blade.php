@@ -10,7 +10,7 @@
 
         @if ($hasDue ?? false)
             <form method="post" action="{{ route('review.start') }}">
-                @csrf
+                <x-study-start />
                 <button class="button secondary" type="submit">{{ __('Revisar agora') }}</button>
             </form>
         @endif

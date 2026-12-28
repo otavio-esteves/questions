@@ -1,7 +1,7 @@
 @props(['question', 'label' => null, 'filters' => []])
 
 <form method="post" action="{{ route('practice.start') }}">
-    @csrf
+    <x-study-start />
     <input type="hidden" name="question" value="{{ $question }}">
     @foreach ($filters as $field => $value)
         <input name="{{ $field }}" type="hidden" value="{{ $value }}">

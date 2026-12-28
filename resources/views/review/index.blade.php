@@ -13,7 +13,7 @@
             @endif
             @if ($availability['due'] > 0)
                 <form method="post" action="{{ route('review.start') }}" class="actions">
-                    @csrf
+                    <x-study-start />
                     <button type="submit" class="button">{{ __('Começar revisão') }}</button>
                 </form>
             @endif

@@ -6,6 +6,7 @@ use App\Actions\Editorial\RestrictEditorialMedia;
 use App\Actions\Exam\ExamSession;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Practice\PracticeItem;
+use App\Actions\Practice\StartStudySession;
 use App\Actions\Privacy\AccountPrivacy;
 use App\Actions\Review\ReviewAgenda;
 use App\Models\QuestionRevision;
@@ -52,6 +53,7 @@ try {
         'finalize' => app(ExamSession::class)->finalize(StudyActor::forUser($user), $sessionId, true),
         'reconcile' => app(ReviewAgenda::class)->refresh($user),
         'submit' => app(PracticeItem::class)->submit(StudyActor::forUser($user), $sessionId, 1, (string) Str::uuid(), 'unknown', null),
+        'start' => app(StartStudySession::class)->handle(StudyActor::forUser($user), ['count' => 1, 'request_id' => $sessionId])->public_id,
         'read-practice' => app(PracticeItem::class)->view(StudyActor::forUser($user), $sessionId)['phase'],
         'publish' => app(PublishQuestionRevision::class)->handle($user, QuestionRevision::query()->findOrFail($sessionId), $option),
         'withdraw' => app(RestrictEditorialMedia::class)->handle($user, $sessionId, 'Retirada em teste concorrente'),

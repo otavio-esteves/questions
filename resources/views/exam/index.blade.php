@@ -24,7 +24,7 @@
         @endisset
         @if ($available > 0)
             <form id="new-exam" tabindex="-1" class="editor-card" method="post" action="{{ route('exam.start') }}">
-                @csrf
+                <x-study-start />
                 @foreach ($filters + $context as $field => $value)
                     <input name="{{ $field }}" type="hidden" value="{{ $value }}">
                 @endforeach

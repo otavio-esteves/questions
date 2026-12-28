@@ -158,7 +158,7 @@
             <p class="hint">{{ trans_choice(':count questão disponível|:count questões disponíveis', $questions->total()) }}</p>
             @if ($canTrain)
                 <form method="post" action="{{ route('practice.start') }}" class="catalog-actions">
-                    @csrf
+                    <x-study-start />
                     @foreach ($selection as $field => $value)
                         <input name="{{ $field }}" type="hidden" value="{{ $value }}">
                     @endforeach

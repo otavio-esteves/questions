@@ -34,6 +34,23 @@ beforeEach(function (): void {
     $this->visibleRevision = $revision->fresh();
 });
 
+it('reutiliza o treino ao reenviar o mesmo formulário de visitante, inclusive após perder a resposta', function (): void {
+    $html = $this->get(route('catalog.index'))->assertOk()->getContent();
+    preg_match('/name="request_id" value="([^"]+)"/', $html, $matches);
+    $input = ['count' => 1, 'request_id' => $matches[1]];
+    $initial = session()->all();
+    $first = $this->post(route('practice.start'), $input)->assertRedirect();
+    session()->replace($initial);
+    $this->post(route('practice.start'), $input)->assertRedirect($first->headers->get('Location'));
+    $this->assertDatabaseCount('guest_actors', 1);
+    $this->assertDatabaseCount('study_sessions', 1);
+    $this->post(route('practice.start'), ['count' => 2] + $input)->assertConflict();
+    $this->post(route('practice.start'), ['request_id' => (string) Str::uuid()] + $input)->assertRedirect();
+    $this->assertDatabaseCount('study_sessions', 2);
+    session()->flush();
+    $this->get($first->headers->get('Location'))->assertNotFound();
+});
+
 it('limita o início do treino por sessão antes de persistir um visitante', function (): void {
     $this->withCookie((string) config('session.cookie'), Str::random(40));
     for ($index = 0; $index < 6; $index++) {

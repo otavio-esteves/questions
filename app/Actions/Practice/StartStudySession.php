@@ -66,6 +66,7 @@ final class StartStudySession
         [$query, $filters] = $this->catalog->filtered($byEdition ? self::examFilters($input) : $input);
         [$maxCount, $maxMinutes] = self::limits($mode === 'exam' ? ($filters['exam'] ?? null) : null);
         $data = Validator::make($input, [
+            'request_id' => ['sometimes', 'required', 'uuid'],
             'count' => ['sometimes', 'required', 'integer', 'between:1,'.$maxCount],
             'duration' => ['nullable', 'integer', 'between:5,'.$maxMinutes],
             'catalog_page' => ['sometimes', 'required', 'integer', 'between:1,2147483647'],
@@ -77,9 +78,24 @@ final class StartStudySession
         }
 
         $context = StudyPaths::navigation($input);
+        $intent = isset($data['request_id']) ? [
+            'owner_key' => $actor->key(), 'operation' => $mode.'.start', 'request_id' => $data['request_id'],
+        ] : null;
+        ksort($filters);
+        $hash = hash('sha256', json_encode([
+            $filters, $context, $count, $data['question'] ?? null, (int) ($data['duration'] ?? 0), (int) ($data['catalog_page'] ?? 0),
+        ], JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($actor, $data, $query, $filters, $mode, $count, $context): StudySession {
+        return DB::transaction(function () use ($actor, $data, $query, $filters, $mode, $count, $context, $intent, $hash): StudySession {
             $guestExpiry = $actor->lock();
+            if ($intent !== null) {
+                $previous = DB::table('study_intentions')->where($intent)->first();
+                if ($previous !== null) {
+                    abort_unless(hash_equals($previous->payload_hash, $hash), 409);
+
+                    return $actor->sessions()->where('mode', $mode)->whereKey($previous->session_id)->firstOrFail();
+                }
+            }
             $limit = $mode === 'exam' && $actor->userId !== null ? 5 : 3;
             $active = $actor->sessions()->where('status', 'active')
                 ->when($actor->userId !== null, fn ($sessions) => $sessions->where('mode', $mode))
@@ -185,6 +201,11 @@ final class StartStudySession
                 ];
             }
             DB::table('session_items')->insert($items);
+            if ($intent !== null) {
+                DB::table('study_intentions')->insert($intent + [
+                    'session_id' => $session->id, 'payload_hash' => $hash, 'result_kind' => 'started', 'created_at' => $time,
+                ]);
+            }
 
             return $session;
         }, 3);

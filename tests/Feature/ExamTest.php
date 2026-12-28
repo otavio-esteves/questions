@@ -31,6 +31,20 @@ beforeEach(function (): void {
     $this->actor = practiceActor($this->student);
 });
 
+it('reconhece o reenvio do simulado antes de verificar a cota e isola a intenção por conta', function (): void {
+    $this->actingAs($this->student);
+    $input = ['count' => 1, 'duration' => 5, 'request_id' => (string) Str::uuid()];
+    $first = $this->post(route('exam.start'), $input)->assertRedirect();
+    for ($i = 0; $i < 4; $i++) {
+        $this->post(route('exam.start'), ['request_id' => (string) Str::uuid()] + $input)->assertRedirect();
+    }
+    $this->post(route('exam.start'), $input)->assertRedirect($first->headers->get('Location'));
+    $this->post(route('exam.start'), ['duration' => 10] + $input)->assertConflict();
+    $this->assertDatabaseCount('study_sessions', 5);
+    $this->actingAs(User::factory()->create())->post(route('exam.start'), $input)->assertRedirect();
+    $this->assertDatabaseCount('study_sessions', 6);
+});
+
 it('corrige o simulado temporário de visitante na prévia e protege a sessão de outros visitantes', function (): void {
     $guest = new GuestActor;
     $guest->forceFill(['secret_hash' => hash('sha256', Str::random(32)), 'expires_at' => now()->addDay()])->save();

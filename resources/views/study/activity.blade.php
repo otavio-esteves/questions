@@ -21,7 +21,7 @@
         @if ($count > 0 && (!$days || isset($filters['exam_day'])))
             <div class="activity-mode">
                 <form method="post" action="{{ route('practice.start') }}" class="editor-card">
-                    @csrf
+                    <x-study-start />
                     @foreach ($filters + $context as $field => $value)
                         <input type="hidden" name="{{ $field }}" value="{{ $value }}">
                     @endforeach
