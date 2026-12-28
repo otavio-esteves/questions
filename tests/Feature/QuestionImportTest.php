@@ -423,6 +423,21 @@ it('separa os dias do ENEM e fixa apenas a língua escolhida no simulado', funct
     $edition = ['exam' => 'ENEM 2024'];
     $fromMath = $edition + ['area' => 'matematica', 'topic' => 'divisibilidade'];
     $dayOne = $edition + ['exam_day' => 1, 'language' => 'ingles'];
+    foreach ([['topic' => 'leitura'], ['discipline' => 'idiomas'], ['role' => 'Inglês']] as $filter) {
+        $selection = $dayOne + $filter;
+        $spanish = $filters + array_diff_key($filter, ['role' => true]);
+        foreach (['catalog.index', 'exam.index'] as $route) {
+            $days = $this->get(route($route, $selection))->assertOk()->viewData('days');
+            expect($days[0]['active'])->toBeTrue()
+                ->and($days[1]['filters'])->toEqual($spanish)
+                ->and($days[2]['filters'])->toEqual($edition + ['exam_day' => 2]);
+        }
+        $this->get(route('catalog.index', $selection))->assertSeeText('Item fictício Inglês')->assertDontSeeText('Item fictício Espanhol');
+        $this->get(route('exam.index', $selection))->assertViewHas('available', 1);
+    }
+    $empty = $dayOne + ['topic' => 'ausente'];
+    $this->get(route('catalog.index', $empty))->assertOk()->assertSeeText('Nenhuma questão disponível');
+    $this->get(route('exam.index', $empty))->assertOk()->assertViewHas('available', 0);
     $this->get(route('exam.index', $fromMath))->assertOk()->assertSee(route('exam.index', $dayOne))
         ->assertSeeText('Ao trocar de dia ou idioma');
     $this->get(route('exam.index', $dayOne))->assertOk()->assertViewHas('available', 1);

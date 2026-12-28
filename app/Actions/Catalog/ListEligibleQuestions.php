@@ -142,7 +142,8 @@ final class ListEligibleQuestions
             $areas = [$selected['area']];
         } elseif ($selected !== []) {
             [$query] = $this->filtered($selected + Arr::only($base, ['exam', 'year', 'organization']));
-            $areas = $query->distinct()->limit(4)->pluck('taxonomy_snapshot->area->key')->all();
+            $areas = $query->toBase()->selectRaw("taxonomy_snapshot->'area'->>'key' as area_key")
+                ->distinct()->limit(4)->pluck('area_key')->all();
         }
 
         $choices = [];

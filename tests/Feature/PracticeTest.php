@@ -130,6 +130,31 @@ it('atualiza a aba antiga ao encerrar o treino sem registrar outra resposta', fu
     $this->assertDatabaseEmpty('study_intentions');
 });
 
+it('sincroniza a intenção ao alcançar a questão avançada em outra aba e preserva o rascunho do mesmo item', function (): void {
+    publishCatalogDraft(catalogDraft('Questão adicional de treino'));
+    publishCatalogDraft(catalogDraft('Terceira questão de treino'));
+    $this->actingAs(User::factory()->create())->post(route('practice.start'), ['count' => 3])->assertRedirect();
+    $session = StudySession::query()->sole();
+    $items = $session->items()->with('revision.options')->orderBy('position')->get();
+    $params = ['publicId' => $session->public_id];
+    $tab = Livewire::test(PracticeSession::class, $params)->call('unknown')->call('next');
+    $draft = $items[1]->revision->options->first()->public_id;
+    $intent = $tab->get('intentId');
+    $tab->set('selection', $draft)->set('marked', true)->call('read', 1)->call('read', 2)
+        ->assertSet('selection', $draft)->assertSet('marked', true)->assertSet('intentId', $intent);
+
+    Livewire::test(PracticeSession::class, $params)->call('skip')->assertSet('position', 3);
+    $tab->call('read', 1)->call('read', 2)->call('read', 3)
+        ->assertSet('position', 3)->assertSet('readingPosition', null)
+        ->assertSet('selection', null)->assertSet('marked', false)->assertNotSet('intentId', $intent)
+        ->assertDontSee('MARCADOR_PRIVADO_EXPLICACAO');
+    $option = $items[2]->revision->options->first();
+    $tab->set('selection', $option->public_id)->call('submit')->assertSeeText('Ver explicação');
+    $this->assertDatabaseCount('attempts', 2);
+    $this->assertDatabaseHas('attempts', ['session_item_id' => $items[2]->id, 'option_id' => $option->id]);
+    $this->assertDatabaseHas('session_items', ['id' => $items[1]->id, 'state' => 'skipped', 'marked' => false]);
+});
+
 it('persiste a expiração na leitura e preserva a tentativa ao repetir o acesso', function (): void {
     $this->actingAs(User::factory()->create())->post(route('practice.start'), ['count' => 1])->assertRedirect();
     $session = StudySession::query()->sole();

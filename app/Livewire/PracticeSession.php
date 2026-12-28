@@ -151,6 +151,12 @@ final class PracticeSession extends Component
     {
         $current = $this->initial ?? $action->view(StudyActorFromRequest::resolve(request()), $this->publicId, $this->readingPosition, $this->explanationVisible);
 
+        // A leitura de um item anterior pode revelar que outra aba avançou o cursor.
+        if ($this->position !== $current['cursor']) {
+            $this->position = $current['cursor'];
+            $this->resetDraft();
+        }
+
         return view('livewire.practice-session', ['current' => $current, 'markdown' => $markdown]);
     }
 
@@ -184,11 +190,16 @@ final class PracticeSession extends Component
 
     private function afterMutation(): void
     {
+        $this->resetDraft();
+        $this->dispatch('practice-updated');
+    }
+
+    private function resetDraft(): void
+    {
         $this->resetValidation('selection');
         $this->selection = null;
         $this->marked = false;
         $this->explanationVisible = false;
         $this->intentId = (string) Str::uuid();
-        $this->dispatch('practice-updated');
     }
 }
