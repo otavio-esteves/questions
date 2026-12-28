@@ -2,18 +2,19 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-final class EnsurePrivacyAccess
+final class EnsureAccountAccess
 {
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
-        // A conta de teste pode pedir a própria exclusão após confirmar a senha.
-        if (config('questions.preview_papers') && $request->routeIs('privacy.index', 'privacy.erase')) {
+        $user = $request->user();
+        if ($user instanceof User && $user->canStudy()) {
             return $next($request);
         }
 

@@ -45,7 +45,7 @@ final class StudyActorFromRequest
     public static function existingActor(Request $request): ?StudyActor
     {
         $user = $request->user();
-        if ($user instanceof User && $user->hasVerifiedEmail()) {
+        if ($user instanceof User && $user->canStudy()) {
             return StudyActor::forUser($user);
         }
 

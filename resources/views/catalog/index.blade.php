@@ -164,7 +164,7 @@
                     @endforeach
                     <input name="count" type="hidden" value="{{ min(10, $questions->total()) }}">
                     <button type="submit" class="button">{{ trans_choice('Treinar :count questão|Treinar :count questões', min(10, $questions->total())) }}</button>
-                    @if (auth()->user()?->hasVerifiedEmail() || config('questions.preview_papers'))
+                    @if (auth()->user()?->canStudy() || config('questions.preview_papers'))
                         <a class="button secondary" href="{{ route('exam.index', $selection) }}">{{ __('Montar simulado') }}</a>
                     @endif
                 </form>

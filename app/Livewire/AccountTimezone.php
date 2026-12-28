@@ -19,12 +19,12 @@ class AccountTimezone extends Component
 
     public function mount(): void
     {
-        $this->timezone = $this->verifiedUser()->timezone;
+        $this->timezone = $this->studyUser()->timezone;
     }
 
     public function save(UpdateTimezone $update): void
     {
-        $user = $this->verifiedUser();
+        $user = $this->studyUser();
         $this->saved = false;
 
         $update->handle($user, $this->timezone);
@@ -36,11 +36,11 @@ class AccountTimezone extends Component
         return view('livewire.account-timezone', ['timezones' => DateTimeZone::listIdentifiers()]);
     }
 
-    private function verifiedUser(): User
+    private function studyUser(): User
     {
         $user = Auth::user();
 
-        abort_unless($user instanceof User && $user->isActive() && $user->hasVerifiedEmail(), 403);
+        abort_unless($user instanceof User && $user->canStudy(), 403);
 
         return $user;
     }

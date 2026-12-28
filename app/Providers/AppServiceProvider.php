@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('practice-starts', function (Request $request): array {
             $user = $request->user();
 
-            return $user instanceof User && $user->hasVerifiedEmail()
+            return $user instanceof User && $user->canStudy()
                 ? [Limit::perMinute(12)->by('account:'.$user->id)]
                 : [
                     Limit::perMinute(6)->by('session:'.$request->session()->getId()),

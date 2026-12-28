@@ -14,7 +14,7 @@ final class UpdateTimezone
 
         DB::transaction(function () use ($actor, $timezone): void {
             $user = User::query()->whereKey($actor->id)->lockForUpdate()->first();
-            abort_unless($user?->isActive() && $user->hasVerifiedEmail(), 403);
+            abort_unless($user?->canStudy(), 403);
 
             $user->forceFill(['timezone' => $timezone])->save();
         }, 3);

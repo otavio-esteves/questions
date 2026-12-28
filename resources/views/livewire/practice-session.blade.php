@@ -96,9 +96,9 @@
                     {{ $current['position'] === $current['total'] ? __('Ver resultado') : __('Próxima questão') }}
                 </button>
             @endif
-            @if (!config('questions.public_preview') || auth()->user()?->hasVerifiedEmail())
+            @if (!config('questions.public_preview') || auth()->user()?->canStudy())
             <x-context-menu :label="__('Opções da questão')">
-                @if (auth()->user()?->hasVerifiedEmail())
+                @if (auth()->user()?->canStudy())
                     <button class="nav-link" type="button" wire:click="saveBookmark" wire:loading.attr="disabled" wire:target="saveBookmark">{{ __('Salvar nos favoritos') }}</button>
                 @endif
                 @unless (config('questions.public_preview'))
@@ -178,7 +178,7 @@
                 <a class="button" href="{{ $catalogUrl }}">{{ __('Voltar aos resultados da busca') }}</a>
             @endif
             <a @class(['button', 'secondary' => $catalogUrl]) href="{{ route('study.selection') }}">{{ __('Escolher outra atividade') }}</a>
-            @if (auth()->user()?->hasVerifiedEmail())
+            @if (auth()->user()?->canStudy())
                 <a class="button secondary" href="{{ route('study.history') }}">{{ __('Ver histórico') }}</a>
             @endif
         </div>

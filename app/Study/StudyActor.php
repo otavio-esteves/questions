@@ -16,7 +16,7 @@ final readonly class StudyActor
 
     public static function forUser(User $user): self
     {
-        abort_unless($user->hasVerifiedEmail() && $user->isActive(), 403);
+        abort_unless($user->canStudy(), 403);
 
         return new self($user->id, null);
     }
@@ -58,7 +58,7 @@ final readonly class StudyActor
     {
         if ($this->userId !== null) {
             $user = User::query()->whereKey($this->userId)->lockForUpdate()->firstOrFail();
-            abort_unless($user->hasVerifiedEmail() && $user->isActive(), 403);
+            abort_unless($user->canStudy(), 403);
 
             return null;
         }

@@ -34,7 +34,7 @@
                     <section class="editor-card">
                         <h2>{{ __('Simulado') }}</h2>
                         <p>{{ __('Escolha a quantidade de questões e veja a correção no final.') }}</p>
-                        @unless (auth()->user()?->hasVerifiedEmail() || config('questions.preview_papers'))
+                        @unless (auth()->user()?->canStudy() || config('questions.preview_papers'))
                             <p class="hint">{{ __('Requer conta verificada.') }}</p>
                         @endunless
                         <a class="button secondary" href="{{ route('exam.index', $filters + $context) }}">{{ __('Montar simulado') }}</a>

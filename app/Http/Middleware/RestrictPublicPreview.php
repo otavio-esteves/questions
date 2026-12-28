@@ -26,11 +26,14 @@ final class RestrictPublicPreview
                     'session.lifetime' => GuestActor::LIFETIME_MINUTES,
                     'session.expire_on_close' => false,
                 ]);
+                if ($request->routeIs('verification.notice')) {
+                    return to_route('account');
+                }
                 if ($request->routeIs('exam.*', 'login', 'login.store', 'register', 'register.store', 'logout',
-                    'verification.notice', 'verification.verify', 'password.confirm', 'password.confirm.store',
+                    'password.confirm', 'password.confirm.store',
                     'two-factor.*', 'account', 'account.settings', 'security.index', 'privacy.index', 'privacy.erase',
                     'study.history', 'study.performance', 'study.bookmarks*', 'study.errors*', 'review.*')
-                    || (self::mailAvailable() && $request->routeIs('verification.send', 'password.request', 'password.email', 'password.reset', 'password.update'))) {
+                    || (self::mailAvailable() && $request->routeIs('password.request', 'password.email', 'password.reset', 'password.update'))) {
                     return $next($request);
                 }
             }

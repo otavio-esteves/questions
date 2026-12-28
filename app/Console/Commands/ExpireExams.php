@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Actions\Exam\ExamSession;
+use App\Enums\UserRole;
 use App\Models\StudySession;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,10 @@ final class ExpireExams extends Command
             $sessions = StudySession::query()->leftJoin('users', 'users.id', '=', 'study_sessions.user_id')
                 ->leftJoin('guest_actors', 'guest_actors.id', '=', 'study_sessions.guest_actor_id')
                 ->where('mode', 'exam')->where('status', 'active')
-                ->where(fn ($owners) => $owners->where('users.account_status', 'active')->whereNotNull('users.email_verified_at')
+                ->where(fn ($owners) => $owners->where('users.account_status', 'active')
+                    ->when(config('questions.preview_papers'),
+                        fn ($users) => $users->where('users.role', UserRole::Student->value),
+                        fn ($users) => $users->whereNotNull('users.email_verified_at'))
                     ->orWhereRaw('guest_actors.expires_at > statement_timestamp()'))
                 ->whereRaw('study_sessions.expires_at <= statement_timestamp()')
                 ->whereRaw("$due <= statement_timestamp()")

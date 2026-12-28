@@ -3,14 +3,15 @@
 use App\Actions\Exam\ExamSession;
 use App\Actions\Practice\StartStudySession;
 use App\Editorial\EditorialRevision;
+use App\Http\Middleware\EnsureAccountAccess;
 use App\Livewire\ExamRoom;
+use App\Livewire\PracticeSession;
 use App\Models\GuestActor;
 use App\Models\StudySession;
 use App\Models\User;
 use App\Study\StudyActor;
 use Database\Seeders\EditorialLaboratorySeeder;
 use Illuminate\Auth\Middleware\Authenticate;
-use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
@@ -71,12 +72,43 @@ it('corrige o simulado temporário de visitante na prévia e protege a sessão d
     expect(fn () => $exam->view($actor, $session->public_id, 1, true))->toThrow(HttpException::class);
 });
 
+it('registra estudo pessoal e expira simulados de estudantes da prévia sem e-mail confirmado', function (): void {
+    config(['questions.public_preview' => true, 'questions.preview_papers' => true, 'questions.preview_authorization' => 'Teste']);
+    $draft = catalogOfficialDraft('Questão de estudo da prévia', 'Prova de teste');
+    $draft->forceFill(['license_code' => 'permission-specific', 'rights_evidence' => 'Teste']);
+    $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
+    publishCatalogDraft($draft);
+
+    $student = User::factory()->unverified()->create();
+    $this->actingAs($student)->post(route('practice.start'), ['count' => 1])->assertRedirect();
+    $session = StudySession::query()->sole();
+    expect($session->user_id)->toBe($student->id)->and($session->guest_actor_id)->toBeNull();
+    Livewire::test(PracticeSession::class, ['publicId' => $session->public_id])
+        ->call('unknown')->call('saveBookmark')->assertSeeText('Questão salva nos favoritos.');
+    foreach (['study.history', 'study.bookmarks', 'study.errors', 'review.index'] as $page) {
+        $this->get(route($page))->assertOk()->assertSeeText('Questão de estudo da prévia');
+    }
+    $this->post(route('review.suspend', $draft->question->public_id))->assertRedirect(route('review.index'));
+    $this->get(route('review.index'))->assertSeeText('Suspensa');
+    $this->assertDatabaseHas('attempts', ['user_id' => $student->id, 'kind' => 'unknown']);
+    $this->assertDatabaseHas('review_cards', ['user_id' => $student->id, 'question_id' => $draft->question_id]);
+
+    $exam = app(StartStudySession::class)->handle(StudyActor::forUser($student), ['count' => 1, 'duration' => 5], 'exam');
+    DB::table('study_sessions')->where('id', $exam->id)->update(['expires_at' => DB::raw('clock_timestamp()')]);
+    $this->artisan('questions:expire-exams')->assertSuccessful();
+    $this->assertDatabaseHas('exam_results', ['session_id' => $exam->id, 'blank' => 1]);
+    $this->assertDatabaseHas('study_sessions', ['id' => $exam->id, 'status' => 'expired']);
+    expect($student->refresh()->hasVerifiedEmail())->toBeFalse();
+    $this->actingAs(User::factory()->unverified()->create())->get(route('practice.show', $session->public_id))->assertNotFound();
+    $this->get(route('study.history'))->assertDontSeeText('Questão de estudo da prévia');
+});
+
 it('mantém a retomada na prévia após inatividade e encerra o acesso no vencimento do visitante', function (?int $duration): void {
     config([
         'questions.public_preview' => true, 'questions.preview_papers' => true, 'questions.preview_authorization' => 'Teste',
         'session.driver' => 'database', 'session.lifetime' => 120, 'session.expire_on_close' => true,
     ]);
-    $this->withoutMiddleware([Authenticate::class, EnsureEmailIsVerified::class]);
+    $this->withoutMiddleware([Authenticate::class, EnsureAccountAccess::class]);
     $draft = catalogOfficialDraft('Questão de retomada', 'Prova de teste');
     $draft->forceFill(['license_code' => 'permission-specific', 'rights_evidence' => 'Teste']);
     $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
@@ -109,7 +141,7 @@ it('mantém a retomada na prévia após inatividade e encerra o acesso no vencim
 
 it('limita a três sessões de visitante somando treinos e simulados e libera a vaga ao finalizar', function (): void {
     config(['questions.public_preview' => true, 'questions.preview_papers' => true, 'questions.preview_authorization' => 'Teste']);
-    $this->withoutMiddleware([Authenticate::class, EnsureEmailIsVerified::class]);
+    $this->withoutMiddleware([Authenticate::class, EnsureAccountAccess::class]);
     $draft = catalogOfficialDraft('Questão de limite', 'Prova de teste');
     $draft->forceFill(['license_code' => 'permission-specific', 'rights_evidence' => 'Teste']);
     $draft->forceFill(['content_hash' => EditorialRevision::hash($draft)])->save();
@@ -143,7 +175,7 @@ it('limita o cronômetro à validade do visitante e mantém a opção sem tempo'
     $time = now();
     expect(StartStudySession::guestMinutes($time, $time->addMinutes(5)))->toBe(4)
         ->and(StartStudySession::guestMinutes($time, $time->addMinutes(5)->addMicrosecond()))->toBe(5);
-    $this->withoutMiddleware([Authenticate::class, EnsureEmailIsVerified::class]);
+    $this->withoutMiddleware([Authenticate::class, EnsureAccountAccess::class]);
     $this->get(route('exam.index'))->assertOk()->assertSeeText('por até sete dias');
     $this->withSession(['study_guest_token' => $token])->get(route('exam.index'))->assertOk()
         ->assertSeeText('Restam menos de cinco minutos')->assertDontSee('name="duration"', false);

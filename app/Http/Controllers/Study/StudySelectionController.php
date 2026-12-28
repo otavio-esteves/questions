@@ -32,7 +32,7 @@ final class StudySelectionController
             return view('study.selection', [
                 'title' => __('O que você quer estudar?'), 'back' => route('home').'#start-study', 'catalogLink' => true,
                 'sessions' => $actor?->activeSessions() ?? [],
-                'hasDue' => $user instanceof User && $user->hasVerifiedEmail() && $agenda->dueQuestions($user->id) !== [],
+                'hasDue' => $user instanceof User && $user->canStudy() && $agenda->dueQuestions($user->id) !== [],
                 'choices' => collect($goals)->map(function (array $goal, string $key) use ($counts): array {
                     $activities = $goal['activities'] ?? array_merge(...array_column($goal['professions'] ?? [], 'activities'));
                     $count = $this->countActivities($activities, $counts);

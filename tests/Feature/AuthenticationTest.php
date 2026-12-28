@@ -121,8 +121,9 @@ it('rejeita a senha incorreta e limita sucessivas tentativas', function () {
     $this->assertGuest();
 });
 
-it('permite criar conta e entrar na prévia autorizada sem conceder acesso a dados de estudo antes da confirmação', function (): void {
+it('libera a conta de estudante na prévia sem confirmar o e-mail', function (): void {
     config(['questions.public_preview' => true, 'questions.preview_papers' => true, 'mail.default' => 'array']);
+    Notification::fake();
     $this->get(route('home'))->assertOk()->assertSee(route('login'))->assertSee(route('register'));
     $this->get(route('catalog.index'))->assertSeeText('Fazer login')->assertSeeText('Criar conta');
     $this->get(route('login'))->assertOk()->assertDontSee(route('password.request'));
@@ -136,15 +137,20 @@ it('permite criar conta e entrar na prévia autorizada sem conceder acesso a dad
     $user = User::query()->sole();
     $this->assertAuthenticatedAs($user);
     expect($user->role)->toBe(UserRole::Student)->and($user->hasVerifiedEmail())->toBeFalse();
-    $this->get(route('account'))->assertRedirect(route('verification.notice'));
-    $this->get(route('verification.notice'))->assertOk()->assertSeeText('Estudar como visitante')
-        ->assertSee(route('privacy.index'))->assertDontSeeText('Reenviar link');
-    $this->get(route('study.history'))->assertRedirect(route('verification.notice'));
+    Notification::assertNothingSent();
+    $this->get(route('account'))->assertOk()->assertSeeText('Minha conta')->assertSee(route('privacy.index'));
+    $this->get(route('verification.notice'))->assertRedirect(route('account'));
+    $this->post(route('verification.send'))->assertNotFound();
+    foreach (['account.settings', 'study.history', 'study.bookmarks', 'study.errors', 'study.performance', 'review.index'] as $page) {
+        $this->get(route($page))->assertOk()->assertSeeText('Meu estudo');
+    }
     $this->get(route('editorial.index'))->assertNotFound();
     $this->post(route('logout'))->assertRedirect(route('home'));
     $this->assertGuest();
     $this->post(route('login.store'), $credentials)->assertRedirect(route('account'));
     $this->assertAuthenticatedAs($user);
+    $this->get(route('study.history'))->assertOk();
+    $this->get(route('security.index'))->assertRedirect(route('password.confirm'));
     $this->get(route('privacy.index'))->assertRedirect(route('password.confirm'));
     $this->post(route('password.confirm.store'), ['password' => $credentials['password']])->assertRedirect(route('privacy.index'));
     $this->get(route('privacy.index'))->assertOk()->assertDontSeeText('Solicitar arquivo JSON');
@@ -159,7 +165,7 @@ it('limita o login da prévia a estudantes e preserva o prazo de inatividade da 
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $this->post(route('login.store'), ['email' => $admin->email, 'password' => 'senha-de-teste'])->assertSessionHasErrors('email');
     $this->assertGuest();
-    $student = User::factory()->create(['remember_token' => null]);
+    $student = User::factory()->unverified()->create(['remember_token' => null]);
     $login = $this->post(route('login.store'), ['email' => $student->email, 'password' => 'senha-de-teste', 'remember' => 1]);
     $login->assertRedirect(route('account'));
     $cookie = $login->getCookie(config('session.cookie'));

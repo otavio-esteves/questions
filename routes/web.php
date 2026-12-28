@@ -12,7 +12,7 @@ use App\Http\Controllers\Study\PersonalStudyController;
 use App\Http\Controllers\Study\StudyMediaController;
 use App\Http\Controllers\Study\StudySelectionController;
 use App\Http\Middleware\EditorialLaboratory;
-use App\Http\Middleware\EnsurePrivacyAccess;
+use App\Http\Middleware\EnsureAccountAccess;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -43,17 +43,17 @@ Route::get('/midia/{mode}/{session}/{position}/{scope}/{asset}', StudyMediaContr
     ->whereIn('scope', ['questao', 'explicacao'])->middleware('cache.headers:private;no_store')->name('study.media');
 
 Route::view('/conta', 'account')
-    ->middleware(['auth', 'verified', 'cache.headers:private;no_store'])
+    ->middleware(['auth', EnsureAccountAccess::class, 'cache.headers:private;no_store'])
     ->name('account');
 Route::view('/conta/configuracoes', 'account-settings')
-    ->middleware(['auth', 'verified', 'cache.headers:private;no_store'])
+    ->middleware(['auth', EnsureAccountAccess::class, 'cache.headers:private;no_store'])
     ->name('account.settings');
 
 Route::view('/conta/seguranca', 'auth.security')
-    ->middleware(['auth', 'verified', 'password.confirm', 'cache.headers:private;no_store'])
+    ->middleware(['auth', EnsureAccountAccess::class, 'password.confirm', 'cache.headers:private;no_store'])
     ->name('security.index');
 
-Route::middleware(['auth', EnsurePrivacyAccess::class, 'password.confirm', 'cache.headers:private;no_store'])
+Route::middleware(['auth', EnsureAccountAccess::class, 'password.confirm', 'cache.headers:private;no_store'])
     ->prefix('conta/dados')->name('privacy.')->group(function (): void {
         Route::get('/', [PrivacyController::class, 'index'])->name('index');
         Route::post('/exportar', [PrivacyController::class, 'requestExport'])->name('export');
@@ -61,7 +61,7 @@ Route::middleware(['auth', EnsurePrivacyAccess::class, 'password.confirm', 'cach
         Route::post('/excluir', [PrivacyController::class, 'requestErasure'])->name('erase');
     });
 
-Route::middleware(['auth', 'verified', 'cache.headers:private;no_store'])->name('study.')->group(function (): void {
+Route::middleware(['auth', EnsureAccountAccess::class, 'cache.headers:private;no_store'])->name('study.')->group(function (): void {
     Route::get('/historico', [PersonalStudyController::class, 'history'])->name('history');
     Route::get('/desempenho', [PersonalStudyController::class, 'performance'])->name('performance');
     Route::get('/favoritos', [PersonalStudyController::class, 'bookmarks'])->name('bookmarks');
@@ -74,14 +74,14 @@ Route::middleware(['auth', 'verified', 'cache.headers:private;no_store'])->name(
         ->whereUuid('question')->name('errors.resolve');
 });
 
-$examAccess = config('questions.preview_papers') ? [] : ['auth', 'verified'];
+$examAccess = config('questions.preview_papers') ? [] : ['auth', EnsureAccountAccess::class];
 Route::middleware([...$examAccess, 'cache.headers:private;no_store'])->name('exam.')->group(function (): void {
     Route::get('/simulados', [ExamController::class, 'index'])->name('index');
     Route::post('/simulados', [ExamController::class, 'start'])->middleware('throttle:practice-starts')->name('start');
     Route::get('/simulados/{session}', [ExamController::class, 'show'])->whereUuid('session')->name('show');
 });
 
-Route::middleware(['auth', 'verified', 'cache.headers:private;no_store'])->prefix('revisoes')->name('review.')->group(function (): void {
+Route::middleware(['auth', EnsureAccountAccess::class, 'cache.headers:private;no_store'])->prefix('revisoes')->name('review.')->group(function (): void {
     Route::get('/', [ReviewController::class, 'index'])->name('index');
     Route::post('/', [ReviewController::class, 'start'])->name('start');
     Route::post('/{question:public_id}/suspender', [ReviewController::class, 'suspend'])->whereUuid('question')->name('suspend');

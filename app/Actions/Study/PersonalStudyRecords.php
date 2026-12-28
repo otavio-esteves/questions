@@ -59,7 +59,7 @@ final class PersonalStudyRecords
     /** @return LengthAwarePaginator<int, stdClass> */
     public function bookmarks(User $actor): LengthAwarePaginator
     {
-        abort_unless($actor->hasVerifiedEmail() && $actor->isActive(), 403);
+        abort_unless($actor->canStudy(), 403);
 
         return DB::table('bookmarks')->join('questions', 'questions.id', '=', 'bookmarks.question_id')
             ->where('bookmarks.user_id', $actor->id)
@@ -147,7 +147,7 @@ final class PersonalStudyRecords
     private function lock(User $actor): User
     {
         $owner = User::query()->whereKey($actor->id)->lockForUpdate()->firstOrFail();
-        abort_unless($owner->hasVerifiedEmail() && $owner->isActive(), 403);
+        abort_unless($owner->canStudy(), 403);
 
         return $owner;
     }
@@ -169,7 +169,7 @@ final class PersonalStudyRecords
 
     private function ownedAttempts(User $actor): Builder
     {
-        abort_unless($actor->hasVerifiedEmail() && $actor->isActive(), 403);
+        abort_unless($actor->canStudy(), 403);
 
         return DB::table('attempts')->where('attempts.user_id', $actor->id);
     }

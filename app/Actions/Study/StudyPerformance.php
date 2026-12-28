@@ -14,7 +14,7 @@ final class StudyPerformance
     /** @return array{from:string, through:string, first:list<stdClass>, overall:list<stdClass>, summary:array{total:int,correct:int,blank:int}} */
     public function handle(User $user, mixed $from, mixed $through): array
     {
-        abort_unless($user->hasVerifiedEmail() && $user->isActive(), 403);
+        abort_unless($user->canStudy(), 403);
         $today = now()->setTimezone($user->timezone)->startOfDay();
         $period = Validator::make([
             'from' => $from ?? $today->subDays(29)->toDateString(),

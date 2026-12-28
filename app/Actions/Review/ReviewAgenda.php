@@ -248,7 +248,7 @@ final class ReviewAgenda
     private function lock(User $actor): User
     {
         $user = User::query()->whereKey($actor->id)->lockForUpdate()->firstOrFail();
-        abort_unless($user->hasVerifiedEmail() && $user->isActive(), 403);
+        abort_unless($user->canStudy(), 403);
 
         return $user;
     }

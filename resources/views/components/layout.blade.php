@@ -30,7 +30,7 @@
                     @endif
                     <a href="{{ route('catalog.index') }}" @if (request()->routeIs('catalog.*') || $catalogExam) aria-current="page" @endif>{{ __('Questões') }}</a>
                     <a href="{{ route('practice.index') }}" @if (request()->routeIs('practice.*')) aria-current="page" @endif>{{ __('Sessões') }}</a>
-                    @if (auth()->user()?->hasVerifiedEmail())
+                    @if (auth()->user()?->canStudy())
                         <a href="{{ route('study.history') }}" @if ($personalExams || request()->routeIs('study.history', 'study.bookmarks', 'study.errors', 'study.performance', 'review.*')) aria-current="page" @endif>{{ __('Meu estudo') }}</a>
                     @endif
                 </nav>
@@ -53,7 +53,7 @@
                     <div class="profile-options popover-options">
                         @auth
                             <a class="nav-link" href="{{ route('account') }}">{{ __('Minha conta') }}</a>
-                            @if (auth()->user()->hasVerifiedEmail())
+                            @if (auth()->user()->canStudy())
                                 <a class="nav-link" href="{{ route('account.settings') }}">{{ __('Configurações') }}</a>
                             @endif
                             @if (\App\Http\Middleware\EditorialLaboratory::enabled())

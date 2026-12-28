@@ -190,7 +190,7 @@ final class ExamSession
         DB::transaction(function () use ($ownerId, $sessionId, $guestId): void {
             if ($ownerId !== null) {
                 $owner = User::query()->whereKey($ownerId)->lockForUpdate()->first();
-                if (! $owner?->isActive() || ! $owner->hasVerifiedEmail()) {
+                if (! $owner?->canStudy()) {
                     return;
                 }
             } elseif ($guestId === null || ! GuestActor::query()->whereKey($guestId)->lockForUpdate()->first()?->expires_at->isFuture()) {

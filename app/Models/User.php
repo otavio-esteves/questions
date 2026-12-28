@@ -56,6 +56,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->isActive() && (! config('questions.public_preview') || $this->role === UserRole::Student);
     }
 
+    public function canStudy(): bool
+    {
+        return $this->canSignIn() && (config('questions.preview_papers') || $this->hasVerifiedEmail());
+    }
+
     public function studyPeriodEnd(string $through): CarbonImmutable
     {
         return CarbonImmutable::parse($through, $this->timezone)->addDay()->startOfDay()->utc();
@@ -68,7 +73,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function sendEmailVerificationNotification(): void
     {
-        DB::afterCommit(fn () => parent::sendEmailVerificationNotification());
+        if (! config('questions.preview_papers')) {
+            DB::afterCommit(fn () => parent::sendEmailVerificationNotification());
+        }
     }
 
     public function twoFactorProof(): ?string
