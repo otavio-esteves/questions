@@ -70,6 +70,37 @@ async function assertAlignment(page) {
     if (layout.reduced) assert.equal(layout.motion, 'none');
 }
 
+async function assertStudyReplay(page, button) {
+    const form = await button.evaluate(el => ({
+        action: el.form.action,
+        data: Object.fromEntries(new FormData(el.form)),
+    }));
+    assert.match(form.data.request_id, /^[0-9a-f-]{36}$/);
+    await button.click();
+    await page.waitForURL(url => /\/(treino|simulados)\/[0-9a-f-]{36}$/.test(url.pathname));
+    const replay = await page.context().request.post(form.action, { form: form.data, maxRedirects: 0 });
+    assert.equal(replay.status(), 302);
+    assert.equal(replay.headers().location, page.url());
+}
+
+async function assertPeriodError(page, submit) {
+    const from = page.locator('#from');
+    const through = page.locator('#through');
+    await from.fill('2026-12-21');
+    await through.fill('2026-12-20');
+    await submit.press('Enter');
+    await page.locator('#through-error').waitFor();
+    assert.equal(await through.getAttribute('aria-describedby'), 'through-error');
+    assert.equal(await from.inputValue(), '2026-12-21');
+    assert.equal(await through.inputValue(), '2026-12-20');
+    assert.match(await page.locator('#through-error').innerText(), /data final deve ser igual ou posterior/);
+    await assertAccessible(page, 'período inválido');
+    await through.fill('2026-12-21');
+    await submit.press('Enter');
+    await page.waitForURL(url => url.searchParams.get('through') === '2026-12-21');
+    assert.equal(await page.locator('#through-error').count(), 0);
+}
+
 async function assertControlRow(page, selector) {
     const boxes = await page.locator(selector).evaluateAll(elements => elements.map(element => {
         const { top, bottom } = element.getBoundingClientRect();
@@ -147,7 +178,7 @@ async function assertExamMap(page) {
             }
 
             await page.goto(new URL('/questoes?area=ciencias-da-natureza', origin).href);
-            await page.getByRole('button', { name: 'Treinar 1 questão' }).press('Enter');
+            await assertStudyReplay(page, page.getByRole('button', { name: 'Treinar 1 questão' }));
             await page.waitForURL('**/treino/*');
             const shortPractice = page.url();
             await page.goto(origin.href);
@@ -360,7 +391,7 @@ async function assertExamMap(page) {
             assert.equal(await page.getByLabel('Tempo em minutos').isDisabled(), true);
             await untimed.uncheck();
             await page.getByLabel('Tempo em minutos').fill('5');
-            await page.getByRole('button', { name: 'Iniciar simulado' }).click();
+            await assertStudyReplay(page, page.getByRole('button', { name: 'Iniciar simulado' }));
             const timer = page.getByRole('timer');
             await timer.waitFor();
             assert.equal(await timer.getAttribute('aria-label'), 'Tempo restante');
@@ -494,11 +525,23 @@ async function assertExamMap(page) {
             await page.goto(new URL('/historico', origin).href);
             await page.getByRole('heading', { name: 'Histórico' }).waitFor();
             await assertAlignment(page);
+            if (width === 320) {
+                for (const mobileWidth of [320, 360, 390, 412, 460, 768]) {
+                    await page.setViewportSize({ width: mobileWidth, height: 640 });
+                    await assertReflow(page);
+                    await assertAlignment(page);
+                    const links = await page.locator('.study-nav a, .personal-nav a').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect()));
+                    assert.ok(links.every(box => box.width >= 44 && box.height >= 44), 'Navegação com alvos de 44 px');
+                }
+                await page.setViewportSize({ width, height: 740 });
+            }
             assert.equal(await page.getByLabel('Resultado registrado').isVisible(), false);
             await page.getByText('Filtrar histórico').press('Enter');
             await page.getByLabel('Resultado registrado').selectOption('correct');
             await page.getByRole('button', { name: 'Aplicar filtros' }).click();
             await page.waitForURL(url => url.searchParams.get('outcome') === 'correct');
+            await page.getByText('Filtrar histórico').press('Enter');
+            await assertPeriodError(page, page.getByRole('button', { name: 'Aplicar filtros' }));
             await page.getByRole('link', { name: 'Simulados', exact: true }).click();
             await page.locator('.study-nav a[aria-current="page"]').getByText('Meu estudo').waitFor();
             await page.goto(new URL('/revisoes', origin).href);
@@ -509,6 +552,7 @@ async function assertExamMap(page) {
             await page.getByText('Alterar período').press('Enter');
             await page.getByRole('button', { name: 'Aplicar período' }).waitFor();
             await assertAccessible(page, 'período de desempenho');
+            await assertPeriodError(page, page.getByRole('button', { name: 'Aplicar período' }));
             await page.goto(new URL('/conta/dados', origin).href);
             await page.getByLabel('Senha', { exact: true }).fill('senha-ficticia-do-laboratorio');
             await page.getByRole('button', { name: 'Confirmar', exact: true }).click();

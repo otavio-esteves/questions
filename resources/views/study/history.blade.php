@@ -4,8 +4,7 @@
             <h1 id="history-title">{{ __('Histórico') }}</h1>
         </header>
         <x-personal-study-nav />
-        <x-editorial-errors />
-        <details class="extra-options">
+        <details class="extra-options" @if ($errors->any()) open @endif>
             <summary>
                 {{ __('Filtrar histórico') }}
                 @if (request()->filled('outcome'))
@@ -19,15 +18,16 @@
                 <div class="catalog-filter-grid">
                     <div class="field">
                         <label for="outcome">{{ __('Resultado registrado') }}</label>
-                        <select name="outcome" id="outcome">
+                        <select name="outcome" id="outcome" @error('outcome') aria-invalid="true" aria-describedby="outcome-error" @enderror>
                             <option value="">{{ __('Todos') }}</option>
                             @foreach (['correct', 'incorrect', 'selected_incorrect', 'unknown', 'blank', 'invalid'] as $outcome)
-                                <option value="{{ $outcome }}" @selected(request('outcome') === $outcome)>{{ __('study.history_filters.'.$outcome) }}</option>
+                                <option value="{{ $outcome }}" @selected(old('outcome', request('outcome')) === $outcome)>{{ __('study.history_filters.'.$outcome) }}</option>
                             @endforeach
                         </select>
+                        @error('outcome')<p id="outcome-error" class="field-error" role="alert">{{ $message }}</p>@enderror
                     </div>
-                    <div class="field"><label for="from">{{ __('De') }}</label><input id="from" name="from" type="date" value="{{ request('from') }}"></div>
-                    <div class="field"><label for="through">{{ __('Até') }}</label><input id="through" name="through" type="date" value="{{ request('through') }}"></div>
+                    <x-field type="date" name="from" :label="__('De')" :value="old('from', request('from'))" />
+                    <x-field type="date" name="through" :label="__('Até')" :value="old('through', request('through'))" />
                 </div>
                 <div class="catalog-actions">
                     <button class="button" type="submit">{{ __('Aplicar filtros') }}</button>

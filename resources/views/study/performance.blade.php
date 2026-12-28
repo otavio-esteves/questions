@@ -2,7 +2,6 @@
     <section class="editor" aria-labelledby="performance-title">
         <header><h1 id="performance-title">{{ __('Desempenho') }}</h1></header>
         <x-personal-study-nav />
-        <x-editorial-errors />
         <section class="editor-card performance-indicator performance-first">
             <h2>{{ __('Resumo do período') }}</h2>
             <p class="hint">{{ __('De :from a :through', ['from' => \Carbon\CarbonImmutable::parse($from)->format('d/m/Y'), 'through' => \Carbon\CarbonImmutable::parse($through)->format('d/m/Y')]) }}</p>
@@ -12,12 +11,12 @@
                 <p>{{ __('Sem respostas avaliáveis no período.') }}</p>
             @endif
             @if ($summary['blank'] > 0)<p class="hint">{{ __(':count em branco', ['count' => $summary['blank']]) }}</p>@endif
-            <details class="extra-options">
+            <details class="extra-options" @if ($errors->any()) open @endif>
                 <summary>{{ __('Alterar período') }}</summary>
                 <form class="catalog-filters disclosure-body" method="get" action="{{ route('study.performance') }}">
                     <div class="catalog-filter-grid">
-                        <div class="field"><label for="from">{{ __('De') }}</label><input id="from" name="from" type="date" value="{{ $from }}" required></div>
-                        <div class="field"><label for="through">{{ __('Até') }}</label><input id="through" name="through" type="date" value="{{ $through }}" required></div>
+                        <x-field type="date" name="from" :label="__('De')" :value="old('from', $from)" required />
+                        <x-field type="date" name="through" :label="__('Até')" :value="old('through', $through)" required />
                     </div>
                     <div class="catalog-actions"><button type="submit" class="button">{{ __('Aplicar período') }}</button></div>
                 </form>

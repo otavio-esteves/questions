@@ -22,6 +22,16 @@ beforeEach(function (): void {
     $this->actor = practiceActor($this->student);
 });
 
+it('preserva o período inválido e associa a mensagem ao campo final em :page', function (string $page): void {
+    $url = route($page);
+    $dates = ['from' => '2026-12-21', 'through' => '2026-12-20'];
+    $this->actingAs($this->student)->from($url)->get(route($page, $dates))->assertRedirect($url)->assertSessionHasErrors('through');
+    $this->withCookie(config('session.cookie'), session()->getId())->get($url)
+        ->assertOk()->assertSee('value="2026-12-21"', false)->assertSee('value="2026-12-20"', false)
+        ->assertSee('aria-describedby="through-error"', false)->assertSeeText('A data final deve ser igual ou posterior à data inicial.');
+    $this->get(route($page, ['through' => '2026-12-21'] + $dates))->assertOk()->assertDontSee('through-error');
+})->with(['study.history', 'study.performance']);
+
 it('mostra histórico e favoritos do dono e oculta conteúdo retirado', function (): void {
     $action = app(PracticeItem::class);
     $this->actingAs($this->student)->post(route('practice.start'), ['count' => 1])->assertRedirect();
